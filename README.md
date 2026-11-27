@@ -3,7 +3,10 @@
 Thiết kế và đánh giá hệ thống microservices xử lý giao dịch song song trong kịch bản flash-sale — TDTU.
 
 **Students:** Vũ Đình Kiệt (523V0011) and Vũ Tấn Minh (523V0012) — Class 23K50201 — TDTU  
-**Roadmap:** 08/08–21/11 (15 weeks)
+**Roadmap:** 08/08–21/11 (15 weeks)  
+**Repository:** https://github.com/VuTanMinh/flash-sale-microservices — the main working branch is
+**`main-test-bug-fix`** (`git clone -b main-test-bug-fix https://github.com/VuTanMinh/flash-sale-microservices.git`);
+the submitted code is the tag `code-lock-2026-11-27` on that branch.
 
 ## Project scope and design
 
