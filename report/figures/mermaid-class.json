@@ -1,0 +1,5 @@
+{
+ "fontFamily": "Arial, sans-serif",
+ "themeVariables": {"fontSize": "22px", "fontFamily": "Arial, sans-serif"},
+ "class": {"nodeSpacing": 30, "rankSpacing": 40, "padding": 6}
+}

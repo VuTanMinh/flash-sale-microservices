@@ -2,7 +2,7 @@ sequenceDiagram
     autonumber
     actor Client
     participant OS as Order Service
-    participant PGO as PostgreSQL (order_service)
+    participant PGO as PostgreSQL<br/>(order_service)
     participant OP as Order Outbox publisher
     participant MQ as RabbitMQ
     participant IS as Inventory Service

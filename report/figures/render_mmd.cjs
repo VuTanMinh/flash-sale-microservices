@@ -26,7 +26,10 @@ const { chromium } = require('playwright-core');
     const src = fs.readFileSync(path.join(here, name + '.mmd'), 'utf8');
     // The ERDs (erd-*.mmd) use the larger font in mermaid-erd.json; stack_wide.py then re-packs them.
     const erdPath = path.join(here, 'mermaid-erd.json');
-    const cfg = /-\d+$/.test(name) ? splitConfig
+    // The class diagrams use the larger font and tighter spacing in mermaid-class.json.
+    const classPath = path.join(here, 'mermaid-class.json');
+    const cfg = (name.startsWith('class-') && fs.existsSync(classPath)) ? JSON.parse(fs.readFileSync(classPath, 'utf8'))
+      : /-\d+$/.test(name) ? splitConfig
       : (name.startsWith('erd-') && fs.existsSync(erdPath)) ? JSON.parse(fs.readFileSync(erdPath, 'utf8'))
       : seqConfig;
     // The processing diagram keeps its source identical to docs/sequence-diagrams.md; it is drawn with wider

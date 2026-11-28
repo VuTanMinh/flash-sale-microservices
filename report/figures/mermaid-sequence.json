@@ -1,1 +1,17 @@
-{ "sequence": { "wrap": true, "width": 120, "actorMargin": 20, "messageFontSize": 15, "actorFontSize": 15, "noteFontSize": 14, "boxMargin": 6, "messageMargin": 28 } }
+{
+ "sequence": {
+  "wrap": true,
+  "width": 130,
+  "actorMargin": 20,
+  "messageFontSize": 18,
+  "actorFontSize": 17,
+  "noteFontSize": 16,
+  "boxMargin": 6,
+  "messageMargin": 28,
+  "messageFontFamily": "Arial, sans-serif",
+  "noteFontFamily": "Arial, sans-serif",
+  "actorFontFamily": "Arial, sans-serif"
+ },
+ "fontFamily": "Arial, sans-serif",
+ "fontSize": 18
+}

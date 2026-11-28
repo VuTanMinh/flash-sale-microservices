@@ -3,7 +3,7 @@ sequenceDiagram
     participant MQ as RabbitMQ
     participant IS as Inventory Service
     participant R as Redis
-    participant PGI as PostgreSQL (inventory_service)
+    participant PGI as PostgreSQL<br/>(inventory_service)
     participant IP as Inventory Outbox publisher
 
     MQ->>IS: deliver OrderPlaced

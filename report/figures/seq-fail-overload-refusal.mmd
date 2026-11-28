@@ -3,7 +3,7 @@ sequenceDiagram
     actor Client
     participant NX as Nginx
     participant OS as Order Service
-    participant PGO as PostgreSQL (order_service)
+    participant PGO as PostgreSQL<br/>(order_service)
     Client->>NX: POST /api/orders (Idempotency-Key k)
     alt over ORDER_RATE
         NX-->>Client: 429 Too Many Requests (Order Service never sees it)
@@ -15,7 +15,7 @@ sequenceDiagram
         OS-->>Client: 503 Service Unavailable, Retry-After: 1 (a limit is reached)
         Note over OS,PGO: nothing written: no order, no Outbox row
     end
-    Note over Client: wait, then retry with the SAME Idempotency-Key
+    Note over Client: wait, then retry<br/>with the SAME<br/>Idempotency-Key
     Client->>NX: POST /api/orders (Idempotency-Key k)
     NX->>OS: POST /api/orders (Idempotency-Key k)
     OS->>PGO: one transaction: order (PendingStock) + Outbox row OrderPlaced

@@ -2,12 +2,17 @@
  "sequence": {
   "useMaxWidth": false,
   "wrap": true,
-  "width": 110,
+  "width": 150,
   "actorMargin": 12,
-  "messageFontSize": 16,
-  "actorFontSize": 16,
-  "noteFontSize": 15,
+  "messageFontSize": 19,
+  "actorFontSize": 18,
+  "noteFontSize": 17,
   "boxMargin": 5,
-  "messageMargin": 16
- }
+  "messageMargin": 24,
+  "messageFontFamily": "Arial, sans-serif",
+  "noteFontFamily": "Arial, sans-serif",
+  "actorFontFamily": "Arial, sans-serif"
+ },
+ "fontFamily": "Arial, sans-serif",
+ "fontSize": 19
 }

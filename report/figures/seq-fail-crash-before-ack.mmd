@@ -1,8 +1,8 @@
 sequenceDiagram
     autonumber
     participant MQ as RabbitMQ
-    participant C as Consumer (Inventory or Order Service)
-    participant PG as PostgreSQL (its schema)
+    participant C as Consumer<br/>(Inventory or<br/>Order Service)
+    participant PG as PostgreSQL<br/>(its schema)
     MQ->>C: deliver message (MessageId m)
     C->>PG: one transaction: business change + Inbox row m
     PG-->>C: commit

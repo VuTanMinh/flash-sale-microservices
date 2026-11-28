@@ -3,11 +3,11 @@ sequenceDiagram
     actor Client
     participant NX as Nginx
     participant OS as Order Service
-    participant PGO as PostgreSQL (order_service)
+    participant PGO as PostgreSQL<br/>(order_service)
     participant MQ as RabbitMQ
 
     Client->>NX: POST /api/orders (Idempotency-Key, quantity 1)
-    Note over NX: C3 gateway rate limit (429 when over ORDER_RATE)
+    Note over NX: C3 gateway<br/>rate limit (429<br/>when over<br/>ORDER_RATE)
     autonumber off
     NX->>OS: POST /api/orders (Idempotency-Key, quantity 1)
     autonumber 2

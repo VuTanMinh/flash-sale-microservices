@@ -2,7 +2,7 @@ sequenceDiagram
     autonumber
     participant MQ as RabbitMQ
     participant OS as Order Service
-    participant PGO as PostgreSQL (order_service)
+    participant PGO as PostgreSQL<br/>(order_service)
     MQ->>OS: 8 concurrent copies of StockReserved (same MessageId)
     OS->>PGO: one transaction each: Confirmed + Inbox row
     PGO-->>OS: one commits, the others hit the Inbox unique index

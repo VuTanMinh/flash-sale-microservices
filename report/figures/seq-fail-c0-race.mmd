@@ -2,7 +2,7 @@ sequenceDiagram
     autonumber
     participant A1 as Attempt 1
     participant A2 as Attempt 2
-    participant PG as PostgreSQL (order_service)
+    participant PG as PostgreSQL<br/>(order_service)
     Note over PG: inventory row: stock 1
     Note over A1,A2: 5 attempts start together behind one gate
     A1->>PG: SELECT stock: 1
