@@ -29,11 +29,15 @@ const { chromium } = require('playwright-core');
     const cfg = /-\d+$/.test(name) ? splitConfig
       : (name.startsWith('erd-') && fs.existsSync(erdPath)) ? JSON.parse(fs.readFileSync(erdPath, 'utf8'))
       : seqConfig;
+    // The processing diagram keeps its source identical to docs/sequence-diagrams.md; it is drawn with wider
+    // participant spacing so that no event name wraps mid-word at print size.
+    const drawCfg = name === 'seq-planned-processing'
+      ? { ...cfg, sequence: { ...cfg.sequence, width: 190 } } : cfg;
     await page.evaluate(async ({ src, cfg }) => {
       window.mermaid.initialize({ startOnLoad: false, theme: 'default', ...cfg });
       const { svg } = await window.mermaid.render('g' + Date.now(), src);
       document.getElementById('d').innerHTML = svg;
-    }, { src, cfg });
+    }, { src, cfg: drawCfg });
     const el = await page.$('#d svg');
     await el.screenshot({ path: path.join(here, name + '.png') });
     console.log('rendered', name + '.png');

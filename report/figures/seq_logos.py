@@ -118,7 +118,7 @@ def main():
         labels = participants(os.path.join(HERE, f'seq-{name}.mmd'))
         im = Image.open(src).convert('RGBA')
         # the fail-* diagrams are rendered at twice the scale (render_mmd.cjs), so larger badges
-        size = 72 if name.startswith('fail-') or re.search(r'-\d+$', name) else 44
+        size = 72 if name.startswith('fail-') or re.search(r'-\d+$', name) or name == 'planned-processing' else 44
         art = badges({slug_for(l) for l in labels}, size)
         top = boxes(im, range(5, 140), len(labels))
         bottom = boxes(im, range(im.height - 5, im.height - 140, -1), len(labels))
