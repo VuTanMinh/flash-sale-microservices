@@ -21,7 +21,7 @@
   grouplabel/.style={font=\small\bfseries, anchor=north west, align=left},
   flow/.style={->, thick},
   ctl/.style={->, dashed, gray!70!black},
-  lbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt}
+  lbl/.style={font=\small, fill=white, inner sep=1.5pt}
 ]
 % backend services
 \node[box] (nx) at (5.6,1.2) {Nginx :80\\only published port};
@@ -42,7 +42,7 @@
 % backend host group (label row reserved above the nodes)
 \node[grouplabel] (belbl) at (4.0,3.0)
   {Backend host: m7i-flex.large, Docker Compose\\
-   \mdseries\footnotesize Security group: TCP 80 from the JMeter security group only};
+   \mdseries\small Security group: TCP 80 from the JMeter security group only};
 \begin{pgfonlayer}{mid}
   \node[group, fill=violet!3, draw=violet!50, fit=(belbl)(nx)(pg)(rd)(pw)(mon), inner sep=3mm] (be) {};
 \end{pgfonlayer}

@@ -1457,6 +1457,34 @@ that let Order Service update the lifecycle.
   \label{fig:architecture}
 \end{figure}
 
+The components in Figure~\ref{fig:architecture} work together as follows.
+The client, or JMeter during the experiments, sends \texttt{POST /api/orders}
+to create an order and \texttt{GET} requests to poll its status, and it talks
+only to the Nginx gateway. Nginx forwards the order routes to Order Service
+and applies the gateway rate limit, answering 429 when the limit is exceeded.
+Order Service exposes the order API and checks its admission limits,
+answering 503 when they are reached. It stores the order, its first status
+history entry and its \texttt{OrderPlaced} event in one transaction in its
+own PostgreSQL schema, \texttt{order\_service}. Its Outbox publisher then
+relays the event to RabbitMQ, and its reconciliation job re-triggers orders
+that stay unfinished for too long.
+
+RabbitMQ routes each event through the exchange to the queue of every service
+that consumes it. A delivery that keeps failing is retried a bounded number
+of times and then moved to the consuming service's dead-letter queue, and in
+the load-shedding design the main queues are bounded. Inventory Service
+consumes \texttt{OrderPlaced}, records the message in its Inbox and makes the
+stock decision with one atomic Lua call in Redis, which holds the available
+stock and the set of orders that already hold a unit. It stores the result
+with its Outbox row in its own PostgreSQL schema,
+\texttt{inventory\_service}, and its Outbox publisher sends
+\texttt{StockReserved} or \texttt{StockRejected}. Order Service applies that
+result to the order. The Process Worker consumes \texttt{StockReserved},
+performs the deterministic simulated downstream step, which always succeeds,
+and publishes \texttt{OrderProcessingStarted} and \texttt{OrderProcessed};
+Order Service applies them to move the order to \texttt{Processing} and then
+\texttt{Completed}.
+
 Each badge marks the technology of its block. The badges identify .NET
 services, PostgreSQL, RabbitMQ, Redis with Lua, Nginx and JMeter. The logos
 in this report's diagrams are from Simple Icons (CC0) and belong to their
@@ -1500,7 +1528,7 @@ asynchronous design, stock is held in Redis, not PostgreSQL:
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{figures/erd-order-service-stacked.png}
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/erd-order-service-stacked.png}
   \caption{Order Service's \texttt{order\_service} schema.}
   \label{fig:erd-order}
 \end{figure}
@@ -1515,7 +1543,8 @@ The Order Service Inbox (\texttt{processed\_messages}) is unique per broker
   \label{fig:erd-inventory}
 \end{figure}
 
-Inventory Service's Outbox is unique per \texttt{OrderId}, so each order
+Figure~\ref{fig:erd-inventory} shows the two tables that Inventory Service
+owns. Inventory Service's Outbox is unique per \texttt{OrderId}, so each order
 yields at most one stock result event. Its Inbox is unique per
 \texttt{MessageId}.
 The baseline tables are created with raw SQL, without EF migrations. With no
@@ -1527,6 +1556,99 @@ non-negative \texttt{stock} check, the naive baseline can show overselling.
   \caption{SQL tables for the naive and synchronous baselines.}
   \label{fig:erd-baseline}
 \end{figure}
+
+Tables~\ref{tab:schema-order} and~\ref{tab:schema-other} give every
+column of every table, with its type, whether it may be null, and its key or
+constraint. They are generated from the two services' EF Core model
+snapshots and from the baseline SQL script, so they match the migrations
+exactly. No table has a foreign key: as explained above, the links between
+tables, such as \texttt{OrderId} in the Outbox and history tables, are logical
+and kept consistent by writing the rows in one local transaction. The check
+constraints exist only in the raw-SQL baseline tables; in the EF Core tables
+the allowed values are enforced by the code, for example the order state
+machine, and the unique indexes below carry the idempotency guarantees.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{Columns, keys and constraints of the \texttt{order\_service} tables.}
+\label{tab:schema-order}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
+\midrule
+orders & Id & uuid & no & PK \\
+ & CompletedAt & timestamp & yes & -- \\
+ & ConfirmedOrRejectedAt & timestamp & yes & -- \\
+ & CorrelationId & text & no & index \\
+ & IdempotencyKey & text & no & unique \\
+ & ProductId & text & no & -- \\
+ & Quantity & integer & no & -- \\
+ & RequestAcceptedAt & timestamp & no & -- \\
+ & State & text & no & index, concurrency token \\
+\midrule
+order\_status\_history & Id & uuid & no & PK \\
+ & At & timestamp & no & -- \\
+ & FromState & text & yes & -- \\
+ & Implied & boolean & no & -- \\
+ & MessageId & uuid & yes & -- \\
+ & OrderId & uuid & no & index \\
+ & Seq & bigint & no & identity \\
+ & ToState & text & no & -- \\
+\midrule
+outbox\_events & Id & uuid & no & PK \\
+ & CreatedAt & timestamp & no & -- \\
+ & EventType & text & no & -- \\
+ & OrderId & uuid & no & -- \\
+ & Payload & jsonb & no & -- \\
+ & Published & boolean & no & index \\
+ & PublishedAt & timestamp & yes & -- \\
+\midrule
+processed\_messages & Id & uuid & no & PK \\
+ & MessageId & uuid & no & unique \\
+ & MessageType & text & no & -- \\
+ & ProcessedAt & timestamp & no & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{Columns and constraints of the Inventory and baseline tables.}
+\label{tab:schema-other}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Schema \texttt{inventory\_service} (Inventory Service, EF Core)}} \\
+\midrule
+outbox\_events & Id & uuid & no & PK \\
+ & CreatedAt & timestamp & no & -- \\
+ & EventType & text & no & -- \\
+ & OrderId & uuid & no & unique \\
+ & Payload & jsonb & no & -- \\
+ & Published & boolean & no & index \\
+ & PublishedAt & timestamp & yes & -- \\
+\midrule
+processed\_messages & Id & uuid & no & PK \\
+ & MessageId & uuid & no & unique \\
+ & MessageType & text & no & -- \\
+ & ProcessedAt & timestamp & no & -- \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Baseline tables in \texttt{order\_service} (raw SQL)}} \\
+\midrule
+inventory & product\_id & text & no & PK \\
+ & stock & integer & no & -- \\
+\midrule
+baseline\_orders & id & uuid & no & PK, default \texttt{gen\_random\_uuid()} \\
+ & config & text & no & check: C0 or C1 \\
+ & product\_id & text & no & -- \\
+ & result & text & no & check: Confirmed or Rejected \\
+ & created\_at & timestamptz & no & default \texttt{now()} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Unique constraints.} Four unique indexes carry the system's
 idempotency guarantees:
@@ -1632,39 +1754,52 @@ API cannot be reached.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/ui/02-desktop-flash-sale-live.png}
+  \includegraphics[width=0.85\textwidth]{figures/ui/02-live-panel.png}
   \caption{Live API view of a completed order.}
   \label{fig:ui-live}
 \end{figure}
 
-The live view shows one real order on the local stack. The first attempt
-returned HTTP 201 and the second returned HTTP 200 with the same
-\texttt{Idempotency-Key}. The screenshot shows the time to the stock decision
-and to completion, along with the stages the order passed through.
+The live view shows one real order on the local stack; the figure shows the
+page's ``Behind the Buy button'' panel. The first attempt returned HTTP 201
+and the second returned HTTP 200 with the same \texttt{Idempotency-Key}. The
+panel shows the time to the stock decision and to completion, along with the
+stages the order passed through.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/ui/11-desktop-rejected-live.png}
+  \includegraphics[width=0.62\textwidth]{figures/ui/11-rejected-card.png}
   \caption{Live API view of a sold-out order.}
   \label{fig:ui-rejected}
 \end{figure}
 
 In this live example, the product's only unit had already been sold, so the
-stock decision deducted no units.
-The service accepted the order before the stock decision moved it to
-\texttt{Rejected}.
+stock decision deducted no units. The order card shows the steps the order
+passed: the service accepted the order and published its event before the
+stock decision moved it to \texttt{Rejected}.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/ui/06-desktop-flash-sale-simulation.png}
-  \caption{Simulation view under heavy traffic.}
+  \includegraphics[width=0.55\textwidth]{figures/ui/06-sim-card.png}
+  \caption{Simulation view of the product card under heavy traffic.}
   \label{fig:ui-sim}
 \end{figure}
 
 Under heavy traffic, the simulation shows the gateway returning HTTP 429 and
-the client retrying with the same key. The screen shows the controls for
-starting and resetting the sale and the simulated pipeline beside the
-product.
+the client retrying with the same key: the product card in
+Figure~\ref{fig:ui-sim} reports the refusal and the automatic retry, and
+Figure~\ref{fig:ui-sim-pipeline} shows the simulated pipeline beside the
+product, with the requests each stage accepted or refused.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/ui/06-sim-pipeline.png}
+  \caption{Simulation view of the pipeline under heavy traffic.}
+  \label{fig:ui-sim-pipeline}
+\end{figure}
+
+The pipeline panel counts the orders sent, refused early, reserved and
+completed, and shows each stage of the order path from the Nginx gateway to
+the Process Worker.
 
 \section{API and Service Design}
 \label{sec:api-service-design}
@@ -1815,26 +1950,101 @@ keys and logs against the step order.
 On the implemented happy path, Order Service accepts the order, Inventory
 Service reserves stock, and Order Service applies the stock result. The
 Process Worker processes the order, and the client polls its status and sees
-\texttt{Completed}. The step numbers match Table~\ref{tab:workflow}.
+\texttt{Completed}. The step numbers match Table~\ref{tab:workflow}. So that
+every label stays legible in print, the happy path is drawn in four parts
+that follow one another and keep one numbering: each part shows only the
+participants that take part in its steps.
 
-\begin{figure}[p]
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth,height=0.93\textheight,keepaspectratio]{figures/seq-happy-path-logos.png}
-  \caption{Successful order sequence through completion.}
+  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/seq-happy-path-1-logos.png}
+  \caption{Successful order sequence, part 1: submission and publication.}
   \label{fig:seq-happy}
 \end{figure}
+
+Figure~\ref{fig:seq-happy} covers steps 1 to 9. The client's request passes
+the gateway, Order Service checks the \texttt{Idempotency-Key} and stores the
+order with its \texttt{OrderPlaced} Outbox row in one transaction, and answers
+201. The Order Outbox publisher then reads the unpublished row, checks that
+the required queue exists, publishes the event with a routed confirmation and
+marks the row published.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/seq-happy-path-2-logos.png}
+  \caption{Successful order sequence, part 2: stock reservation.}
+  \label{fig:seq-happy-2}
+\end{figure}
+
+Figure~\ref{fig:seq-happy-2} covers steps 10 to 20. Inventory Service checks
+its Inbox, reserves one unit with \texttt{reserve.lua}, stores the
+\texttt{StockReserved} Outbox row and the Inbox row in one transaction and
+acknowledges the message. The Inventory Outbox publisher then publishes
+\texttt{StockReserved} to both of its queues.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/seq-happy-path-3-logos.png}
+  \caption{Successful order sequence, part 3: confirmation and processing.}
+  \label{fig:seq-happy-3}
+\end{figure}
+
+Figure~\ref{fig:seq-happy-3} covers steps 21 to 28, which run in parallel on
+the two \texttt{StockReserved} queues: Order Service moves the order to
+\texttt{Confirmed}, while the Process Worker publishes
+\texttt{OrderProcessingStarted}, waits its fixed processing delay and
+publishes \texttt{OrderProcessed}.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/seq-happy-path-4-logos.png}
+  \caption{Successful order sequence, part 4: completion and status polling.}
+  \label{fig:seq-happy-4}
+\end{figure}
+
+Figure~\ref{fig:seq-happy-4} covers steps 29 to 36: Order Service applies the
+two Worker events, moving the order to \texttt{Processing} and then
+\texttt{Completed}, and the client's status poll returns \texttt{Completed}.
 
 The rejection path follows the happy path up to the Lua script. Both
 \texttt{REJECTED} (sold out) and \texttt{NOT\_OPEN} (no confirmed warm-up)
 lead to \texttt{StockRejected} and the terminal state \texttt{Rejected}.
-Only orders with a successful reservation go to the Process Worker.
+Only orders with a successful reservation go to the Process Worker. It is
+drawn in three parts in the same way.
 
-\begin{figure}[p]
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth,height=0.93\textheight,keepaspectratio]{figures/seq-rejection-logos.png}
-  \caption{Order rejection sequence after the Lua stock check.}
+  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/seq-rejection-1-logos.png}
+  \caption{Order rejection sequence, part 1: submission.}
   \label{fig:seq-reject}
 \end{figure}
+
+Figure~\ref{fig:seq-reject} covers steps 1 to 3, which are the same as on the
+happy path; the Order Outbox publisher then sends \texttt{OrderPlaced} exactly
+as in Figure~\ref{fig:seq-happy}.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/seq-rejection-2-logos.png}
+  \caption{Order rejection sequence, part 2: the stock decision.}
+  \label{fig:seq-reject-2}
+\end{figure}
+
+Figure~\ref{fig:seq-reject-2} covers steps 4 to 13. The Lua script returns
+\texttt{REJECTED} or \texttt{NOT\_OPEN} with nothing deducted, Inventory
+Service stores the \texttt{StockRejected} Outbox row with its Inbox row, and
+the Inventory Outbox publisher publishes \texttt{StockRejected}.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/seq-rejection-3-logos.png}
+  \caption{Order rejection sequence, part 3: rejection and status polling.}
+  \label{fig:seq-reject-3}
+\end{figure}
+
+Figure~\ref{fig:seq-reject-3} covers steps 14 to 18: Order Service moves the
+order from \texttt{PendingStock} to \texttt{Rejected}, and the client's status
+poll returns \texttt{Rejected}.
 
 \begin{figure}[tbp]
   \centering
@@ -1843,7 +2053,16 @@ Only orders with a successful reservation go to the Process Worker.
   \label{fig:seq-processing}
 \end{figure}
 
-The Process Worker's start event moves the order to \texttt{Processing},
+Figure~\ref{fig:seq-processing} shows the processing stage on its own. The
+Process Worker receives \texttt{StockReserved} from RabbitMQ and publishes
+\texttt{OrderProcessingStarted} with a message ID derived from the order,
+using a mandatory, confirmed publish. Order Service applies it in one
+transaction that checks the Inbox, moves the order from \texttt{Confirmed} to
+\texttt{Processing}, and writes the Inbox row and the history entry. After the
+deterministic processing delay, the Worker publishes \texttt{OrderProcessed},
+whose message ID equals the order ID, and Order Service applies it in the same
+way to move the order from \texttt{Processing} to \texttt{Completed}. The
+Process Worker's start event therefore moves the order to \texttt{Processing},
 and its completion event moves it to \texttt{Completed}.
 
 \section{Idempotency, Ordering and Ownership}
@@ -4134,7 +4353,7 @@ Terraform creates. The deployment guide describes how to run it.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/ec2-deployment.png}
+  \includegraphics[width=\textwidth]{figures/ec2-deployment.pdf}
   \caption{EC2 deployment of the backend and JMeter hosts.}
   \label{fig:ec2-deployment}
 \end{figure}
@@ -6930,15 +7149,27 @@ remains lost. The rerun on the reviewed code replaces it.
 \chapter{Additional Result Figures}
 \label{app:figures}
 
+This appendix holds the result figures that support the tables of the
+Deployment and Evaluation chapter. Figures~\ref{fig:results-recovery}
+and~\ref{fig:results-recovery-2} follow the backlog recovery after each
+overload cell; the nine cells are split over the two figures so that the
+plots stay legible, and the legend below the second figure applies to both.
+
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/official/fig-recovery.png}
-\caption{Backlog recovery after overload by run.}
+\includegraphics[width=\textwidth]{figures/official/fig-recovery-part1.png}
+\caption{Backlog recovery after overload by run, first five cells.}
 \label{fig:results-recovery}
 \end{figure}
 
-The figure follows backlog recovery after each overload cell.
-In Figure~\ref{fig:results-recovery}, each line shows one repeat, with time in seconds since the last
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/official/fig-recovery-part2.png}
+\caption{Backlog recovery after overload by run, last four cells.}
+\label{fig:results-recovery-2}
+\end{figure}
+
+In both figures, each line shows one repeat, with time in seconds since the last
 submission. The figure shows unfinished orders from the Order Service
 counters, and unpublished Outbox rows and messages in the main queues from
 the collector's samples. A dashed line marks a run whose dead-lettered

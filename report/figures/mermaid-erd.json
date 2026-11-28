@@ -1,0 +1,5 @@
+{
+ "theme": "default",
+ "themeVariables": { "fontSize": "18px" },
+ "er": { "useMaxWidth": false, "fontSize": 18 }
+}

@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber 10
+    participant MQ as RabbitMQ
+    participant IS as Inventory Service
+    participant R as Redis
+    participant PGI as PostgreSQL (inventory_service)
+    participant IP as Inventory Outbox publisher
+
+    MQ->>IS: deliver OrderPlaced
+    IS->>PGI: Inbox: MessageId already processed? (no)
+    IS->>R: EVAL reserve.lua (inventory, processed and sale:open keys)
+    R-->>IS: RESERVED (stock - 1, order id added to the processed set)
+    IS->>PGI: one transaction: Outbox row StockReserved (if none for this OrderId) + Inbox row
+    IS->>MQ: ack OrderPlaced
+
+    loop every 2s, or at once after a full batch
+        IP->>PGI: SELECT up to 50 unpublished rows, oldest first
+    end
+    IP->>MQ: check required queues StockReserved and ProcessWorker.StockReserved
+    IP->>MQ: publish StockReserved (mandatory, publisher confirm)
+    MQ-->>IP: routed and confirmed
+    IP->>PGI: mark the row published

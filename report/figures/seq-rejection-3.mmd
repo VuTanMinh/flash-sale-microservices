@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber 14
+    actor Client
+    participant NX as Nginx
+    participant OS as Order Service
+    participant PGO as PostgreSQL (order_service)
+    participant MQ as RabbitMQ
+
+    MQ->>OS: deliver StockRejected
+    OS->>PGO: one transaction: Inbox check, PendingStock to Rejected, Inbox row
+    OS->>MQ: ack StockRejected
+
+    Client->>NX: GET /api/orders/{id}
+    autonumber off
+    NX->>OS: GET /api/orders/{id}
+    autonumber 18
+    OS-->>NX: 200 OK (state Rejected)
+    autonumber off
+    NX-->>Client: 200 OK (state Rejected)

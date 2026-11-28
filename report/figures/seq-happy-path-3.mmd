@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber 21
+    participant OS as Order Service
+    participant PGO as PostgreSQL (order_service)
+    participant MQ as RabbitMQ
+    participant PW as Process Worker
+
+    par queue StockReserved
+        MQ->>OS: deliver StockReserved
+        OS->>PGO: one transaction: Inbox check, PendingStock to Confirmed, Inbox row
+        OS->>MQ: ack StockReserved
+    and queue ProcessWorker.StockReserved
+        MQ->>PW: deliver StockReserved
+        PW->>MQ: check required queue OrderProcessingStarted, publish OrderProcessingStarted (derived MessageId, mandatory, confirm)
+        PW->>PW: fixed processing delay (200 ms)
+        PW->>MQ: check required queue OrderProcessed, publish OrderProcessed (MessageId = OrderId, ProcessingStartedAt, mandatory, confirm)
+        PW->>MQ: ack StockReserved
+    end

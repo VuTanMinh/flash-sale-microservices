@@ -27,7 +27,10 @@ NAMES = ['happy-path', 'rejection', 'planned-processing',
          # failure-scenario diagrams (rendered with render_mmd.cjs)
          'fail-c0-race', 'fail-cross-store', 'fail-crash-before-ack', 'fail-broker-down',
          'fail-publish-before-mark', 'fail-duplicates', 'fail-retry-dlq', 'fail-reconciliation',
-         'fail-worker-killed', 'fail-overload-refusal']
+         'fail-worker-killed', 'fail-overload-refusal',
+         # the two long diagrams split into legible parts (rendered with render_mmd.cjs)
+         'happy-path-1', 'happy-path-2', 'happy-path-3', 'happy-path-4',
+         'rejection-1', 'rejection-2', 'rejection-3']
 
 
 def participants(mmd):
@@ -115,7 +118,7 @@ def main():
         labels = participants(os.path.join(HERE, f'seq-{name}.mmd'))
         im = Image.open(src).convert('RGBA')
         # the fail-* diagrams are rendered at twice the scale (render_mmd.cjs), so larger badges
-        size = 72 if name.startswith('fail-') else 44
+        size = 72 if name.startswith('fail-') or re.search(r'-\d+$', name) else 44
         art = badges({slug_for(l) for l in labels}, size)
         top = boxes(im, range(5, 140), len(labels))
         bottom = boxes(im, range(im.height - 5, im.height - 140, -1), len(labels))

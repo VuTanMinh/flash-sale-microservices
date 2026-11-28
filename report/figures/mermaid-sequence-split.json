@@ -1,0 +1,13 @@
+{
+ "sequence": {
+  "useMaxWidth": false,
+  "wrap": true,
+  "width": 110,
+  "actorMargin": 12,
+  "messageFontSize": 16,
+  "actorFontSize": 16,
+  "noteFontSize": 15,
+  "boxMargin": 5,
+  "messageMargin": 16
+ }
+}

@@ -18,13 +18,22 @@ const { chromium } = require('playwright-core');
   const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1400, height: 1000 } });
   await page.setContent('<!doctype html><html><body style="margin:0;background:#fff"><div id="d"></div></body></html>');
   await page.addScriptTag({ path: mermaidJs });
+  // The split parts of the long sequence diagrams (<name>-<n>.mmd) use the denser settings in
+  // mermaid-sequence-split.json so that their text stays legible at print size.
+  const splitPath = path.join(here, 'mermaid-sequence-split.json');
+  const splitConfig = fs.existsSync(splitPath) ? JSON.parse(fs.readFileSync(splitPath, 'utf8')) : seqConfig;
   for (const name of names) {
     const src = fs.readFileSync(path.join(here, name + '.mmd'), 'utf8');
+    // The ERDs (erd-*.mmd) use the larger font in mermaid-erd.json; stack_wide.py then re-packs them.
+    const erdPath = path.join(here, 'mermaid-erd.json');
+    const cfg = /-\d+$/.test(name) ? splitConfig
+      : (name.startsWith('erd-') && fs.existsSync(erdPath)) ? JSON.parse(fs.readFileSync(erdPath, 'utf8'))
+      : seqConfig;
     await page.evaluate(async ({ src, cfg }) => {
       window.mermaid.initialize({ startOnLoad: false, theme: 'default', ...cfg });
       const { svg } = await window.mermaid.render('g' + Date.now(), src);
       document.getElementById('d').innerHTML = svg;
-    }, { src, cfg: seqConfig });
+    }, { src, cfg });
     const el = await page.$('#d svg');
     await el.screenshot({ path: path.join(here, name + '.png') });
     console.log('rendered', name + '.png');
