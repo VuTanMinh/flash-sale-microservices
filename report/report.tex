@@ -789,34 +789,59 @@ C4 to measure the cost and behaviour of messaging, admission and replication.
 \label{sec:requirements}
 
 This chapter identifies the users of the system and their needs, sets out the
-functional and non-functional requirements, and shows the use cases. The
-requirements follow section 4 of the teacher's brief. The implementation
-sections in Chapter~\ref{sec:implementation} report what was built and verified.
+functional and non-functional requirements, and explains the use cases. The
+requirements follow the teacher's brief. The chapter closes by linking each
+requirement to its design and the evidence reported for it, including the
+implementation checks in Chapter~\ref{sec:implementation}.
 
 \section{User Requirements}
 
-Buyers need to place an order for one product, receive an order ID after
-acceptance, and poll for its status until the result is known. The client sends
-an \texttt{Idempotency-Key} with the order and reuses the key and body when it
-retries the same order. When the replay reaches Order Service, it returns the original order. The polling
-response gives the current state and stage timestamps
-(Section~\ref{sec:api-service-design}).
+The system serves four groups. Buyers submit orders and follow their
+outcomes. The operator or administrator prepares the sale and runs the
+experiments. Client applications and the Apache JMeter load generator act
+on behalf of buyers. The seller is an indirect stakeholder who relies on
+accurate stock and order records.
 
-The operator prepares a run by resetting and seeding stock and warming up
-Redis before opening the sale. The operator runs the experiments, uses the
-Grafana dashboards to follow service and queue behaviour, and reads the
-correctness validator's output after the run to check the stock and order
-invariants (Sections~\ref{sec:validation} and~\ref{sec:week11},
-Appendix~\ref{app:commands}).
+Buyers need to place a single-unit order for one product and receive an
+order ID as soon as the system accepts it. They need to be able to repeat
+the same request after a timeout or lost response without creating another
+order. The client therefore needs to retain the original request body and
+\texttt{Idempotency-Key}. Once buyers have the ID, they need to poll for
+the current state and the recorded stage times until the order is completed
+or rejected (Section~\ref{sec:api-service-design}).
 
-Client applications need the order creation and status endpoints and their
-documented responses. Apache JMeter simulates concurrent buyers for the load
-tests. The demonstration page uses the same API in Live API mode and shows
-the order's progress (Section~\ref{sec:demo-ui}).
+The operator needs to reset data from the previous experiment and seed
+each product with a known starting stock. For an asynchronous sale, the
+operator needs to warm up Redis and wait for confirmation before allowing
+buyers or the load generator to submit orders. During the experiment,
+the operator needs to watch the Grafana dashboards for changes in order
+rates, refusals and backlog. After the run, the operator needs the
+correctness validator's output to determine whether the recorded stock
+and orders satisfy the invariants (Sections~\ref{sec:validation}
+and~\ref{sec:week11}, Appendix~\ref{app:commands}).
+
+Client applications need a documented contract for \texttt{POST /api/orders}
+and \texttt{GET /api/orders/\{id\}}, including the submission body, the
+idempotency header and the possible responses. They need to distinguish
+an accepted submission from a request that the gateway or service refused
+and from an accepted order that was later rejected at the stock stage.
+Apache JMeter uses the contract to simulate concurrent submissions, with
+status polling in workloads that include it. The demonstration page in Live
+API mode submits through the same API and polls it to show the buyer's
+progress (Section~\ref{sec:demo-ui}).
+
+The seller needs the system to keep successful reservations within the
+available stock, even when many buyers order at once or a message is
+redelivered. Each order must reserve at most one unit. The seller also
+needs every accepted order to remain accounted for, including orders that
+must be surfaced by reconciliation when processing stalls
+(Sections~\ref{sec:validation} and~\ref{sec:reconciliation}).
 
 \section{Functional Requirements}
 
-The functional requirements cover order processing, messaging, recovery and admission.
+The functional requirements cover order processing, messaging, recovery and
+admission. They describe the behaviour needed to accept and track buyers'
+orders, preserve stock and support the operator's control of the sale.
 
 \begin{enumerate}
   \item \textbf{FR-1 Order intake.} Accept and persist an order for one product
@@ -863,6 +888,8 @@ The functional requirements cover order processing, messaging, recovery and admi
 \section{Non-Functional Requirements}
 
 The following properties govern the implementation and its evaluation.
+They express what the buyers, operator and seller need from the system under
+concurrent load and what the operator needs to measure and reproduce.
 
 \begin{itemize}
   \item \textbf{Consistency.} In every tested workload and failure scenario:
@@ -943,6 +970,123 @@ experiment scripts and monitoring stack.
   \caption{Use cases for buyers, client applications and experiment operators.}
   \label{fig:use-cases}
 \end{figure}
+
+\paragraph{Place Order.}
+The buyer or a client acting on the buyer's behalf selects a product and
+sends \texttt{POST /api/orders} with its product ID, a quantity of one and a
+new \texttt{Idempotency-Key}. Order Service commits the order, its initial
+history entry and the outgoing event together, then returns HTTP~201 with
+an order ID and state \texttt{PendingStock}. A missing key, a blank product
+ID or a quantity other than one produces HTTP~400. When enabled, gateway or
+service admission limits can refuse new work with HTTP~429 or~503. An
+accepted order can still become \texttt{Rejected} if Inventory Service
+finds the sale closed or the stock exhausted when it checks the reservation.
+
+\paragraph{Retry Order with the Same Idempotency-Key.}
+The buyer or client must have the original key and request body, for
+example after a submission times out. The client repeats
+\texttt{POST /api/orders} with those values. If the original request
+committed, Order Service returns HTTP~200 with the same order ID and its
+current state. If there is no stored order for the key, the request can be
+accepted as a new order, subject to admission. Reusing a stored key for a
+different valid product request returns HTTP~409.
+
+\paragraph{Check Order Status.}
+The buyer or client uses the order ID returned by an accepted submission
+or replay to poll \texttt{GET /api/orders/\{id\}}. Order Service looks up the
+order and returns HTTP~200 with its current state, recorded stage times and
+transition history. The client can stop on \texttt{Completed} or
+\texttt{Rejected}, or stop waiting when its own polling deadline expires.
+An unknown order ID returns HTTP~404.
+
+\paragraph{Seed and Warm Up Stock.}
+Before admitting traffic for a new asynchronous run, the operator selects
+the products and their starting quantities and ensures that the test stack
+is available. The operator runs \texttt{reset-and-seed.ps1} to reset the
+experiment data and seed PostgreSQL, then runs \texttt{warm-up.ps1} to
+prepare Redis. For each product, the warm-up script sets the stock, clears
+the reservation set and sets the sale-open marker in one Lua operation.
+It reads back the values and reports confirmation when they match. A
+failed reset or read-back prevents the experiment from proceeding, and
+the operator treats the sale as ready only after confirmation. During
+ordinary warm-up, the script skips products already marked open.
+
+\paragraph{Run an Experiment.}
+The operator selects the configuration, load rate, duration and stock on
+a deployment with the backend and JMeter available. The
+\texttt{run-matrix.ps1} script checks preparation and readiness before
+starting JMeter with \texttt{workload.jmx}. It collects measurements, waits
+for the asynchronous work to drain where applicable, invokes the validator
+and records the outcome in a run manifest. A failed readiness check stops
+the run before load. A failed load or post-run check is recorded as a
+failure and stops the matrix.
+
+\paragraph{Validate a Run.}
+After the load has ended and the work has had time to drain, the operator
+supplies the configuration, the product ID and its starting stock to
+\texttt{validate-correctness.ps1}. The script reads PostgreSQL and, for the
+asynchronous designs, Redis. It reports the applicable checks for stock,
+reservations and order accounting. A failed invariant, an unsettled run or
+a failed data query produces a non-passing result and a non-zero exit code.
+
+\paragraph{Monitor Dashboards.}
+The operator opens Grafana while the deployment and its monitoring stack
+are running. With Prometheus scraping the services and available as a
+Grafana data source, the operator can follow accepted orders, refusals,
+unfinished orders, unpublished Outbox rows and consumer retries. The
+operator uses changes in these measures to identify pressure during a
+run. If a scrape fails or a panel has missing data, the operator checks
+target health in Prometheus before interpreting the affected panel.
+
+\section{Requirements Traceability}
+\label{sec:req-trace}
+
+The table links each requirement to the design or implementation that
+addresses it and to the part of the report that records the relevant
+test or check. Together, these links connect the user needs to evidence
+from the implementations and experiments.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Design and verification references for the system requirements.}
+\label{tab:req-trace}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\toprule
+\rowcolor{gray!15} \textbf{REQUIREMENT} & \textbf{DESIGNED IN} & \textbf{VERIFIED BY} \\
+\midrule
+FR-1 Order Intake & Section~\ref{sec:order-service} & Order acceptance and persistence, Section~\ref{sec:order-service} \\
+FR-2 Status Polling & Section~\ref{sec:api-service-design} & Status lookup and unknown-order check, Section~\ref{sec:order-service} \\
+FR-3 Atomic Reservation & Sections~\ref{sec:c0-c1}, \ref{sec:inventory} & Stock-boundary and contention tests, Section~\ref{sec:test-scenarios} \\
+FR-4 Reservation Result & Section~\ref{sec:week8} & Stock-result transition tests, Section~\ref{sec:week8} \\
+FR-5 Downstream Processing & Section~\ref{sec:week11} & Worker delay, replay and restart tests, Appendix~\ref{app:ver-worker} \\
+FR-6 Messaging & Section~\ref{sec:outbox} & Broker routing and confirmation tests, Section~\ref{sec:outbox} \\
+FR-7 Transactional Outbox & Sections~\ref{sec:outbox}, \ref{sec:week8} & Atomic commit and publication retry tests, Section~\ref{sec:outbox} \\
+FR-8 Inbox & Section~\ref{sec:week9} & Redelivery after commit before acknowledgement, Section~\ref{sec:week9} \\
+FR-9 Retry and Dead-Letter Queues & Section~\ref{sec:week10} & Poison message and exhausted retry tests, Section~\ref{sec:week10} \\
+FR-10 Reconciliation & Section~\ref{sec:reconciliation} & Stalled-order recovery and alert checks, Section~\ref{sec:reconciliation} \\
+FR-11 Warm-Up Gate & Section~\ref{sec:inventory} & Closed-sale and warm-up read-back tests, Section~\ref{sec:inventory} \\
+FR-12 Stage Timestamps and History & Section~\ref{sec:week11} & Timestamp and transition history checks, Appendix~\ref{app:ver-worker} \\
+FR-13 Client and Message Deduplication & Section~\ref{sec:design-decisions} & Client replay, duplicate and invalid event tests, Section~\ref{sec:test-scenarios} \\
+FR-14 Load Shedding & Section~\ref{sec:load-shedding} & Gateway, admission and queue-bound tests, Section~\ref{sec:load-shedding} \\
+\midrule
+Consistency & Sections~\ref{sec:c0-c1}, \ref{sec:inventory} & Stock and reservation checks, Section~\ref{sec:validation} and Table~\ref{tab:results-correctness} \\
+Performance & Sections~\ref{sec:ec2-deployment}, \ref{sec:week11} & Timed load runs, Section~\ref{sec:results-official} and Table~\ref{tab:results-throughput} \\
+Resilience & Section~\ref{sec:load-shedding} & Overload, drain and recovery test, Appendix~\ref{app:ver-overload} \\
+Observability & Section~\ref{sec:week11} & Order tracing and metric export checks, Appendix~\ref{app:ver-worker} \\
+Liveness & Sections~\ref{sec:order-state-machine}, \ref{sec:reconciliation} & Stalled-order tests and order accounting, Sections~\ref{sec:reconciliation}, \ref{sec:validation} \\
+Replication Scope & Chapter~\ref{sec:design}, Section~\ref{sec:ec2-deployment} & Same-host replica comparison, Section~\ref{sec:results-replicas} \\
+Reproducibility & Sections~\ref{sec:c0-c1}, \ref{sec:inventory} & Reset and seed checks and repeated runs, Sections~\ref{sec:c0-c1}, \ref{sec:results-official} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+To trace a requirement, start with its row and read the design reference
+for the implementation details. Then follow the verification reference to
+see what the test exercised and under which conditions. Read the
+experimental checks within their reported workload and deployment scope.
 
 \chapter{System Design}
 \label{sec:design}
@@ -3553,10 +3697,12 @@ events remain eligible for retry (Section~\ref{sec:outbox}).
 \chapter{Deployment and Evaluation}
 \label{sec:evaluation}
 
-This chapter describes the testing strategy, continuous integration and the
-performance experiment. It presents the official results, supplementary
-runs and post-freeze measurements, discusses the research questions and
-threats to validity, and explains how defects and their fixes were recorded.
+This chapter begins with the testing strategy and its scenarios, followed
+by automated testing. It then describes performance testing from pilot
+calibration to the official runs and presents the measured results. The
+next section covers supplementary and post-freeze experiments. The
+discussion answers the research questions and considers threats to
+validity. The chapter closes with bug tracking and fixing.
 
 \section{Testing Strategy}
 
@@ -3674,7 +3820,7 @@ workload-profile checks and the preliminary overload-and-recovery run provide
 separate coverage. The official load phase was 60\,s per run. No long
 endurance run was performed.
 
-\subsection{Pilot and calibration}
+\subsection{Pilot and Calibration}
 \label{sec:pilot-summary}
 
 Before the official runs, an 18-run pilot on the same EC2 deployment, one run
@@ -3691,13 +3837,13 @@ letters on C4 at 100/s fell from 22 per run to 0 and 2, so it reduced the
 second cause but did not remove it (Section~\ref{sec:confirmation}). The values
 below were locked after that confirmation.
 
-\subsection{Values locked for the official runs}
+\subsection{Values Locked for the Official Runs}
 \label{sec:locked}
 
 The owner signed off these values before the official runs
 (Table~\ref{tab:locked}). They appear in the EC2 environment template and in
-the defaults of \texttt{run-matrix.ps1}. Section~5f of the deployment guide
-applies them per configuration. In the official runs, every order request
+the defaults of \texttt{run-matrix.ps1}. The per-configuration setup in the
+deployment guide applies these values (Section~\ref{sec:ec2-deployment}). In the official runs, every order request
 in the JMeter plan uses the same product file and sends the same JSON body,
 \texttt{\{"productId": "flash-product-1", "quantity": 1\}}, which is 47 bytes,
 and a fresh \texttt{Idempotency-Key} header. The freeze manifest records the
@@ -3731,7 +3877,7 @@ Run length and repeats & 60\,s of open-loop load, 3 repeats \\
 \end{tabular}
 \end{table}
 
-\subsection{Workload profiles}
+\subsection{Workload Profiles}
 \label{sec:profiles}
 
 The brief lists several load profiles. The official matrix measures one of them
@@ -3772,7 +3918,7 @@ The overload-with-recovery shape is the one most likely to belong in a later
 comparison. Its recovery phase is not in the official matrix, which measures
 the 400/s overload as a steady load.
 
-\subsection{Capacity and the 2,000/s target}
+\subsection{Capacity and the 2,000/s Target}
 \label{sec:capacity}
 
 On this hardware the asynchronous path sustains between 50 and 100 orders/s: at
@@ -3785,7 +3931,7 @@ The study reports the rates measured on the chosen
 \texttt{m7i-flex.large} host.
 
 % ============================================================
-\subsection{Cost of the AWS sessions}
+\subsection{Cost of the AWS Sessions}
 \label{sec:cost}
 % ============================================================
 
@@ -3824,7 +3970,7 @@ The sessions ran on the account's AWS Free-plan credits.}
 \label{tab:cost}
 \end{table}
 
-\section{Measurement Method}
+\subsection{Measurement Method}
 \label{sec:results-official-ch}
 
 The official results come from the 66 runs, three repeats of every cell,
@@ -3886,7 +4032,7 @@ official-run records, and every table shows the steady-load, one-hot-product
 workload of the official matrix. The
 other workload profiles of the brief were run as coverage (Section~\ref{sec:profiles}).
 
-\section{Official Runs}
+\subsection{Official Runs}
 \label{sec:results-official}
 
 The official matrix ran on one pair of EC2 hosts
@@ -3913,7 +4059,17 @@ empty. The extractor's own drain field does not apply to matrix runs, because
 the collector stops as soon as that drain check passes, so no sample is taken
 after the drain.
 
-\section{Correctness by Configuration}
+\section{Results}
+\label{sec:results-overview}
+
+The official runs measured inventory and order correctness, latency,
+throughput, and system behaviour under load. The tables first present the
+correctness checks, then API and order-stage latencies, throughput,
+rejections and errors. The next results cover overload, backlog and recovery
+and compare consumer replica counts on one host. The section then reports
+resource use and broker rates for those runs.
+
+\subsection{Correctness by Configuration}
 
 Table~\ref{tab:results-correctness} comes first, because a performance
 number only counts for a configuration that passed these checks. Every one of
@@ -3935,7 +4091,7 @@ have only one: it also shows one applied downstream result per order.}
 \label{tab:results-correctness}
 \end{table}
 
-\section{Latency by Configuration}
+\subsection{Latency by Configuration}
 
 \paragraph{What the client sees.} Table~\ref{tab:results-api-latency} and
 Figure~\ref{fig:results-latency} (Appendix~\ref{app:figures}) give the latency of order submissions. At 50
@@ -4013,7 +4169,7 @@ occurred. Cells: median of 3 runs (range).}
 \label{tab:results-stages}
 \end{table}
 
-\section{Throughput, Rejection and Errors}
+\subsection{Throughput, Rejection and Errors}
 
 Table~\ref{tab:results-throughput} keeps API throughput apart from business
 throughput. C1 and C2 accept every request, because neither sheds load. C3 and
@@ -4065,7 +4221,7 @@ had any other non-2xx response. Cells: median of 3 runs (range).}
 \label{tab:results-throughput}
 \end{table}
 
-\section{Overload, Backlog and Recovery}
+\subsection{Overload, Backlog and Recovery}
 \label{sec:results-overload}
 
 Table~\ref{tab:results-overload} shows the backlog each configuration built.
@@ -4178,7 +4334,7 @@ reconciliation job. Cells: median of 3 runs (range).}
 \label{tab:results-reliability}
 \end{table}
 
-\section{Consumer Replicas on One Host}
+\subsection{Consumer Replicas on One Host}
 \label{sec:results-replicas}
 
 Figure~\ref{fig:results-replicas} (Appendix~\ref{app:figures}) compares C4 with 1, 2 and 4 Inventory
@@ -4195,7 +4351,7 @@ connections (peak 32--70 of 200). The added contention without extra capacity
 on one host is the shared-resource contention the brief asks C4 to show. The results do not
 establish what happens with replicas on separate machines.
 
-\section{Resource Use}
+\subsection{Resource Use}
 
 Table~\ref{tab:results-resources} shows the backend during the load window.
 C1 used 46--57\,\% CPU at 50 and 100/s and 88\,\% at 200/s. Every
@@ -4241,7 +4397,7 @@ Redis is the mean time per Redis command. Cells: median of 3 runs (range).}
 \label{tab:results-resources}
 \end{table}
 
-\section{Broker Rates}
+\subsection{Broker Rates}
 \label{sec:results-broker}
 
 The brief lists the RabbitMQ publish, delivery and acknowledgement rate as a
@@ -4316,7 +4472,16 @@ per second, highest for C2 at 200/s. The broker was never the limit; the
 backlog sat in Order Service's Outbox before publication
 (Section~\ref{sec:results-overload}).
 
-\section{Supplementary Runs}
+\section{Supplementary and Post-freeze Experiments}
+\label{sec:supp-postfreeze}
+
+The supplementary runs extended the evaluation of the frozen design with
+additional load levels, a stock sell-out and a comparison across host
+pairs. The following experiment evaluated a change to Worker back-pressure
+after the freeze. This section closes by describing the other changes
+made after the freeze.
+
+\subsection{Supplementary Runs}
 \label{sec:results-supp}
 
 After the official matrix, a supplementary session completed 18 runs with the
@@ -4374,7 +4539,7 @@ come from the supplementary-run records.}
 
 % Keep the supplementary tables inside their own section.
 \FloatBarrier
-\section{Post-freeze Experiment: Worker Back-pressure}
+\subsection{Post-freeze Experiment: Worker Back-pressure}
 \label{sec:results-bp}
 
 The official and supplementary results describe the frozen code
@@ -4432,7 +4597,7 @@ number of runs measured is then given. Cells: median of 3 runs (range).}
 \label{tab:results-bp}
 \end{table}
 
-\section{Changes After the Freeze}
+\subsection{Changes After the Freeze}
 \label{sec:post-freeze-changes}
 
 The official results describe the service code at \texttt{w14-official}. The
@@ -4469,13 +4634,15 @@ Commits after the tag also added tests and tooling that do not run in the
 services: the Inventory unit tests, the CI workflow, a verifier update, the
 demo dashboard file and documentation.
 
-\section{Correctness under concurrency}
+\section{Discussion}
 \label{sec:discussion}
 
 The discussion answers the four research questions using the official results
 (Section~\ref{sec:results-official} onwards) and explains the limits of each
 answer. Every number below is from the 66 official runs unless another source
-is named.
+is named. The final subsection addresses threats to validity.
+
+\subsection{Correctness under Concurrency}
 
 \emph{Does each valid implementation preserve the inventory invariants under
 concurrent requests?} Yes, in everything that was tested. All 66 official runs
@@ -4500,7 +4667,7 @@ duplicates per run (Table~\ref{tab:results-reliability}) with no effect on
 stock. The conclusion is limited to the failure modes those tests cover
 (Table~\ref{tab:failure-modes}).
 
-\section{C1 against C2: what the asynchronous design buys and costs}
+\subsection{C1 against C2: What the Asynchronous Design Buys and Costs}
 
 \emph{How do C1 and C2 trade request latency, completion latency, throughput
 and complexity?} On this one 2-vCPU host the comparison favours C1 more than
@@ -4559,7 +4726,7 @@ completed), and they also show its price in latency and CPU. They do not stop
 any service; the outage cases, Inventory down for a while and for good, are
 verified separately by TP-F02 (F13 and F14 in Table~\ref{tab:failure-modes}).
 
-\section{Why C1 wins on this host, and when the asynchronous design would}
+\subsection{Why C1 Wins on This Host, and When the Asynchronous Design Would}
 \label{sec:dis-c1-wins}
 
 The CPU split (Table~\ref{tab:results-cpu}) shows why C1 wins here. Both
@@ -4605,7 +4772,7 @@ host's CPU saturates at about the same rate as the lock
 Inventory or the Worker is slow or down, and finishes the work later
 (Table~\ref{tab:failure-modes}); C1 cannot.
 
-\section{Overload control}
+\subsection{Overload Control}
 \label{sec:dis-overload}
 
 \emph{At overload, do the C3 controls reject excess work predictably and
@@ -4650,7 +4817,7 @@ The median completion p95 rose slightly in each cell, and the median refusal
 totals differed. The time to finish 99\,\% of the backlog was available for
 only some fixed runs. None of the fixed runs needed reconciliation.
 
-\section{Consumer replicas on one host}
+\subsection{Consumer Replicas: Interpretation}
 
 \emph{How do 1, 2 and 4 Inventory consumers on one host affect throughput,
 drain and contention?} At 400/s, the median full drain was 303\,s with one
@@ -4667,7 +4834,7 @@ host. Competition for the same vCPUs is the shared-resource contention the
 brief asks C4 to expose. The results do not address replicas on separate
 machines, where the same change could behave differently.
 
-\section{The 2,000 attempts per second target}
+\subsection{The 2,000 Attempts per Second Target}
 
 The brief sets an initial target of about 2,000 reservation attempts a second
 for the chosen hardware. The study reached about 200 requests a second at
@@ -4683,7 +4850,7 @@ broker and the services, and a publisher that does not share its CPU with the
 API, or several publishers claiming in parallel (the claim already uses
 \texttt{SKIP LOCKED}). These are possible changes that the study did not test.
 
-\section{Threats to validity}
+\subsection{Threats to Validity}
 \label{sec:threats}
 
 The following limits affect how the measurements can be interpreted.
@@ -5577,8 +5744,8 @@ The pilot ran on the declared deployment (Section~\ref{sec:ec2-deployment}): one
 JMeter host in \texttt{ap-southeast-2}. The matrix runner script
 (\texttt{run-matrix.ps1}) ran over SSM Run Command, with \texttt{workload.jmx}
 in open-loop mode, 60\,s of steady load on one hot product and 100,000 units of
-stock. Before any number counted, the live check in section 11a of the
-deployment guide passed: three runs,
+stock. Before any number counted, the deployment guide's live check for the
+first session passed (Section~\ref{sec:ec2-deployment}): three runs,
 all five Prometheus targets up, numeric service metrics, and only port 80
 reachable from the JMeter host. Every run in the pilot passed the correctness
 validator, and no container restarted, as recorded in the pilot log.

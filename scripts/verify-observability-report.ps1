@@ -190,9 +190,9 @@ $results = [regex]::Replace($results, '\\input\{([^}]+)\}', {
 # The correctness section runs from its heading to the next section and holds
 # the official correctness table (tab:results-correctness).
 $correctness = ""
-$cSec = $results.IndexOf('\section{Correctness by Configuration}')
+$cSec = $results.IndexOf('\subsection{Correctness by Configuration}')
 if ($cSec -ge 0 -and $results.IndexOf('\label{tab:results-correctness}', $cSec) -gt $cSec) {
-    $cEnd = $results.IndexOf('\section{', $cSec + 1)
+    $cEnd = $results.IndexOf('\subsection{', $cSec + 1)
     if ($cEnd -lt 0) { $cEnd = $results.Length }
     $correctness = $results.Substring($cSec, $cEnd - $cSec)
 }
