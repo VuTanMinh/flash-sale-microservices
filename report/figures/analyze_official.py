@@ -165,7 +165,7 @@ def plain_runs(src, dst):
         for r in rows:
             w.writerow([r[c] for c in cols])
     lines = [r"\begin{tabular}{llrrrrrrl}", r"\toprule",
-             r"Run & Config. & Achieved & Accepted & Refused & p50 & p95 & Drain (s) & Validator \\", r"\midrule"]
+             r"\rowcolor{gray!15} \textbf{RUN} & \textbf{CONFIG.} & \textbf{ACHIEVED} & \textbf{ACCEPTED} & \textbf{REFUSED} & \textbf{P50} & \textbf{P95} & \textbf{DRAIN (s)} & \textbf{VALIDATOR} \\", r"\midrule"]
     for r in rows:
         f0 = lambda v: "n/a" if v is None else f"{v:,.0f}"
         lines.append(f"\\nolinkurl{{{r['run_id']}}} & {r['config']} & {r['achieved_per_s']} & {r['accepted']:,} & {r['refused']:,} & "
@@ -452,7 +452,7 @@ if BP:
                 rs = groups[(ver,) + k]
                 w.writerow([ver, *k, len(rs)] + [v for x in bp_fields for v in (agg(rs, x) or (None, None, None))])
     lines = [r"\begin{tabular}{llrrrrrrr}", r"\toprule",
-             r"Cell & Worker & Dead-lettered & Back-pressure waits & Reconciliation & Drain (s) & 99\,\% done (s) & Completion p95 (s) & Checks \\",
+             r"\rowcolor{gray!15} \textbf{CELL} & \textbf{WORKER} & \textbf{DEAD-LETTERED} & \textbf{BACK-PRESSURE WAITS} & \textbf{RECONCILIATION} & \textbf{DRAIN (s)} & \textbf{99\,\% DONE (s)} & \textbf{COMPLETION P95 (s)} & \textbf{CHECKS} \\",
              r"\midrule"]
     for k in bp_order:
         for ver in ("frozen", "fix"):
@@ -553,7 +553,7 @@ if SUPP:
         r["comp_p95_s"] = r["comp_p95"] / 1000.0 if r.get("comp_p95") is not None else None
     supp_order = [("C1", 1, 400), ("C1", 1, 200), ("C2", 1, 200), ("C3", 1, 200), ("C2", 1, 100), ("C2", 1, 400)]
     lines = [r"\begin{tabular}{llrrrrrrrrr}", r"\toprule",
-             r"Config. & Rate & Stock & Achieved & Accepted & API p95 (ms) & Sold & Rejected & Stock left & Completion p95 (s) & Checks \\",
+             r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{STOCK} & \textbf{ACHIEVED} & \textbf{ACCEPTED} & \textbf{API P95 (ms)} & \textbf{SOLD} & \textbf{REJECTED} & \textbf{STOCK LEFT} & \textbf{COMPLETION P95 (s)} & \textbf{CHECKS} \\",
              r"\midrule"]
     for k in supp_order:
         rs = cells[k]
@@ -581,7 +581,7 @@ if SUPP:
     rows = [("Achieved rate (/s)", "achieved", 1, 1.0), ("Done/s in load", "done_load_per_s", 1, 1.0),
             ("API p95 (ms)", "api_p95", 0, 1.0), ("Completion p95 (s)", "comp_p95", 1, 1000.0),
             ("Drain (s)", "drain_s", 0, 1.0), ("Host CPU in load (\\%)", "cpu_load_mean", 0, 1.0)]
-    lines = [r"\begin{tabular}{lrr}", r"\toprule", r"C2 at 100/s & Official runs & Supplementary runs \\", r"\midrule"]
+    lines = [r"\begin{tabular}{lrr}", r"\toprule", r"\rowcolor{gray!15} \textbf{C2 AT 100/s} & \textbf{OFFICIAL RUNS} & \textbf{SUPPLEMENTARY RUNS} \\", r"\midrule"]
     for nm, f, dec, sc_ in rows:
         lines.append(f"{nm} & {ofmt(f, dec, sc_)} & {fmt(sc, f, dec, True, sc_)} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -589,28 +589,28 @@ if SUPP:
     print("supplementary tables ->", out)
     sys.exit(0)
 
-write_table("tab-api.tex", r"Config. & Rate & Achieved (/s) & p50 & p95 & p99", "llrrrr",
+write_table("tab-api.tex", r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{ACHIEVED (/s)} & \textbf{P50} & \textbf{P95} & \textbf{P99}", "llrrrr",
             lambda k, c: f"{cellname(k)} & {fmt(c, 'achieved', 1, False)} & {fmt(c, 'api_p50')} & {fmt(c, 'api_p95')} & {fmt(c, 'api_p99')}")
-write_table("tab-decision.tex", r"Config. & Rate & \multicolumn{2}{c}{Stock decision} & \multicolumn{2}{c}{Completion} \\ \cmidrule(lr){3-4}\cmidrule(lr){5-6}" + "\n" + r" & & p50 & p95 & p50 & p95", "llrrrr",
+write_table("tab-decision.tex", r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \multicolumn{2}{c}{\textbf{STOCK DECISION}} & \multicolumn{2}{c}{\textbf{COMPLETION}} \\ \cmidrule(lr){3-4}\cmidrule(lr){5-6}" + "\n" + r"\rowcolor{gray!15}  & & \textbf{P50} & \textbf{P95} & \textbf{P50} & \textbf{P95}", "llrrrr",
             lambda k, c: f"{cellname(k)} & {fmt(c, 'dec_p50', 3 if k[0] == 'C1' else 1, True, 1000)} & {fmt(c, 'dec_p95', 3 if k[0] == 'C1' else 1, True, 1000)} & {fmt(c, 'comp_p50', 1, True, 1000)} & {fmt(c, 'comp_p95', 1, True, 1000)}")
-write_table("tab-throughput.tex", r"Config. & Rate & Achieved & Accepted & Done/s in load & 99\,\% done (s) & Completed/s$^{*}$ & Overload rej. \%", "llrrrrrr",
+write_table("tab-throughput.tex", r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{ACHIEVED} & \textbf{ACCEPTED} & \textbf{DONE/s IN LOAD} & \textbf{99\,\% DONE (s)} & \textbf{COMPLETED/s$^{*}$} & \textbf{OVERLOAD REJ. \%}", "llrrrrrr",
             lambda k, c: f"{cellname(k)} & {fmt(c, 'achieved', 1, False)} & {fmt(c, 'accepted')} & {fmt(c, 'done_load_per_s', 1)} & "
                          f"{fmt(c, 'backlog_1pct_s') if k[0] != 'C1' else '0'} & {fmt(c, 'completed_per_s', 1) if k[0] != 'C1' else 'n/a'} & {fmt(c, 'overload_pct', 1)}")
 # the two columns dropped from the table must stay constant, or the caption would be wrong
 assert all(r.get("reserved_pct") == 100.0 for r in runs), "reserved share is no longer 100 % in every run"
 assert all(r.get("error_pct") == 0.0 for r in runs), "some run had errors"
-write_table("tab-overload.tex", r"Config. & Rate & Peak queue & Oldest (s) & Outbox peak & Drain (s)", "llrrrr",
+write_table("tab-overload.tex", r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{PEAK QUEUE} & \textbf{OLDEST (s)} & \textbf{OUTBOX PEAK} & \textbf{DRAIN (s)}", "llrrrr",
             lambda k, c: f"{cellname(k)} & {fmt(c, 'peak_queue')} & {fmt(c, 'oldest_s')} & {fmt(c, 'outbox_peak')} & {fmt(c, 'drain_s')}",
             keys=[k for k in order if k[0] != "C1"])
-write_table("tab-reliability.tex", r"Config. & Rate & Retries & Duplicates & Dead-lettered & Reconciliation", "llrrrr",
+write_table("tab-reliability.tex", r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{RETRIES} & \textbf{DUPLICATES} & \textbf{DEAD-LETTERED} & \textbf{RECONCILIATION}", "llrrrr",
             lambda k, c: f"{cellname(k)} & {fmt(c, 'retries')} & {fmt(c, 'duplicates')} & {fmt(c, 'dead_lettered')} & {fmt(c, 'reconciliation')}",
             keys=[k for k in order if k[0] != "C1"])
-write_table("tab-resources.tex", r"Config. & Rate & CPU in load \% & CPU peak \% & RAM (GB) & DB conns & Redis (ms)", "llrrrrr",
+write_table("tab-resources.tex", r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{CPU IN LOAD \%} & \textbf{CPU PEAK \%} & \textbf{RAM (GB)} & \textbf{DB CONNS} & \textbf{REDIS (ms)}", "llrrrrr",
             lambda k, c: f"{cellname(k)} & {fmt(c, 'cpu_load_mean')} & {fmt(c, 'cpu_peak', 0, False)} & {fmt(c, 'mem_peak_gb', 1, False)} & {fmt(c, 'db_conn_peak', 0, False)} & {fmt(c, 'redis_ms', 2, False) if k[0] != 'C1' else 'n/a'}")
-write_table("tab-cpu.tex", r"Config. & Rate & Host & Order Svc. & Inventory & Worker & Infrastructure", "llrrrrr",
+write_table("tab-cpu.tex", r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{HOST} & \textbf{ORDER SVC.} & \textbf{INVENTORY} & \textbf{WORKER} & \textbf{INFRASTRUCTURE}", "llrrrrr",
             lambda k, c: f"{cellname(k)} & {fmt(c, 'cpu_load_mean')} & {fmt(c, 'cpu_order')} & {fmt(c, 'cpu_inventory')} & {fmt(c, 'cpu_worker')} & {fmt(c, 'cpu_infra')}")
 stage_keys = [k for k in order if k[0] == "C2"]
-lines = [r"\begin{tabular}{lrrrr}", r"\toprule", r"Stage & Rate & p50 & p95 & Negative \\", r"\midrule"]
+lines = [r"\begin{tabular}{lrrrr}", r"\toprule", r"\rowcolor{gray!15} \textbf{STAGE} & \textbf{RATE} & \textbf{P50} & \textbf{P95} & \textbf{NEGATIVE} \\", r"\midrule"]
 names = [("accepted_to_published", r"Accepted $\to$ published"), ("published_to_decided", r"Published $\to$ decided"),
          ("decided_to_applied", r"Decided $\to$ applied"), ("applied_to_completed", r"Applied $\to$ completed"),
          ("accepted_to_completed", r"Accepted $\to$ completed")]
@@ -629,7 +629,7 @@ ck = [("0b", "0b. Run isolation (no data from before the run)"), ("1", "1. Avail
       ("6", "6. Queue bound off (C1, C2 only)"), ("7", "7. Status history complete (one downstream result applied per order)")]
 groups = [("C1", lambda r: r["config"] == "C1"), ("C2", lambda r: r["config"] == "C2"), ("C3", lambda r: r["config"] == "C3"),
           ("C4", lambda r: r["config"] == "C4")]
-lines = [r"\begin{tabular}{p{6.6cm}cccc}", r"\toprule", r"Check & C1 & C2 & C3 & C4 \\", r"\midrule"]
+lines = [r"\begin{tabular}{p{6.6cm}cccc}", r"\toprule", r"\rowcolor{gray!15} \textbf{CHECK} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{C4} \\", r"\midrule"]
 for cid, nm in ck:
     cellsx = []
     for g, fn in groups:
@@ -775,7 +775,7 @@ save(fig, "fig-timeline")
 #    300 s reconciliation of Confirmed/Processing orders is marked.
 rec_keys = [k for k in order if k[0] != "C1" and k[2] in (200, 400)]
 lines = [r"\begin{tabular}{llrrrrrl}", r"\toprule",
-         r"Config. & Rate & Unfinished & Outbox & Queues & 99\,\% done (s) & Stable (s) & Reconc. \\", r"\midrule"]
+         r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{RATE} & \textbf{UNFINISHED} & \textbf{OUTBOX} & \textbf{QUEUES} & \textbf{99\,\% DONE (s)} & \textbf{STABLE (s)} & \textbf{RECONC.} \\", r"\midrule"]
 prev = None
 for k in rec_keys:
     if prev and (k[0], k[1]) != (prev[0], prev[1]):
