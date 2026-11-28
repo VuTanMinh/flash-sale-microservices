@@ -6884,7 +6884,7 @@ until no order or Outbox row is unfinished. DL counts dead-lettered
 messages. The pilot log and the per-run summaries in the pilot bundles
 supply the values.
 
-In the 200 and 400/s pilot runs, Order Service used 108--143\,\% of one core
+In the 200 and 400/s pilot runs, Order Service used 93--144\,\% of one core
 (Table~\ref{tab:pilot-resource}). JMeter averaged 13--17\,\% CPU in the five
 tuning runs where it was sampled. The C3 run reached 306.6/s because early
 refusals are cheap. The queued path finished work far more slowly than the API
@@ -6989,7 +6989,7 @@ path finished those two orders. Its end-to-end p95 was still 58\,s.
 \label{sec:results-pilot}
 
 These are pilot data, superseded by the official results
-(Section~\ref{sec:results-official-ch}). This section holds the 18 runs of the EC2 pilot (one run per cell, Section~\ref{sec:pilot}) and points to the
+(Section~\ref{sec:results-official-ch}). This section holds the 18 matrix runs of the EC2 pilot (one run per cell, Section~\ref{sec:pilot}) and points to the
 EC2 confirmation of the fix (Section~\ref{sec:confirmation}). The pilot ran
 \emph{before} the fix and used pilot settings (Section~\ref{sec:locked}).
 Chapter~6 presents the official results, with three repeats per cell using
@@ -7100,8 +7100,8 @@ The backend has 2 vCPUs, so 200\,\% represents the whole host.
 These pilot measurements precede the freeze and the official runs.
 
 \paragraph{What the pilot shows, before the fix.} No configuration oversold or
-lost an order (Table~\ref{tab:pilot-correctness}). C1 and C2 both stop near 180
-accepted requests/s whatever is offered (Table~\ref{tab:pilot-latency}). By then Order Service alone uses about
+lost an order (Table~\ref{tab:pilot-correctness}). At 400/s offered, C1 and C2 both stop near 180
+accepted requests/s (180.4 and 177.9/s), and at 200/s C2 reaches only 157.0/s (Table~\ref{tab:pilot-latency}). By then Order Service alone uses about
 a full core or more of the two (93--144\,\% at 200 and 400/s,
 Table~\ref{tab:pilot-resource}), so the 2-vCPU host is the ceiling. C1 answers
 fastest at 100/s because it does all its work in the request, while the
