@@ -1453,12 +1453,14 @@ that let Order Service update the lifecycle.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{figures/system-architecture.png}
-  \caption{System architecture and event flow. Each badge marks the
-  technology of its block: .NET services, PostgreSQL, RabbitMQ, Redis with
-  Lua, Nginx and JMeter. The logos in this report's diagrams are from Simple
-  Icons (CC0) and belong to their owners.}
+  \caption{System architecture and event flow.}
   \label{fig:architecture}
 \end{figure}
+
+Each badge marks the technology of its block. The badges identify .NET
+services, PostgreSQL, RabbitMQ, Redis with Lua, Nginx and JMeter. The logos
+in this report's diagrams are from Simple Icons (CC0) and belong to their
+owners.
 
 \section{Database Design}
 
@@ -1499,26 +1501,30 @@ asynchronous design, stock is held in Redis, not PostgreSQL:
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/erd-order-service-stacked.png}
-  \caption{\texttt{order\_service} schema (Order Service). The Outbox row
-  references its order logically through \texttt{OrderId}. The Inbox
-  (\texttt{processed\_messages}) is unique per broker \texttt{MessageId}.}
+  \caption{Order Service's \texttt{order\_service} schema.}
   \label{fig:erd-order}
 \end{figure}
+
+The Order Service Inbox (\texttt{processed\_messages}) is unique per broker
+\texttt{MessageId}.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.82\textwidth]{figures/erd-inventory-service-stacked.png}
-  \caption{\texttt{inventory\_service} schema (Inventory Service). It has both
-  an Outbox, unique per \texttt{OrderId} so one order yields at most one stock
-  result event, and an Inbox, unique per \texttt{MessageId}.}
+  \caption{Inventory Service's \texttt{inventory\_service} schema.}
   \label{fig:erd-inventory}
 \end{figure}
+
+Inventory Service's Outbox is unique per \texttt{OrderId}, so each order
+yields at most one stock result event. Its Inbox is unique per
+\texttt{MessageId}.
+The baseline tables are created with raw SQL, without EF migrations. With no
+non-negative \texttt{stock} check, the naive baseline can show overselling.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.82\textwidth]{figures/erd-baseline-stacked.png}
-  \caption{Raw SQL tables for the two baselines (no EF migrations). With no
-  non-negative \texttt{stock} check, the naive baseline can show overselling.}
+  \caption{SQL tables for the naive and synchronous baselines.}
   \label{fig:erd-baseline}
 \end{figure}
 
@@ -1575,19 +1581,22 @@ entity classes, only the event contracts.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth]{figures/class-order-service.png}
-  \caption{Order Service domain classes. \texttt{Order.TransitionTo} enforces
-  the state machine; the Outbox row refers to its order only logically.}
+  \caption{Order Service domain classes.}
   \label{fig:class-order}
 \end{figure}
+
+\texttt{Order.TransitionTo} enforces the state machine.
+The Outbox row refers to its order only logically.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.93\textwidth]{figures/class-event-contracts-stacked.png}
-  \caption{Event contracts shared by all services. Every event carries a
-  \texttt{MessageId} (Inbox key) and a \texttt{CorrelationId} (trace key).}
+  \caption{Event contracts shared by all services.}
   \label{fig:class-events}
 \end{figure}
 
+Every event carries a \texttt{MessageId} as its Inbox key and a
+\texttt{CorrelationId} as its trace key.
 The code has the six-state model, with \texttt{OrderState.\allowbreak Processing},
 \texttt{OrderState.\allowbreak ProcessingFailed}, the
 \texttt{OrderProcessing\allowbreak StartedEto} event and the \texttt{OrderStatusHistory} entity. All of them are drawn above.
@@ -1624,28 +1633,38 @@ API cannot be reached.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ui/02-desktop-flash-sale-live.png}
-  \caption{Live API mode after one real order on the local stack: two attempts
-  (201, then 200 for the same \texttt{Idempotency-Key}), the time to the stock
-  decision and to completion, and the stages the order passed through.}
+  \caption{Live API view of a completed order.}
   \label{fig:ui-live}
 \end{figure}
+
+The live view shows one real order on the local stack. The first attempt
+returned HTTP 201 and the second returned HTTP 200 with the same
+\texttt{Idempotency-Key}. The screenshot shows the time to the stock decision
+and to completion, along with the stages the order passed through.
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ui/11-desktop-rejected-live.png}
-  \caption{A real order for a product whose only unit was already sold: accepted,
-  then \texttt{Rejected} by the stock decision, with nothing deducted.}
+  \caption{Live API view of a sold-out order.}
   \label{fig:ui-rejected}
 \end{figure}
+
+In this live example, the product's only unit had already been sold, so the
+stock decision deducted no units.
+The service accepted the order before the stock decision moved it to
+\texttt{Rejected}.
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/ui/06-desktop-flash-sale-simulation.png}
-  \caption{Simulation mode, heavy traffic: the gateway's 429 and a retry with the
-  same key, the controls that start and reset the sale, and the simulated
-  pipeline beside the product.}
+  \caption{Simulation view under heavy traffic.}
   \label{fig:ui-sim}
 \end{figure}
+
+Under heavy traffic, the simulation shows the gateway returning HTTP 429 and
+the client retrying with the same key. The screen shows the controls for
+starting and resetting the sale and the simulated pipeline beside the
+product.
 
 \section{API and Service Design}
 \label{sec:api-service-design}
@@ -1757,8 +1776,7 @@ described in Section~\ref{sec:week11}.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.63\textwidth]{figures/state-machine.png}
-  \caption{Adopted six-state order model. \texttt{ProcessingFailed} has no
-  producer in scope.}
+  \caption{Adopted six-state order model.}
   \label{fig:state-machine}
 \end{figure}
 
@@ -1794,33 +1812,39 @@ the \texttt{appsettings.\allowbreak json} files. A live run traces real orders
 through all three services and checks their database rows, timestamps, Redis
 keys and logs against the step order.
 
+On the implemented happy path, Order Service accepts the order, Inventory
+Service reserves stock, and Order Service applies the stock result. The
+Process Worker processes the order, and the client polls its status and sees
+\texttt{Completed}. The step numbers match Table~\ref{tab:workflow}.
+
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.93\textheight,keepaspectratio]{figures/seq-happy-path-logos.png}
-  \caption{Happy path as built: order accepted, stock reserved,
-  result applied, processed, polled as \texttt{Completed}. The step numbers
-  match Table~\ref{tab:workflow}.}
+  \caption{Successful order sequence through completion.}
   \label{fig:seq-happy}
 \end{figure}
+
+The rejection path follows the happy path up to the Lua script. Both
+\texttt{REJECTED} (sold out) and \texttt{NOT\_OPEN} (no confirmed warm-up)
+lead to \texttt{StockRejected} and the terminal state \texttt{Rejected}.
+Only orders with a successful reservation go to the Process Worker.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.93\textheight,keepaspectratio]{figures/seq-rejection-logos.png}
-  \caption{Rejection path: the same as the happy path up to the Lua script.
-  \texttt{REJECTED} (sold out) and \texttt{NOT\_OPEN} (no confirmed warm-up)
-  both lead to \texttt{StockRejected} and the terminal state
-  \texttt{Rejected}. The Process Worker is not involved.}
+  \caption{Order rejection sequence after the Lua stock check.}
   \label{fig:seq-reject}
 \end{figure}
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.68\textwidth]{figures/seq-planned-processing-logos.png}
-  \caption{The \texttt{Processing} hop of the six-state model: the
-  Worker's start event moves the order to \texttt{Processing}, and its
-  completion moves it to \texttt{Completed}.}
+  \caption{Processing transitions in the six-state order model.}
   \label{fig:seq-processing}
 \end{figure}
+
+The Process Worker's start event moves the order to \texttt{Processing},
+and its completion event moves it to \texttt{Completed}.
 
 \section{Idempotency, Ordering and Ownership}
 \label{sec:design-decisions}
@@ -2961,13 +2985,13 @@ Retried, then dead-lettered; a conflict is dead-lettered at once. & Stock result
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Steps of the main workflow in the frozen code. In the submitted code,
-Inventory first looks up
-the order's stored result and runs \texttt{reserve.lua} only if no result
-exists (Section~\ref{sec:post-freeze-changes}).}
+\caption{Steps of the main workflow in the frozen code.}
 \label{tab:workflow}
 \end{table}
 
+In the submitted code, Inventory first looks up the order's stored result
+and runs \texttt{reserve.lua} only if no result exists
+(Section~\ref{sec:post-freeze-changes}).
 The workflow run on a fresh clone, its code-check findings and its negative control are in Appendix~\ref{app:ver-workflow}.
 
 \section{Reliability and Idempotency}
@@ -3012,6 +3036,8 @@ Table~\ref{tab:consumers} lists the consumers as of Week~9. Week~11 added a fift
 violation (23505) is treated as ``already processed''. Any other database
 error is retried and then dead-lettered, so a failed write is never
 acknowledged as done.
+The delivery semantics document describes each consumer's Inbox and local
+transaction where applicable, and when it acknowledges messages.
 
 \begin{table}[tbp]
 \centering
@@ -3028,9 +3054,7 @@ Process Worker: \texttt{StockReserved}\allowbreak\texttt{Consumer} & no Inbox (n
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The consumers as of Week~9, their Inbox and local transaction where
-applicable, and when they acknowledge. The delivery semantics document these
-details.}
+\caption{Week~9 consumers, transactions and acknowledgements.}
 \label{tab:consumers}
 \end{table}
 
@@ -3744,14 +3768,13 @@ source and its status today. ``Collected'' means the run-time collector
 records the value during a run. ``Extracted'' means the extraction script
 computes it after the run, from the JTL, the database or the collected
 samples. Both scripts are described below. Every collected value is also
-summarised by the extraction.
+summarised by the extraction. Prometheus names in the table omit the
+\texttt{flashsale\_} prefix.
 
 \begin{table}[tbp]
 \centering
 \footnotesize
-\caption{Metric definitions: source and status of every metric in the
-brief. Prometheus names omit the \texttt{flashsale\_} prefix. The metric
-dictionary gives the full definitions, denominators and extraction.}
+\caption{Sources and collection status of the required metrics.}
 \label{tab:metric-definitions}
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.6cm}}
 \toprule
@@ -3892,13 +3915,14 @@ and the exact moment it records. The columns are EF Core columns in each
 service's own schema, so their names are PascalCase. All values are UTC, at
 microsecond precision, and come from one host's clock, because the
 experiments run every backend service on one EC2 instance.
-The metric dictionary gives the full definitions.
+In the table, ``Order'' denotes \texttt{order\_service} and ``Inventory''
+denotes \texttt{inventory\_service}. The metric dictionary gives the full
+definitions.
 
 \begin{table}[tbp]
 \centering
 \small
-\caption{Stage timestamp schema. ``Order'' is \texttt{order\_service},
-``Inventory'' is \texttt{inventory\_service}.}
+\caption{Timestamp columns for each stage of order processing.}
 \label{tab:timestamp-schema}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.6cm}}
 \toprule
@@ -3978,12 +4002,15 @@ refuses and where it is counted.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/load-shedding-layers.png}
-  \caption{The load-shedding design's three layers. Order Service answers
-  accepted-order retries before its own limits. Nginx can still return 429,
-  so clients retry with back-off. Refusals stop before the database write.
-  A full queue only delays publication. The Outbox keeps and retries the event.}
+  \caption{The load-shedding design's three layers.}
   \label{fig:load-shedding-layers}
 \end{figure}
+
+Nginx can still return 429 on a retry for an accepted order, so clients
+retry with back-off.
+Order Service answers retries for accepted orders before applying its own
+limits. A full queue delays publication while the Outbox keeps the event
+and retries the publish.
 
 \begin{table}[tbp]
 \centering
@@ -3999,10 +4026,12 @@ In-flight orders & A new order while \texttt{MaxInFlightOrders} orders are not y
 Bounded queue & A publish to a main queue at \texttt{max-length} & Nothing (order already 201) & \texttt{flashsale\_outbox\_\allowbreak unpublished} \\
 \bottomrule
 \end{tabular}
-\caption{Layers of the load-shedding design (in-flight bound added after
-review, Appendix~\ref{sec:review-fixes}).}
+\caption{Refusals and metrics by layer of the load-shedding design.}
 \label{tab:load-shedding}
 \end{table}
+
+The table includes the in-flight bound added after review
+(Appendix~\ref{sec:review-fixes}).
 
 \paragraph{Nginx.} The \texttt{nginx.conf} configuration defines a reverse proxy
 to Order Service. Its upstream, rate and burst come from the environment. Only
@@ -4106,13 +4135,14 @@ Terraform creates. The deployment guide describes how to run it.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ec2-deployment.png}
-  \caption{EC2 deployment. Both hosts sit in one subnet of the
-  account's Region. The backend runs every service with Docker Compose, and
-  only Nginx publishes a port; its security group admits TCP 80 from the
-  JMeter host's group and nothing else. Both hosts are reached through AWS
-  Systems Manager, so neither opens SSH.}
+  \caption{EC2 deployment of the backend and JMeter hosts.}
   \label{fig:ec2-deployment}
 \end{figure}
+
+Both hosts sit in one subnet of the account's Region. The backend runs every
+service with Docker Compose. Nginx alone publishes a port, and the backend's
+security group admits only TCP port 80 from the JMeter host's security group.
+Both hosts are reached through AWS Systems Manager and keep SSH closed.
 
 \paragraph{Design.} Two instances, a backend (\texttt{m7i-flex.large}) and
 a JMeter host (\texttt{c7i-flex.large}), in \texttt{ap-southeast-2}. The
@@ -4387,6 +4417,8 @@ system handle each shape correctly (Table~\ref{tab:workload-profiles}), but they
 are not repeated or compared across configurations. All of them ran on the EC2 Compose stack on a local
 machine at low rates, and every validator passed. The workload
 profile documentation contains the plans.
+Each coverage profile ran once, as recorded in case~E of the EC2 stack log.
+
 \begin{table}[H]
 \centering
 \footnotesize
@@ -4408,9 +4440,7 @@ Equal to inventory & 20 requests, 20 units & 20 reserved & validator passed \\
 Above inventory & 30 requests, 20 units & 20 reserved, never more & validator passed \\
 \bottomrule
 \end{tabular}}
-\caption{Workload profiles of the brief, run once each on the EC2 Compose stack
-on a local machine at low rates (case~E in the EC2 stack log).
-These runs provide coverage only, with no cross-configuration comparisons.}
+\caption{Workload profile coverage runs.}
 \label{tab:workload-profiles}
 \end{table}
 The overload-with-recovery shape is the one most likely to belong in a later
@@ -4463,15 +4493,15 @@ Back-pressure A/B & about 05:47 to 09:29 UTC (session end logged), 3.7\,h & 0.85
 Total & about 14 to 18\,h & 3.20--4.21 \\
 \bottomrule
 \end{tabular}
-\caption{Estimated instance cost of the three sessions whose results the report
-uses. The calculation multiplies the hours in the official, supplementary
-and back-pressure run records by USD~0.2304 an hour. The estimate excludes
-the two 30\,GB EBS volumes, public IPv4 addresses, data transfer, and
-the earlier deployment, pilot and confirmation sessions, whose hours were not
-totalled. The estimate covers instance costs.
-The sessions ran on the account's AWS Free-plan credits.}
+\caption{Estimated EC2 instance costs for three sessions (USD).}
 \label{tab:cost}
 \end{table}
+
+The estimate uses the hours in the official, supplementary and back-pressure
+run records. It excludes the two 30\,GB EBS volumes, public IPv4 addresses,
+data transfer, and the earlier deployment, pilot and confirmation sessions,
+whose hours were not totalled. The sessions ran on the account's AWS Free-plan
+credits.
 
 \subsection{Measurement Method}
 \label{sec:results-official-ch}
@@ -4597,15 +4627,17 @@ official matrix (Section~\ref{sec:c0-c1}).
 \centering
 \small
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-correctness.tex}}
-\caption{Validator passes and totals by configuration across the 66 official runs.
-The synchronous baseline has no broker duplicates (4), asynchronous
-accounting (5) or status history (7). Check 6 applies only to the synchronous
-baseline and the event-driven design. ``n/a'' marks inapplicable checks.
-Check 7 requires an unbroken chain ending at the order's state.
-\texttt{Completed} has no outgoing transition, so it can occur only once,
-showing one applied downstream result per order.}
+\caption{Correctness checks across the 66 official runs.}
 \label{tab:results-correctness}
 \end{table}
+
+The table gives validator pass counts and totals by configuration. The
+synchronous baseline has no broker duplicates (check~4), asynchronous
+accounting (check~5) or status history (check~7). Check~6 applies only to the
+synchronous baseline and the event-driven design. ``n/a'' marks inapplicable
+checks. Check~7 requires an unbroken chain ending at the order's state.
+\texttt{Completed} has no outgoing transition, so it can occur only once,
+showing one applied downstream result per order.
 
 \subsection{Latency by Configuration}
 
@@ -4637,11 +4669,15 @@ indicate a load-generator fault. The JMeter host itself had spare capacity
 \centering
 \footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-api.tex}}
-\caption{Client-observed latency (ms) of order submissions (2xx only), from
-the raw JTL, with the rate JMeter achieved (median). The maximum of every run
-is in the per-run results table. Cells: median of 3 runs (range).}
+\caption{Client latency of accepted order submissions (ms).}
 \label{tab:results-api-latency}
 \end{table}
+
+The achieved rate is the median of JMeter's measured submission rates. The
+per-run results table gives the maximum latency for each run.
+The latency values come from the raw JTL and measure client-observed order
+submission latency in milliseconds for 2xx responses only. Each latency
+cell gives the median of three runs, with the range in parentheses.
 
 \paragraph{Inside the system.} Table~\ref{tab:results-decision-latency}
 starts both measures at the moment the order is accepted. For the synchronous baseline the stock
@@ -4658,12 +4694,11 @@ and is worked off after the load ends.
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-decision.tex}}
-\caption{Stock-decision and completion latency (s) from acceptance, per
-order, from stage timestamps. The synchronous baseline decides during the
-request, so decision latency equals API latency and it has no completion
-stage. Cells: median of 3 runs (range).}
+\caption{Stock-decision and completion latency per order (s).}
 \label{tab:results-decision-latency}
 \end{table}
+
+Each cell gives the median and range across three runs.
 
 \paragraph{Where the time goes.} Table~\ref{tab:results-stages} splits the event-driven design's
 pipeline. At 100 and 200/s the largest share of the time is between acceptance
@@ -4683,11 +4718,14 @@ negative.
 \centering
 \footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-stages.tex}}
-\caption{Event-driven design stage times (s) per order, from stage timestamps. Negative counts publish-to-decision intervals below zero
-(\texttt{PublishedAt} is the send time of the confirmed publish); none
-occurred. Cells: median of 3 runs (range).}
+\caption{Event-driven design stage times per order (s).}
 \label{tab:results-stages}
 \end{table}
+
+The stage times come from the stage timestamps. The Negative column counts
+publish-to-decision intervals below zero. \texttt{PublishedAt} records the
+send time of the confirmed publish. Each cell gives the median and range
+across three runs.
 
 \subsection{Throughput, Rejection and Errors}
 
@@ -4725,20 +4763,23 @@ ones to read.
 \centering
 \footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-throughput.tex}}
-\caption{Throughput per cell. Achieved is JMeter's submission rate (/s).
-Accepted counts 2xx responses, equal to orders in the database.
-Done/s in load counts orders reaching \texttt{Completed} or \texttt{Rejected}
-per second during the 60\,s load. Both count requests decided for the
-synchronous baseline, which builds no backlog. 99\,\% done is the time in
-seconds after the last submission for unfinished orders to fall to 1\,\% of
-their count (Table~\ref{tab:results-recovery}). $^{*}$Completed/s divides
-completed orders by 60\,s plus the drain. For the load-shedding and replica
-designs, the drain usually includes the 300\,s reconciliation wait, so the
-rate does not measure pipeline speed. Overload rejection counts 429 and 503
-responses. Omitted constants: 100\,\% of stock decisions reserved a unit and
-no run had another non-2xx response. Cells: median of 3 runs (range).}
+\caption{Submission, completion and overload rejection by cell.}
 \label{tab:results-throughput}
 \end{table}
+
+Achieved is JMeter's submission rate (/s). Accepted counts 2xx responses,
+which equal the orders in the database. Done/s in load counts the orders
+that reach \texttt{Completed} or \texttt{Rejected} per second during the 60\,s
+load. For the synchronous baseline, which builds no backlog, both rates count
+the requests decided. 99\,\% done is the time in seconds after the last
+submission for unfinished orders to fall to 1\,\% of their end-of-load count
+(Table~\ref{tab:results-recovery}). Completed/s, marked with an asterisk,
+divides the completed orders by 60\,s plus the drain. For the load-shedding
+and replica designs the drain usually includes the 300\,s reconciliation wait,
+so this rate does not measure pipeline speed. Overload rejection counts 429
+and 503 responses. Two constants are omitted from the table: 100\,\% of stock
+decisions reserved a unit, and no run had any other non-2xx response. Each
+cell gives the median of three runs, with the range in parentheses.
 
 \subsection{Overload, Backlog and Recovery}
 \label{sec:results-overload}
@@ -4814,43 +4855,49 @@ in Section~\ref{sec:load-shedding}).
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-recovery.tex}}
-\caption{Recovery after the overload cells (200 and 400/s). Unfinished and
-Outbox are the backlog when the load ends: unfinished orders and unpublished
-Outbox rows (Order Service plus every Inventory replica). Queues is the peak
-of the messages summed over the main queues after the load ends. 99\,\% done
-is the seconds from the last submission until unfinished orders first fall to
-1\,\% of their count at the end, at the collector's 5\,s resolution. Stable is the
-matrix's drain time, whose clock starts when its post step begins, a few
-seconds after the last submission. Reconc. counts the runs with dead-lettered
-messages and a drain over 200\,s, the runs that most likely waited for
-reconciliation; it is inferred from those two measures, not read from the
-reconciliation counter. Cells: median of 3 runs (range).}
+\caption{Backlog and recovery at 200 and 400 submissions/s.}
 \label{tab:results-recovery}
 \end{table}
+
+Unfinished and Outbox are measured at the end of the load. Outbox sums the
+unpublished rows from Order Service and all Inventory replicas. Queues is
+the peak of the messages summed over the main queues after the load ends.
+99\,\% done is the time from the last submission until unfinished orders
+first fall to 1\,\% of their end-of-load count, at the collector's 5\,s
+resolution. Stable is the matrix's drain time, measured from the start of
+its post step a few seconds after the last submission. Reconc. counts the runs
+with dead-lettered messages and a drain over 200\,s, the runs that most
+likely waited for reconciliation; it is inferred from those two measures,
+not read from the reconciliation counter.
+Each cell gives the median and range across three runs.
 
 \begin{table}[tbp]
 \centering
 \footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-overload.tex}}
-\caption{Backlog per cell for the three event-driven designs. Peak queue is the maximum
-\texttt{OrderPlaced} depth (ready plus unacknowledged). Oldest is the oldest
-message age (s). Outbox peak is the maximum unpublished Outbox row count
-across Order Service and all Inventory replicas. Drain is
-the matrix's drain time (s). Cells: median of 3 runs (range).}
+\caption{Backlog and drain by cell for the three event-driven designs.}
 \label{tab:results-overload}
 \end{table}
+
+Peak queue is the maximum \texttt{OrderPlaced} depth, including ready and
+unacknowledged messages. Oldest is the oldest message age (s). Outbox peak
+is the maximum number of unpublished rows across Order Service and all
+Inventory replicas. Drain is the matrix's drain time (s). Each cell gives
+the median and range across three runs.
 
 \begin{table}[tbp]
 \centering
 \footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-reliability.tex}}
-\caption{What the reliability mechanisms did, as totals per run. Retries and
-duplicates are attempts absorbed by the Inbox, not business effects.
-Dead-lettered messages all came from the Process Worker (its own counter shows
-the same numbers). Reconciliation counts re-triggers and give-ups of the
-reconciliation job. Cells: median of 3 runs (range).}
+\caption{Retries, duplicates, dead letters and reconciliation.}
 \label{tab:results-reliability}
 \end{table}
+
+The table reports totals per run. The Inbox absorbs retries and duplicates
+without applying additional business effects. The Process Worker's own
+counter matches the dead-letter totals, all of which came from that service.
+Reconciliation counts the job's re-triggers and give-ups. Each cell gives
+the median and range across three runs.
 
 \subsection{Consumer Replicas on One Host}
 \label{sec:results-replicas}
@@ -4899,24 +4946,31 @@ the synchronous baseline 46\,\%.
 \centering
 \footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-cpu.tex}}
-\caption{CPU use during the 60\,s load, as \% of the 2-vCPU host.
-Order Svc., Inventory (summed over its replicas) and Worker come from each
-process's own CPU-seconds counter; Infrastructure is the host CPU minus those
-three (PostgreSQL, RabbitMQ, Redis, Nginx, the collector and the OS). In the synchronous baseline, Inventory Service and Worker run without taking part (0).
-Cells: median of 3 runs (range).}
+\caption{CPU use by component during load (\% of host).}
 \label{tab:results-cpu}
 \end{table}
+
+The table gives CPU use during the 60\,s load as a percentage of the
+2-vCPU host. The Order Service, Inventory (summed over its replicas) and
+Worker values come from each process's own CPU-seconds counter.
+Infrastructure is the host CPU minus those three, that is, PostgreSQL,
+RabbitMQ, Redis, Nginx, the collector and the operating system.
+Under the synchronous baseline, Inventory Service and the Process Worker
+run without taking part, so the table reports zero for both. Each cell
+gives the median and range across three runs.
 
 \begin{table}[tbp]
 \centering
 \footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-resources.tex}}
-\caption{Backend host during each run. CPU in load is the mean host CPU over
-the 60\,s load window; peak is the highest sample of the run. RAM is the peak
-host memory in use. DB conns is the peak number of PostgreSQL connections.
-Redis is the mean time per Redis command. Cells: median of 3 runs (range).}
+\caption{Backend CPU, memory, database connections and Redis latency.}
 \label{tab:results-resources}
 \end{table}
+
+CPU in load is the mean host CPU over the 60\,s load window. Peak is the
+highest CPU sample of the run. RAM and DB conns give the peak host memory
+in use and the peak number of PostgreSQL connections. Redis is the mean
+time per command. Each cell gives the median and range across three runs.
 
 \subsection{Broker Rates}
 \label{sec:results-broker}
@@ -4929,6 +4983,8 @@ values cover the whole run, the 60\,s load \emph{and} the drain until the drain
 check passed, so they are whole-broker rates over all queues
 (Table~\ref{tab:results-broker}). Each run's summary records them under
 \texttt{collector.broker\_rates}.
+
+Each cell gives the median and range across three official runs.
 
 \begin{table}[H]
 \centering
@@ -4963,9 +5019,7 @@ C4, 4 cons. 200/s & 42 (36--42) & 49 (42--50) & 49 (42--50) & 316 (304--319) & 4
 C4, 4 cons. 400/s & 32 (32--32) & 38 (38--39) & 39 (38--39) & 309 (295--322) & 483 (475--484) & 489 (482--491) \\
 \bottomrule
 \end{tabular}}
-\caption{RabbitMQ publish, deliver and acknowledge rates in messages per
-second, whole broker, over the load and the drain of each official run. Cells:
-median of 3 runs (range).}
+\caption{RabbitMQ publish, delivery and ack rates (messages/s).}
 \label{tab:results-broker}
 \end{table}
 
@@ -5048,17 +5102,18 @@ API p95 (2,856\,ms versus 2,909\,ms).
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \adjustbox{max width=\linewidth}{\input{figures/supplementary/tab-supplementary.tex}}
-\caption{Supplementary runs on a second host pair (not pooled
-with the official tables). Accepted counts the 2xx responses, which equal the
-orders in the database in every run. Sold is the units reserved; Rejected is the
-accepted orders that got no unit; Stock left is the final stock. Completion
-latency is the time from acceptance to \texttt{CompletedAt} for orders that
-reach \texttt{Completed} in the asynchronous configurations. Checks
-counts the runs in which every validator check held. Cells: median of 3 runs
-(range); Achieved, Sold and Stock left show the median only. The values
-come from the supplementary-run records.}
+\caption{Throughput, stock and latency in the supplementary runs.}
 \label{tab:results-supp}
 \end{table}
+
+Accepted counts the 2xx responses, which equal the orders in the database
+in every run.
+Sold counts units reserved. Rejected counts accepted orders that got no
+unit, and Stock left is the final stock. Completion latency is measured
+from acceptance to \texttt{CompletedAt} for asynchronous orders that
+reach \texttt{Completed}. Checks counts runs in which every validator
+check held. The supplementary-run records supply the median and range
+across three runs, with only the median for Achieved, Sold and Stock left.
 
 % Keep the supplementary tables inside their own section.
 \FloatBarrier
@@ -5110,15 +5165,17 @@ A/B results.
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \adjustbox{max width=\linewidth}{\input{figures/backpressure/tab-backpressure.tex}}
-\caption{Process Worker back-pressure fix, frozen against fixed Worker on one
-host pair after the freeze. The official tables exclude these runs.
-Dead-lettered and back-pressure waits are the Worker's counters over the run.
-Reconciliation counts the re-triggers Order Service logged; in every run it equals
-the Worker's dead letters. The frozen Worker exports no back-pressure counter. A
-fast drain can end before the collector's sample that shows 99\,\% done; the
-number of runs measured is then given. Cells: median of 3 runs (range).}
+\caption{Frozen and fixed Process Worker under back-pressure.}
 \label{tab:results-bp}
 \end{table}
+
+The official tables exclude these runs.
+Dead-lettered and back-pressure waits are the Worker's counters over the
+run. The frozen Worker exports no back-pressure counter. Reconciliation
+counts re-triggers from the Order Service log, one for each Worker dead
+letter in every run. When a fast drain ends before the collector can sample
+99\,\% done, the table gives the number of runs with that measurement.
+Each cell gives the median and range across three runs.
 
 \subsection{Changes After the Freeze}
 \label{sec:post-freeze-changes}
@@ -6028,13 +6085,16 @@ PowerShell scripts that start their own containers and were run by hand.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/verification-overview.png}
-  \caption{Checks per runtime verifier in its latest run (no failures). Not
-  plotted: the 119 unit tests (104 for Order Service, including 6 PostgreSQL
-  race tests; 8 for Inventory Service, including 5 against a real Redis; 7 for
-  the Process Worker). Test-case IDs refer to the test plan, where each PASS
-  links to a saved log.}
+  \caption{Latest check counts by runtime verifier.}
   \label{fig:verification-overview}
 \end{figure}
+
+The chart gives the number of checks in each runtime verifier's latest run.
+The latest verifier runs had no failures. The chart omits the 119 unit tests:
+104 for Order Service, including 6 PostgreSQL race tests, 8 for Inventory
+Service, including 5 against a real Redis, and 7 for the Process Worker. The
+chart's test-case IDs refer to the test plan, where each PASS links to a
+saved log.
 
 
 \section{The main workflow: evidence}\label{app:ver-workflow}
@@ -6342,16 +6402,18 @@ test detects missing limits.
   \centering
   \includegraphics[width=\textwidth]{figures/overload-timeline-before.png}\\[4pt]
   \includegraphics[width=\textwidth]{figures/overload-timeline.png}
-  \caption{TP-L04, local runs before (top) and after (bottom) the review
-  fixes. Bars: requests per second by outcome (accepted, admission 503,
-  gateway 429). Lines: the Order Outbox backlog and the Process Worker's
-  queue (ready + unacknowledged; note the different scales). Before, the
-  Worker's queue grew to about 250 and drained only after the load stopped;
-  after, it stays below 20 and the run settles within seconds. The
-  plotting script used the overload-run records from before and after the
-  fix to generate the chart.}
+  \caption{Local overload responses and queues before and after fixes.}
   \label{fig:overload-timeline}
 \end{figure}
+
+The chart shows the local TP-L04 runs before the review fixes at the top
+and after the fixes at the bottom. Bars show requests per second by outcome
+(accepted, admission 503 or gateway 429). Lines show the Order Outbox
+backlog and the Process Worker's queue, including ready and unacknowledged
+messages, on different scales. Before the fixes, the Worker's queue grew to
+about 250 and drained only after the load stopped. After the fixes, it
+stays below 20 and the run settles within seconds. The plotting script used
+the overload-run records from before and after the fixes.
 
 \paragraph{Repeat on the EC2 deployment (preliminary, one run, earlier
 code).} The same plan and limits ran on the EC2 stack deployed with the
@@ -6406,15 +6468,18 @@ Recovery-phase p95 latency & 63\,ms & 55\,ms & 34\,ms & 19\,ms & 19\,ms \\
 Service restarts & 0 & 0 & 0 & 0 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{The same overload plan, one run each. Counts match JMeter, the Nginx
-log and the admission metric in every run. \textsuperscript{a}The earlier,
-narrower measure that missed messages already delivered to the Worker; not
-comparable with the other three. The first local run was re-extracted with
-the current extractor. The raw files from the first EC2 run were unavailable.
-\textsuperscript{b}With the second-pass definition (p95 of accepted responses
-only, no 1\,s gap in the window).}
+\caption{Local and EC2 results for the same overload plan.}
 \label{tab:overload-local-ec2}
 \end{table}
+
+Each column is one run. The counts agree with JMeter, the Nginx log and the
+admission metric in every run. Marker~\textsuperscript{a} denotes the earlier,
+narrower backlog measure, which missed messages already delivered to the
+Worker and cannot be compared with the other three values. The first local
+run was re-extracted with the current extractor. The raw files from the
+first EC2 run were unavailable. Marker~\textsuperscript{b} denotes the
+second-pass definition, which uses the p95 of accepted responses only and
+requires no 1\,s gap in the window.
 
 
 \chapter{Pilot and Calibration on EC2}
@@ -6447,10 +6512,7 @@ recovery. Every accepted order finished and every validator passed.
 \begin{table}[tbp]
 \centering
 \scriptsize
-\caption{EC2 pilot, one run per row (60\,s load). Drain is the time after the
-load until no order or Outbox row is unfinished. DL = dead-lettered messages.
-Sources: the pilot log and the
-per-run summaries in the pilot bundles.}
+\caption{Run outcomes and recovery counters from the EC2 pilot.}
 \label{tab:pilot-errors}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -6489,6 +6551,11 @@ C4, 2 replicas & 50 & 49.6 & 2,974 & 303 & 351 & 6 & 2,053 & 26 \\
 \end{tabular}
 \end{adjustbox}
 \end{table}
+
+Each row is one run with 60\,s of load. Drain is the time after the load
+until no order or Outbox row is unfinished. DL counts dead-lettered
+messages. The pilot log and the per-run summaries in the pilot bundles
+supply the values.
 
 Three things stood out. C1 and C2 both stopped near 180 accepted requests/s
 whatever the offered rate, with Order Service alone above one full core of the two (108--143\,\% at 200 and 400/s, Table~\ref{tab:pilot-resource}): the backend's CPU, not JMeter, set the ceiling (JMeter used 13--17\,\% CPU on average in the five tuning runs, the only ones where it was sampled, and the C3 run reached 306.6/s because early
@@ -6554,10 +6621,7 @@ The EC2 confirmation summary records these checks.
 \begin{table}[tbp]
 \centering
 \scriptsize
-\caption{EC2 confirmation, repeat 1 / repeat 2. Current: Order Service consumer
-concurrency 1, reconciliation 30\,s, Worker 32. Fixed: 4, 120\,s, 20. C4 uses 2
-Inventory replicas, the queue bound 1000 and the C3 limits. E2E = accepted to
-completed. DL = dead-lettered messages.}
+\caption{EC2 confirmation of the original and revised settings.}
 \label{tab:confirmation}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}llrrrrrr@{}}
@@ -6577,6 +6641,13 @@ Fixed & C4, 100/s & 44 / 292 & 56.6 / 58.4 & 337 / 357 & 0 / 2 & 3,217 / 3,074 &
 \end{tabular}
 \end{adjustbox}
 \end{table}
+
+Each pair of values gives repeat 1 followed by repeat 2. Current uses Order
+Service consumer concurrency 1, a 30\,s reconciliation timeout and Worker
+concurrency 32. Fixed uses 4, 120\,s and 20, respectively. The replica design
+(C4) uses 2 Inventory replicas, a queue bound of 1,000 and the load-shedding
+design's (C3) limits. E2E measures time from acceptance to completion, and DL
+counts dead-lettered messages.
 
 The fix holds on EC2. Reconciliation fell from 1,440--3,479 per run at 100/s to
 none, duplicates fell by 75--99\,\%, and the end-to-end p95 at 100/s fell by
@@ -6601,9 +6672,7 @@ number comes from the pilot log and its run bundles.
 \begin{table}[tbp]
 \centering
 \small
-\caption{Pilot data, not final: correctness by configuration, Week~13 EC2
-pilot, one run per cell. ``Oversold'' and ``lost'' come from the validator's
-checks (Section~\ref{sec:week8}); every run passed.}
+\caption{Correctness by configuration in the Week~13 EC2 pilot.}
 \label{tab:pilot-correctness}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lrrrrrl@{}}
@@ -6619,13 +6688,13 @@ C4 & 9 & 9 of 9 & 51,395 & 0 & 0 & 1--5 \\
 \end{adjustbox}
 \end{table}
 
+The validator's checks supply the Oversold and Lost counts
+(Section~\ref{sec:week8}). Every pilot run passed.
+
 \begin{table}[tbp]
 \centering
 \scriptsize
-\caption{Pilot data, not final: throughput and latency per run, Week~13 EC2
-pilot, 60\,s open-loop load, one run per row, before the fix. HTTP is the
-client latency of 2xx submissions (ms); E2E is accepted to completed (s). C1 is
-synchronous and has no E2E stage. Percentiles are nearest-rank.}
+\caption{Throughput and latency in the Week~13 EC2 pilot.}
 \label{tab:pilot-latency}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
@@ -6657,12 +6726,15 @@ C4, 4 repl. & 400 & 295.0 & 4,284 & 5,881 / 7,926 & 1,848 & 3,148 & 3,344 & 94.1
 \end{adjustbox}
 \end{table}
 
+Each row gives one pre-fix run with 60\,s of open-loop load. HTTP is the
+client latency of 2xx submissions (ms), and E2E is the time from acceptance
+to completion (s). The synchronous baseline (C1) has no E2E stage.
+Percentiles are nearest-rank.
+
 \begin{table}[tbp]
 \centering
 \scriptsize
-\caption{Pilot data, not final: peak container CPU (\% of one core) during each
-run's load and drain, from \texttt{docker stats} every 5\,s. Inventory sums its
-replicas. The backend has 2 vCPU, so 200\,\% is the whole host.}
+\caption{EC2 pilot peak container CPU (\% of one core).}
 \label{tab:pilot-resource}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lrrrrrrr@{}}
@@ -6691,6 +6763,11 @@ C4, 4 repl. & 400 & 144 & 75 & 21 & 40 & 74 & 4 \\
 \end{tabular}
 \end{adjustbox}
 \end{table}
+
+Peak CPU comes from \texttt{docker stats} samples taken every 5\,s through
+the load and drain of each run. The Inventory value sums its replicas.
+The backend has 2 vCPUs, so 200\,\% represents the whole host.
+These pilot measurements precede the freeze and the official runs.
 
 \paragraph{What the pilot shows, before the fix.} No configuration oversold or
 lost an order (Table~\ref{tab:pilot-correctness}). C1 and C2 both stop near 180
@@ -6732,11 +6809,12 @@ supplementary runs only.
 \centering
 \small
 \input{figures/supplementary/tab-supp-anchor.tex}
-\caption{The same cell (C2, 100/s, 100,000 units, three runs each) on the
-official and supplementary host pairs. Cells:
-median of 3 runs (range).}
+\caption{Event-driven design comparison across the two host pairs.}
 \label{tab:supp-anchor}
 \end{table}
+
+Each host pair ran the same cell three times. Each table cell gives the
+median and range across its three runs.
 
 \chapter{External Review}
 \label{sec:review-fixes}
@@ -6855,45 +6933,55 @@ remains lost. The rerun on the reviewed code replaces it.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{figures/official/fig-recovery.png}
-\caption{The backlog after each overload cell, one line per repeat, against
-seconds since the last submission: unfinished orders (from the Order Service
-counters), unpublished Outbox rows and messages in the main queues (from the
-collector's samples). A dashed line marks a run whose dead-lettered orders
-waited for the 300\,s reconciliation; those few orders do not show at this
-scale.}
+\caption{Backlog recovery after overload by run.}
 \label{fig:results-recovery}
 \end{figure}
+
+The figure follows backlog recovery after each overload cell.
+In Figure~\ref{fig:results-recovery}, each line shows one repeat, with time in seconds since the last
+submission. The figure shows unfinished orders from the Order Service
+counters, and unpublished Outbox rows and messages in the main queues from
+the collector's samples. A dashed line marks a run whose dead-lettered
+orders waited for the 300\,s reconciliation. There are too few of those
+orders to show at this scale.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/official/fig-replicas.png}
-\caption{C4 with 1, 2 and 4 Inventory consumers on one host: accepted orders
-per second, p95 completion latency and mean host CPU during the load. Each
-run is a small point and the median a line. All replicas share one machine,
-so this shows contention on that host, not multi-node scaling.}
+\caption{Single-host performance of the replica design.}
 \label{fig:results-replicas}
 \end{figure}
+
+Figure~\ref{fig:results-replicas} compares 1, 2 and 4 Inventory consumers and shows accepted
+orders per second, p95 completion latency and mean host CPU during the
+load. Each point is one run, and the line joins the medians. All replicas
+share one machine, so the comparison is limited to contention on that host.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/official/fig-timeline.png}
-\caption{One run over time: C2 at 200/s (left) and C3 at 400/s (right),
-repeat~1. Top: accepted and refused responses per second, from the JTL.
-Bottom: the \texttt{OrderPlaced} queue and the unpublished Outbox rows, from
-the collector's 5\,s samples. Without load shedding the Outbox grows through
-the whole load and the queue fills after it; with the C3 limits most requests
-are refused early and both backlogs stay bounded.}
+\caption{Responses and backlogs with and without load shedding.}
 \label{fig:results-backlog-time}
 \end{figure}
+
+Figure~\ref{fig:results-backlog-time} shows repeat~1 of the event-driven design at 200/s on the left
+and the load-shedding design at 400/s on the right. The top panels show
+accepted and refused responses per second from the JTL. The bottom panels
+show the \texttt{OrderPlaced} queue and unpublished Outbox rows from the
+collector's 5\,s samples. Without load shedding, the Outbox grows throughout
+the load and the queue fills afterwards. With the load-shedding limits,
+most requests are refused early and both backlogs stay bounded.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/official/fig-latency.png}
-\caption{API latency p50 and p95 per configuration and requested rate (log
-scale). Each run is a small point and the median of the 3 runs is joined by a
-line, so the spread between runs stays visible.}
+\caption{API latency p50 and p95 by design and requested rate.}
 \label{fig:results-latency}
 \end{figure}
+
+Figure~\ref{fig:results-latency} plots latency on a log scale. Each small point is one run, and a line
+joins the median of the three runs at each requested rate so the spread
+between runs stays visible.
 
 % ============================================================
 \chapter{Freeze Manifest}
@@ -6948,10 +7036,12 @@ Reconciliation & stuck after 120\,s, polled every 30\,s, 3 attempts \\
 PostgreSQL connections & 200 \\
 \bottomrule
 \end{tabular}
-\caption{The main frozen values. The complete list, with the source file of
-each value and the metric definitions, is \nolinkurl{docs/week14-freeze.md}.}
+\caption{Main values fixed for the official runs.}
 \label{tab:app-freeze}
 \end{table}
+
+The full manifest also lists the metric definitions and the source file
+for each value.
 
 % ============================================================
 \chapter{Run Commands}
@@ -7060,110 +7150,147 @@ Post-freeze Worker back-pressure A/B & TP-X14 &
   Back-pressure run records and their documentation \\
 \bottomrule
 \end{tabular}
-\caption{Evidence for the Deployment and Evaluation chapter. The
-official run bundles include every run's manifest, raw JTL, collector samples,
-validator log and extraction. The database dumps stayed on the backend because
-each run was extracted before the next reset.}
+\caption{Evidence for the Deployment and Evaluation chapter.}
 \label{tab:app-evidence}
 \end{table}
+
+The official run bundles include each run's manifest, raw JTL, collector
+samples, validator log and extraction. The database dumps stayed on the
+backend because each run was extracted before the next reset.
 
 \chapter{Failure Scenario Diagrams}
 \label{app:failure-diagrams}
 
-Each diagram below is drawn from the code path and the test case named in its caption, in the style of Figures~\ref{fig:seq-happy}--\ref{fig:seq-processing}. Section~\ref{sec:test-scenarios} links each one from its scenario.
+Each diagram below is drawn from the code path and test case described in the accompanying text, in the style of Figures~\ref{fig:seq-happy}--\ref{fig:seq-processing}. Section~\ref{sec:test-scenarios} links each one from its scenario.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-c0-race-logos.png}
-  \caption{The C0 race (TP-B01, \texttt{C0NaiveDemo.cs}). Five attempts start together;
-  each reads the stock, waits 50\,ms and decrements without a condition, so all five sell the single unit and the stock ends at $-4$. Two of the attempts are drawn.}
+  \caption{Concurrent stock decrements in the naive baseline.}
   \label{fig:fail-c0-race}
 \end{figure}
+
+In Figure~\ref{fig:fail-c0-race}, TP-B01 (\texttt{C0NaiveDemo.cs}) starts five attempts together. Each reads
+the stock, waits 50\,ms and decrements without a condition, so all five sell
+the single unit and the stock ends at $-4$. The diagram shows two attempts.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-cross-store-logos.png}
-  \caption{The PostgreSQL write fails after Redis reserved the unit (TP-I03,
-  \texttt{OrderPlacedProcessor}). The message is not acknowledged; the retry or the
-  replay gets \texttt{DUPLICATE} from \texttt{reserve.lua}, writes the result once,
-  and exactly one unit is taken.}
+  \caption{PostgreSQL write failure after Redis stock reservation.}
   \label{fig:fail-cross-store}
 \end{figure}
+
+Figure~\ref{fig:fail-cross-store} shows TP-I03 (\texttt{OrderPlacedProcessor}).
+The message remains unacknowledged.
+The retry or replay gets \texttt{DUPLICATE} from \texttt{reserve.lua}, writes
+the result once and leaves exactly one unit deducted.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{figures/seq-fail-crash-before-ack-logos.png}
-  \caption{A crash after the commit and before the acknowledgement (TP-M01, four of the five consumers; the start-event consumer has the same hook and Inbox but no crash case). Drawn for Inventory or Order Service: the redelivered message finds its \texttt{MessageId} in the Inbox and is acknowledged as already processed, one effect. The Process Worker has no database; its redelivery republishes and Order Service's Inbox absorbs it (Figure~\ref{fig:fail-worker-killed}).}
+  \caption{Consumer crash after commit and before acknowledgement.}
   \label{fig:fail-crash-before-ack}
 \end{figure}
+
+The crash occurs after the commit and before the acknowledgement.
+Figure~\ref{fig:fail-crash-before-ack} shows the crash tested in TP-M01.
+That test covers four of the five consumers. The start-event consumer has
+the same hook and Inbox and lacks a crash case. The diagram shows Inventory
+or Order Service finding the redelivered \texttt{MessageId} in its Inbox
+and acknowledging the message as already processed, so it applies once.
+The Process Worker has no database and republishes on redelivery. Order
+Service's Inbox absorbs that duplicate (Figure~\ref{fig:fail-worker-killed}).
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-broker-down-logos.png}
-  \caption{The broker is down (TP-O02, \texttt{OutboxPublisherWorker}). The order is
-  accepted and its event waits in the Outbox; once the broker is back and confirms
-  the publish, the row is marked published and the event is delivered once.}
+  \caption{Outbox delivery after a broker outage.}
   \label{fig:fail-broker-down}
 \end{figure}
+
+Figure~\ref{fig:fail-broker-down} shows TP-O02 (\texttt{OutboxPublisherWorker}).
+The order is accepted and its
+event waits in the Outbox. Once the broker is back and confirms the publish,
+the row is marked published and the event is delivered once.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-publish-before-mark-logos.png}
-  \caption{A crash after the broker confirm, before the Outbox row is marked (TP-O03,
-  failure mode F16). The row is sent again with the same \texttt{MessageId} and the
-  receiver's Inbox turns it into one effect. TP-O03 recreates this state (the
-  service stopped and its row set back to unsent); a crash at exactly this point
-  was not injected.}
+  \caption{Crash after broker confirmation and before Outbox marking.}
   \label{fig:fail-publish-before-mark}
 \end{figure}
+
+Figure~\ref{fig:fail-publish-before-mark} shows failure mode F16.
+The crash occurs after the broker confirms publication and before the
+publisher marks the Outbox row.
+The Outbox row is sent again with the same
+\texttt{MessageId}, and the receiver's Inbox ensures one effect. TP-O03
+recreates this state by stopping the service and setting the row back to
+unsent. The test injects no crash at the point shown.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-duplicates-logos.png}
-  \caption{Duplicate and out-of-order delivery (TP-M02). Eight concurrent copies of one
-  message apply once through the Inbox's unique index; a completion that arrives
-  before the stock result is requeued with a delay and applied once later.}
+  \caption{Duplicate and out-of-order message delivery.}
   \label{fig:fail-duplicates}
 \end{figure}
+
+Figure~\ref{fig:fail-duplicates} shows TP-M02.
+The Inbox's unique index ensures that eight concurrent copies
+of one message apply once. A completion that arrives before the stock
+result is requeued with a delay and applied once later.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-retry-dlq-logos.png}
-  \caption{A failed write: bounded retry, dead-letter queue and replay (TP-F01, TP-W05).
-  A fault that clears within the retry window is applied once; one that outlasts four
-  attempts goes to that service's DLQ, and its replay after the fix applies once.
-  A poison message is dead-lettered after one attempt.}
+  \caption{Failed writes, bounded retries and dead-letter replay.}
   \label{fig:fail-retry-dlq}
 \end{figure}
+
+Figure~\ref{fig:fail-retry-dlq} shows the retry and replay tested in
+TP-F01 and TP-W05.
+A write whose fault clears within the retry window
+applies once. If the fault outlasts four attempts, the message goes to that
+service's dead-letter queue and applies once when replayed after the fix.
+A poison message is dead-lettered after one attempt.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-reconciliation-logos.png}
-  \caption{A lost result recovered by reconciliation (TP-F02, \texttt{ReconciliationWorker}).
-  A fresh \texttt{OrderPlaced} makes Inventory re-send its stored result with no second
-  deduction; after three re-triggers without progress the order stays
-  \texttt{PendingStock} and is surfaced with one alert.}
+  \caption{Reconciliation of a lost stock result.}
   \label{fig:fail-reconciliation}
 \end{figure}
+
+Figure~\ref{fig:fail-reconciliation} shows TP-F02 (\texttt{ReconciliationWorker}).
+A fresh \texttt{OrderPlaced}
+makes Inventory re-send its stored result without a second deduction.
+After three re-triggers without progress, the order stays
+\texttt{PendingStock} and raises one alert.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-worker-killed-logos.png}
-  \caption{The Process Worker is killed during its work (TP-P01). The unacknowledged
-  \texttt{StockReserved} is delivered again, both Worker events keep their message
-  ids, and the order completes once.}
+  \caption{Process Worker termination during order processing.}
   \label{fig:fail-worker-killed}
 \end{figure}
+
+Figure~\ref{fig:fail-worker-killed} shows TP-P01.
+The test kills the Process Worker during its work.
+The unacknowledged \texttt{StockReserved} is delivered again,
+both Worker events keep their message IDs, and the order completes once.
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/seq-fail-overload-refusal-logos.png}
-  \caption{The most common failure a buyer meets: a request refused under overload
-  (TP-L01, TP-L02, TP-A03). Nginx answers 429, or Order Service's admission answers 503
-  with \texttt{Retry-After}, before anything is written; a retry with the same
-  \texttt{Idempotency-Key} is accepted once. Figure~\ref{fig:load-shedding-layers} shows
-  the three shedding layers.}
+  \caption{Order refusal and retry under overload.}
   \label{fig:fail-overload-refusal}
 \end{figure}
+
+Figure~\ref{fig:fail-overload-refusal} shows a refusal under overload, the most common failure a buyer meets
+(TP-L01, TP-L02, TP-A03). Before anything is written, Nginx returns 429 or
+Order Service admission returns 503 with \texttt{Retry-After}. A retry with
+the same \texttt{Idempotency-Key} is accepted once.
+Figure~\ref{fig:load-shedding-layers} shows the three shedding layers.
 
 \end{document}
