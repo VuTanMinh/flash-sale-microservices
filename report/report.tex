@@ -195,42 +195,45 @@ our work (if any).
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
+% The guideline limits the abstract to one A4 page.
+\vspace*{-24pt}
 
-Flash sales send short bursts of concurrent orders at a small, fixed stock, so
-a backend must never sell a unit twice and must stay in control when requests
-arrive faster than it can process them. This project designs and evaluates an
-event-driven microservices backend for this case and compares it with a
-synchronous PostgreSQL baseline. Five configurations are studied: C0, a
-deliberately unsafe read-check-write demonstration; C1, one conditional atomic
-update in PostgreSQL; C2, an asynchronous design in which an Order Service
-accepts orders through a Transactional Outbox, RabbitMQ with publisher
-confirms carries the events, and an Inventory Service reserves stock in one
-atomic Redis Lua script. Order Service and Inventory Service each have an
-Outbox, and their consumers use an Inbox. The Process Worker has no database
-and relies on deterministic message IDs. The \texttt{OrderProcessed}
-\texttt{MessageId} equals the \texttt{OrderId}, so Order Service's Inbox
-absorbs duplicates. C3 adds load shedding to C2 through the Nginx gateway
-(429), admission control in Order Service (503) and bounded queues. C4 runs
-C3 with one, two or four Inventory replicas on the same host.
+Flash sales put many buyers in competition for a small, fixed stock within a
+few seconds. An order backend must then never sell the same unit twice, must
+not lose an order it has already accepted, and must stay in control when
+requests arrive faster than it can process them. This project designs, builds
+and evaluates an event-driven microservices backend for flash-sale order
+processing and compares it with a conventional synchronous design built on a
+single PostgreSQL database.
 
-The services run with Docker Compose on one AWS EC2 \texttt{m7i-flex.large}
-instance created with Terraform, and JMeter drives them from a separate EC2
-host. The frozen matrix of 22 cells was run three times each, and all 66
-official runs passed every check of the correctness validator. No unit was
-oversold and no accepted order was lost. The supplementary runs included a
-sell-out of 2,000 units with 200 requests a second offered. On this 2-vCPU
-host, C1 answered faster than C2 at the official rates of 50, 100 and 200
-requests a second and kept up at 200. In the supplementary runs at 400/s, C1's
-API p95 was slightly above C2's (2,909\,ms versus 2,856\,ms). C2 accepted every
-request it received (about 168 a second when 200 were offered) but completed
-only 50 to 66 orders a second; at 50/s, where both kept up, it used about
-twice C1's CPU per order. Load shedding refused excess requests early and
-kept the backlog bounded. A post-freeze back-pressure fix in the Process
-Worker removed the dead letters
-that overload had left for reconciliation. More Inventory consumers on the same
-host added contention and no extra capacity. On this hardware the asynchronous
-design is slower; its value is decoupling and the guarantee that, within the
-tested failure model, accepted work is never lost.
+The system is written in .NET with the ABP framework and consists of an Order
+Service, an Inventory Service and a Process Worker that communicate through
+the RabbitMQ message broker. An order is accepted quickly and stored together
+with its outgoing event using the Transactional Outbox pattern, so that no
+accepted order can be lost between the database and the broker. Stock is
+reserved atomically in Redis by a single Lua script, duplicate messages are
+recognised and ignored, and bounded retries, dead-letter queues and a
+reconciliation job make sure that every accepted order reaches a final state.
+When traffic exceeds capacity, an Nginx gateway and admission control in the
+Order Service refuse the excess early instead of letting work pile up. The
+services run in Docker containers on an AWS EC2 server created with Terraform,
+are load-tested with Apache JMeter from a separate machine, are monitored with
+Prometheus and Grafana, and are built and tested on every change by a GitHub
+Actions pipeline.
+
+The evaluation ran 66 repeated experiments covering normal load, overload and
+several service replicas. Every run passed the automated correctness checks:
+no unit was oversold and no accepted order was lost. On the tested two-core
+server, the synchronous design answered faster and completed more orders per
+second, while the event-driven design accepted every incoming request but
+completed orders more slowly and used about twice the CPU per order. Load
+shedding kept the system stable under overload, and adding Inventory Service
+instances on the same server brought no extra capacity. The project
+contributes a working reference implementation with 119 automated unit tests,
+a reproducible experiment procedure, and a measured answer to when an
+event-driven design is worth its cost: on small hardware its value is the
+decoupling of services and the guarantee that accepted work is not lost, not
+raw speed.
 
 \tableofcontents
 \listoffigures
@@ -252,7 +255,7 @@ This project compares a synchronous PostgreSQL inventory baseline with an
 asynchronous design using RabbitMQ and an atomic Redis Lua reservation. It evaluates
 correctness, request and completion latency, throughput, overload response, and the
 effect of running multiple consumers on one host. The research questions are
-stated in Section~\ref{sec:rq}. The scope lock records the agreed scope,
+stated in Section~\ref{sec:rq}. The project documentation records the agreed scope,
 and the experiment protocol records the controls.
 
 % ============================================================
@@ -266,21 +269,27 @@ contention may affect latency and throughput. In an asynchronous design, separat
 services also have to handle partial failures, redelivered messages, and traffic
 above capacity without losing track of accepted orders.
 
-This project asks how C0 (a deliberately unsafe demonstration), C1 (synchronous
-PostgreSQL atomic update), and C2 (RabbitMQ with Redis Lua reservation) behave under
-matched workloads. C3 adds load shedding; C4 compares 1, 2, and 4 Inventory Service
-replicas on the same EC2 host. C0 is only a race-condition demonstration; C1 is the
-correctness and performance baseline. The study measures the trade-offs
-without assuming that a relational database or a microservices architecture is
-inherently faster or safer.
+The project compares these designs under matched workloads. The deliberately
+unsafe baseline demonstrates the race condition. The synchronous PostgreSQL
+baseline uses a conditional atomic update and serves as the reference for
+correctness and performance. The event-driven design uses RabbitMQ and an
+atomic Redis Lua reservation. The study also evaluates the event-driven design
+with load shedding and compares 1, 2, and 4 Inventory Service replicas on the
+same EC2 host under that design. From this point on, the detailed chapters
+refer to the deliberately unsafe baseline as C0, the synchronous PostgreSQL
+baseline as C1, the event-driven design as C2, the event-driven design with
+load shedding as C3, and the load-shedding design with several Inventory Service
+replicas as C4.
 
 % ============================================================
 \section{Objectives}
 % ============================================================
 
 \begin{enumerate}
-  \item Compare C0 and C1 with the asynchronous C2 design under equivalent
-    conditions; evaluate C3 overload controls and C4 same-host replica counts.
+  \item Compare the deliberately unsafe baseline and the synchronous PostgreSQL
+    baseline with the event-driven design under equivalent conditions. Evaluate
+    load shedding under overload and measure the effect of running several
+    Inventory Service replicas on the same host.
   \item Check the documented inventory invariants, including
     no negative stock, no oversell, one reservation per order, and no duplicate
     side effects on redelivery.
@@ -297,16 +306,17 @@ inherently faster or safer.
 \label{sec:rq}
 % ============================================================
 
-The study answers four questions from the scope lock and the brief's
-evaluation plan. The Discussion (Chapter~\ref{sec:discussion}) answers them
+The study answers four questions defined in the agreed project scope and the
+brief's evaluation plan. The Discussion (Chapter~\ref{sec:discussion}) answers them
 in this order.
 \begin{enumerate}[leftmargin=3em]
   \item[\textbf{RQ1}] Does each valid implementation preserve the inventory
     invariants under concurrent requests for scarce stock?
-  \item[\textbf{RQ2}] How do C1 and C2 trade request latency, end-to-end
-    completion latency, throughput and complexity?
-  \item[\textbf{RQ3}] At overload, do the C3 controls reject excess work
-    predictably and recover after the load falls?
+  \item[\textbf{RQ2}] How do the synchronous PostgreSQL baseline and the
+    event-driven design compare in request latency, end-to-end completion
+    latency, throughput and complexity?
+  \item[\textbf{RQ3}] Under overload, does the event-driven design with load
+    shedding reject excess work predictably and recover after the load falls?
   \item[\textbf{RQ4}] On one EC2 host, how do 1, 2 and 4 Inventory Service
     consumers affect throughput, queue drain time and shared-resource
     contention?
@@ -329,11 +339,12 @@ invariants, the order state machine, the failure model and the experiment
 protocol in the project documentation, so that the tests and experiments
 had written criteria to check against.
 
-\paragraph{Practical part.} The system was built in the order of the brief's
-15-week roadmap: the C0 and C1 baselines first, then the Order Service, the
-Outbox, the Inventory Service with its Lua reservation, the Inbox, retries,
-dead-letter queues and reconciliation, the Process Worker and observability,
-and finally load shedding. Every feature has test cases in the test plan
+\paragraph{Practical part.} Development followed the 15-week schedule in the
+brief. It began with the deliberately unsafe baseline and the synchronous
+PostgreSQL baseline. The next stages added the Order Service, the Outbox, the
+Inventory Service with its Lua reservation, the Inbox, retries, dead-letter
+queues and reconciliation, the Process Worker and observability, and finally
+load shedding. Every feature has test cases in the test plan
 (Appendix~\ref{app:test-plan}); a case counts as passed only when its saved
 evidence shows it, and each runtime verifier was also run against a
 deliberately broken copy (a negative control) to show that it can fail. The
@@ -688,8 +699,8 @@ reviewed for this study.
 % ============================================================
 
 The requirements below follow the teacher brief (§4) item by item.
-They state what the system must do. The chapter for the week that implements
-each requirement reports whether it was implemented and verified.
+They state what the system must do. The corresponding implementation section
+reports whether each requirement was implemented and verified.
 
 \section{Functional Requirements}
 \begin{enumerate}
@@ -788,8 +799,9 @@ each requirement reports whether it was implemented and verified.
     Inbox). The Transactional Outbox needs the business write and the event
     write to commit in one ACID transaction, so a relational engine is a
     prerequisite. One instance with a schema and a database account per
-    service (schema-per-service, not physical isolation). It also hosts the C1
-    baseline's conditional atomic update~\cite{pg-isolation,pg-locking}.
+    service (schema-per-service, not physical isolation). It also hosts the
+    synchronous PostgreSQL baseline's conditional atomic
+    update~\cite{pg-isolation,pg-locking}.
   \item[Redis Stack with Lua] Holds available inventory and the
     reservation-level duplicate set. The script \texttt{reserve.lua} checks
     idempotency, checks stock, decrements and records the result atomically,
@@ -4222,10 +4234,9 @@ demo dashboard file and documentation.
 \label{sec:discussion}
 % ============================================================
 
-This chapter answers the four questions from the scope lock using the
-official results (Section~\ref{sec:results-official} onwards), and states
-how far each answer
-goes. Every number below is from the 66 official runs unless another source
+This chapter answers the four research questions using the official results
+(Section~\ref{sec:results-official} onwards) and explains the limits of each
+answer. Every number below is from the 66 official runs unless another source
 is named.
 
 \section{Correctness under concurrency}
@@ -4478,27 +4489,32 @@ a separate host, in 66 validated runs of a frozen matrix.
 
 The main findings, each limited to this hardware and workload:
 \begin{enumerate}
-  \item Every valid configuration (C1 to C4) kept every inventory invariant,
-    under load and in the separate scarce-stock and duplicate-message tests,
-    and C1 to C3 also in a sell-out of 2,000 units with 200 requests a second
-    offered; no unit was ever over-sold and no accepted order was lost.
-  \item On one 2-vCPU host C1 answered faster than C2 at the official rates of
-    50, 100 and 200 requests a second. C1 kept up at 200/s. In the
-    supplementary runs at 400/s, C1 accepted about 200 requests a second.
-    Its API p95 was slightly above C2's (2,909\,ms versus 2,856\,ms).
-    C2 accepted every request it received (about 168 a second when 200 were
-    offered) but completed only 50 to 66 orders
-    a second: at 50/s, where both kept up, it spent about twice C1's CPU per
-    order, and once the host was saturated the pipeline completed only 4--30
-    orders a second during the load, with the Outbox publisher sharing the
-    Order Service process with the API.
+  \item The synchronous PostgreSQL baseline and the event-driven designs
+    preserved every inventory invariant under load and in the separate
+    scarce-stock and duplicate-message tests. The synchronous baseline and
+    the event-driven design with and without load shedding also preserved
+    those invariants in a sell-out of 2,000 units with 200 requests a second
+    offered. No unit was oversold and no accepted order was lost.
+  \item On one 2-vCPU host, the synchronous PostgreSQL baseline answered faster
+    than the event-driven design at the official rates of 50, 100 and 200
+    requests a second. The synchronous baseline kept up at 200/s. In the
+    supplementary runs at 400/s, it accepted about 200 requests a second.
+    Its API p95 of 2,909\,ms was slightly above the event-driven design's
+    2,856\,ms. The event-driven design accepted every request it received
+    (about 168 a second when 200 were offered) and completed 50 to 66 orders
+    a second. At 50/s, both designs kept up, and the event-driven design used
+    about twice as much CPU per order as the synchronous baseline. Once the
+    host reached saturation, the event-driven pipeline completed only 4 to 30
+    orders a second during the load. The Outbox publisher shared the Order
+    Service process with the API.
   \item Load shedding refused excess requests early with 429 or 503,
     bounded the backlog and let 99\,\% of it clear within a minute after the
-    load. In most frozen overload runs of C3 and C4 the Worker sent some
-    messages to the dead letter queue and the drain lasted about 300\,s,
-    consistent with those orders waiting for reconciliation, which became a
-    routine recovery path. After the freeze, the Worker was changed to wait
-    for room in a full queue.
+    load. In most official overload runs with load shedding, including runs with
+    several Inventory Service replicas, the Worker sent some messages to the
+    dead-letter queue. The backlog took about 300\,s to drain, consistent with
+    those orders waiting for reconciliation, which became a routine recovery
+    path. After the official experiment configuration was frozen, the Worker
+    was changed to apply back-pressure by waiting for room in a full queue.
     The runs with the fix had no dead letters and drained in 29 to 43\,s
     (Section~\ref{sec:results-bp}).
   \item More Inventory consumers on the same host increased contention without
