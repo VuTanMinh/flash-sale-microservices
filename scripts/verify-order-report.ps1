@@ -42,11 +42,14 @@ Check "report states the concurrency result" ($sec.Contains("exactly one 201 and
 Check "API log shows the 50-key mixed-load result" ($log -match 'PASS  TP-A07 database: exactly 50 orders and 50')
 Check "report states the 50-key result" ($sec.Contains("produced exactly 50") -and $sec.Contains("orders and 50 Outbox rows"))
 
-# Test-case table agrees with the test plan
+# Test-case table agrees with the test plan. The chapter describes the tests in words; the IDs and results
+# are in Appendix A ("Tests behind the Order Service").
+$ts = $tex.IndexOf('\subsection{Tests behind the Order Service}'); $te = $tex.IndexOf('\subsection{', $ts + 1)
+$trace = if ($ts -ge 0 -and $te -gt $ts) { $tex.Substring($ts, $te - $ts) } else { "" }
 $plan = Get-Content (Join-Path $root "docs\test-plan.md") -Raw -Encoding UTF8
 foreach ($id in "TP-A01", "TP-A02", "TP-A03", "TP-A04", "TP-A05", "TP-A06", "TP-A07") {
     $planPass = $plan -match "\| $id \|[^\n]*\| PASS \|"
-    $reportPass = $sec -match "$id & [^\n]*& PASS \\\\"
+    $reportPass = $trace -match "$id & [^\n]*& PASS \\\\"
     Check "$id is PASS in both the test plan and the report table" ($planPass -and $reportPass)
 }
 
@@ -54,7 +57,7 @@ foreach ($id in "TP-A01", "TP-A02", "TP-A03", "TP-A04", "TP-A05", "TP-A06", "TP-
 foreach ($stale in "there is no event publication yet", "currently has no legal outgoing transition", "Verified manually against the running service", "Passed: 17") {
     Check "no stale claim: '$stale'" (-not $sec.Contains($stale))
 }
-Check "early OrderProcessed: the Week 9 fix (TP-M02) is stated" ($sec.Contains("fixed in Week 9 (TP-M02)"))
+Check "early OrderProcessed: the Week 9 fix (TP-M02) is stated" ($sec.Contains("fixed in Week 9") -and $trace.Contains("fixed in Week 9 (TP-M02)"))
 
 Write-Host ""
 if ($failures -gt 0) { Write-Host "$failures check(s) failed." -ForegroundColor Red; exit 1 }

@@ -166,7 +166,10 @@ if ($replayStart -ge 0) {
     if ($replayNext -lt 0) { $replayNext = $tex.Length }
     $replay = $tex.Substring($replayStart, $replayNext - $replayStart)
 }
-Check "Replays-after-completion paragraph cites TP-P04 and TP-M02" ($replay.Contains('TP-P04') -and $replay.Contains('TP-M02'))
+# Test-case IDs are kept out of the main chapters; Appendix A ("Tests behind Reliability and Idempotency") gives them.
+$ts = $tex.IndexOf('\subsection{Tests behind Reliability and Idempotency}'); $te = $tex.IndexOf('\subsection{', $ts + 1)
+$traceRel = if ($ts -ge 0 -and $te -gt $ts) { $tex.Substring($ts, $te - $ts) } else { "" }
+Check "Replays-after-completion paragraph cites TP-P04 and TP-M02" ($replay.Length -gt 0 -and $traceRel -match '(?s)replays after completion.*TP-P04.*TP-M02')
 
 # ------------------------------------------------------------------ 5. Results chapter
 $rStart = $tex.IndexOf('\label{sec:results-official-ch}')
@@ -196,7 +199,9 @@ if ($cSec -ge 0 -and $results.IndexOf('\label{tab:results-correctness}', $cSec) 
     if ($cEnd -lt 0) { $cEnd = $results.Length }
     $correctness = $results.Substring($cSec, $cEnd - $cSec)
 }
-$c0InCorrectness = $correctness.Contains('C0') -and $correctness.Contains('TP-B01')
+$ts = $tex.IndexOf('\subsection{Tests behind the Correctness Results}'); $te = $tex.IndexOf('\chapter{', $ts + 1)
+$traceCorr = if ($ts -ge 0 -and $te -gt $ts) { $tex.Substring($ts, $te - $ts) } else { "" }
+$c0InCorrectness = $correctness.Contains('naive baseline') -and $traceCorr.Contains('C0') -and $traceCorr.Contains('TP-B01')
 $hasC1 = [regex]::IsMatch($results, '(?m)^\s*C1\b')
 $hasC2 = [regex]::IsMatch($results, '(?m)^\s*C2\b')
 $hasC3 = [regex]::IsMatch($results, '(?m)^\s*C3\b')

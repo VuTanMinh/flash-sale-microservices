@@ -65,6 +65,10 @@ $sec = ""
 if ($s -ge 0 -and $e -gt $s) { $sec = $tex.Substring($s, $e - $s) }
 # The report describes its evidence in words; no repository path or timestamped file code may appear.
 $noPath = -not ($sec -match 'tests/evidence|\d{8}T\d{6}Z|\.(log|trx|jtl)\b')
+# The chapter describes the verifiers in words; their test-case IDs and the per-row test cases of the
+# failure-mode table are in Appendix A ("Tests behind Failure Handling and Recovery").
+$ts = $tex.IndexOf('\subsection{Tests behind Failure Handling and Recovery}'); $te = $tex.IndexOf('\subsection{', $ts + 1)
+$trace = if ($ts -ge 0 -and $te -gt $ts) { $tex.Substring($ts, $te - $ts) } else { "" }
 
 # --- SelfTest: mutate one number BEFORE the checks run -------------------
 if ($SelfTest) {
@@ -119,8 +123,8 @@ $m1 = ReadLog $deliveryLog
 $m1Pass = ([regex]::Matches($m1, '(?m)^PASS')).Count
 $m2 = ReadLog $orderingLog
 $m2Pass = ([regex]::Matches($m2, '(?m)^PASS')).Count
-Check "chapter states TP-M01 $m1Pass/$m1Pass" ($sec.Contains("TP-M01 $m1Pass/$m1Pass"))
-Check "chapter states TP-M02 $m2Pass/$m2Pass" ($sec.Contains("TP-M02 $m2Pass/$m2Pass"))
+Check "chapter states TP-M01 $m1Pass/$m1Pass" ($trace.Contains("TP-M01 $m1Pass/$m1Pass"))
+Check "chapter states TP-M02 $m2Pass/$m2Pass" ($trace.Contains("TP-M02 $m2Pass/$m2Pass"))
 
 $f02 = ReadLog $f02Log
 $f02Pass = ([regex]::Matches($f02, '(?m)^PASS')).Count
@@ -131,8 +135,8 @@ Check "chapter states all $f02Pass checks for TP-F02" ($sec.Contains("all $f02Pa
 $f02NegText = ReadLog $f02Neg
 Check "reconciliation negative log has a FAIL mentioning 'A. lost result'" ($f02NegText -match '(?m)^FAIL.*A\. lost result')
 
-Check "chapter names TP-F01, without a path" ($sec.Contains("TP-F01") -and $noPath)
-Check "chapter names TP-F02, without a path" ($sec.Contains("TP-F02") -and $noPath)
+Check "chapter names TP-F01, without a path" ($trace.Contains("failure-handling verifier is TP-F01") -and $noPath)
+Check "chapter names TP-F02, without a path" ($trace.Contains("reconciliation verifier is TP-F02") -and $noPath)
 
 # --- 3. configuration matches the text -----------------------------------
 $appsettings = Get-Content (Join-Path $root "src\FlashSale.OrderService\appsettings.json") -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -185,6 +189,16 @@ foreach ($m in [regex]::Matches($sec, 'F(\d+)\s*&(.*?)\\\\')) {
         Evidence = if ($cells.Count -gt 3) { $cells[3] } else { '' }
     }
 }
+# Appendix A rows (ID & scenario & check named in the chapter & status & test cases) carry the test IDs.
+$traceRows = @()
+foreach ($m in [regex]::Matches($trace, '(?m)^F(\d+)\s*&(.*?)\\\\')) {
+    $cells = @($m.Groups[2].Value -split '&' | ForEach-Object { $_.Trim() })
+    $traceRows += [PSCustomObject]@{
+        Id       = "F" + $m.Groups[1].Value
+        Status   = if ($cells.Count -gt 2) { $cells[2] } else { '' }
+        Evidence = if ($cells.Count -gt 3) { $cells[3] } else { '' }
+    }
+}
 
 foreach ($dr in $docRows) {
     $cr = $chapterRows | Where-Object { $_.Id -eq $dr.Id } | Select-Object -First 1
@@ -200,7 +214,7 @@ foreach ($dr in $docRows) {
 $plan = Get-Content (Join-Path $root "docs\test-plan.md") -Raw -Encoding UTF8
 foreach ($dr in ($docRows | Where-Object { $_.Status -eq 'Verified' })) {
     $docIds = Expand-TpIds $dr.Evidence
-    $cr = $chapterRows | Where-Object { $_.Id -eq $dr.Id } | Select-Object -First 1
+    $cr = $traceRows | Where-Object { $_.Id -eq $dr.Id -and $_.Status -eq $dr.Status } | Select-Object -First 1
     $notPass = @($docIds | Where-Object { $plan -notmatch ('\| ' + [regex]::Escape($_) + ' \|[^\n]*\| PASS \|') })
     Check "$($dr.Id) cites $(($docIds -join ', ')) all PASS in the test plan" ($notPass.Count -eq 0) ("not PASS: $($notPass -join ', ')")
     if ($cr) {
@@ -212,7 +226,9 @@ foreach ($dr in ($docRows | Where-Object { $_.Status -eq 'Verified' })) {
     }
 }
 
-$unbacked = @($chapterRows | Where-Object { $_.Status -eq 'Verified' -and (Expand-TpIds $_.Evidence).Count -eq 0 })
+$unbacked = @($chapterRows | Where-Object { $_.Status -eq 'Verified' } | Where-Object {
+    $rowId = $_.Id; $tr = $traceRows | Where-Object { $_.Id -eq $rowId } | Select-Object -First 1
+    (-not $tr) -or ((Expand-TpIds $tr.Evidence).Count -eq 0) })
 Check "no Verified chapter row lacks a TP id" ($unbacked.Count -eq 0) ($unbacked.Id -join ', ')
 
 # --- 5. out-of-scope items are named -------------------------------------
