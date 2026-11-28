@@ -195,8 +195,8 @@ This IT project was carried out at \textbf{Ton Duc Thang University}.\\[0.5em]
 \makebox[0.6\textwidth]{\dotfill}\\
 \textit{(Title, full name and signature)}\\[3em]
 
-This IT project was defended before the Examination Committee held at Ton Duc
-Thang University on \makebox[2.5em]{\dotfill}\,/\,\makebox[2.5em]{\dotfill}\,/\,\makebox[4em]{\dotfill}.\\[3em]
+The defense took place before the Examination Committee at Ton Duc Thang
+University on \makebox[2.5em]{\dotfill}\,/\,\makebox[2.5em]{\dotfill}\,/\,\makebox[4em]{\dotfill}.\\[3em]
 
 Confirmation of the Chairman of the Examination Committee and the Dean of the
 Faculty after receiving the revised report (if any).\\[3em]
@@ -391,15 +391,14 @@ Section~\ref{sec:discussion}, answers them in this order.
     consumers affect throughput, queue drain time and shared-resource
     contention?
 \end{enumerate}
-The brief's initial target of about 2,000 reservation attempts a second on the
-chosen hardware is measured against as well, as an experimental target rather
-than a guarantee (Section~\ref{sec:capacity}).
+The study also compares the measured rates with the brief's initial
+experimental target of about 2,000 reservation attempts a second on the chosen
+hardware (Section~\ref{sec:capacity}).
 
 \section{Scope of the Project}
 \label{sec:scope}
 
-The research questions are in Section~\ref{sec:rq}, and the scope lock
-records the agreed scope. The system includes Order Service, Inventory
+The research questions are in Section~\ref{sec:rq}. The system includes Order Service, Inventory
 Service, a deterministic Process Worker,
 PostgreSQL schemas owned by each service, Redis Lua stock reservation, RabbitMQ,
 and the load-shedding design's Nginx, application and queue controls. The backend
@@ -701,7 +700,7 @@ the checks in \texttt{scripts/redis/reserve.lua} in execution order.
   \centering
   \begin{adjustbox}{max width=\textwidth}
   \begin{tikzpicture}[
-      font=\small,
+      font={\linespread{1}\small},
       stepbox/.style={draw,rounded corners,align=center,minimum width=6.0cm,minimum height=0.77cm},
       result/.style={draw,rounded corners,align=center,minimum width=2.8cm,minimum height=0.65cm}]
     \node[stepbox] (call) at (0,0) {One atomic Redis call to \texttt{reserve.lua}};
@@ -714,9 +713,9 @@ the checks in \texttt{scripts/redis/reserve.lua} in execution order.
     \node[stepbox] (write) at (0,-5.55)
       {\texttt{DECR} stock by one, then\\\texttt{SADD} the order ID to the set};
     \node[result] (ok) at (0,-6.65) {\texttt{RESERVED}};
-    \node[result] (dup) at (5.25,-1.2) {\texttt{DUPLICATE}};
-    \node[result] (closed) at (5.25,-2.65) {\texttt{NOT\_OPEN}};
-    \node[result] (rejected) at (5.25,-4.1) {\texttt{REJECTED}};
+    \node[result] (dup) at (6.2,-1.2) {\texttt{DUPLICATE}};
+    \node[result] (closed) at (6.2,-2.65) {\texttt{NOT\_OPEN}};
+    \node[result] (rejected) at (6.2,-4.1) {\texttt{REJECTED}};
     \draw[->] (call) -- (duplicate);
     \draw[->] (duplicate) -- node[right] {No} (open);
     \draw[->] (duplicate.east) -- node[above] {Yes} (dup.west);
@@ -769,10 +768,10 @@ and where terminal failures are dead-lettered.
   \centering
   \begin{adjustbox}{max width=\textwidth}
   \begin{tikzpicture}[
-      font=\small,
+      font={\linespread{1}\small},
       box/.style={draw,rounded corners,align=center,inner sep=4pt},
       inputqueue/.style={box,minimum width=6.25cm,minimum height=0.94cm},
-      dlq/.style={box,text width=4.65cm,minimum height=2.17cm}]
+      dlq/.style={box,text width=4.3cm,minimum height=2.3cm}]
     \node[box] (order) at (-5,0) {Order Service\\Outbox publisher};
     \node[box] (inventory) at (0,0) {Inventory Service\\Outbox publisher};
     \node[box] (worker) at (5,0) {Process Worker\\event publishers};
@@ -782,47 +781,47 @@ and where terminal failures are dead-lettered.
     \draw[->] (inventory) -- (exchange);
     \draw[->] (worker.south) |- (exchange.east);
 
-    \node[inputqueue] (placed) at (-3.75,-2.95)
+    \node[inputqueue] (placed) at (-3.75,-3.0)
       {\texttt{OrderPlaced}\\Inventory Service};
-    \node[inputqueue] (workerreserved) at (3.75,-2.95)
+    \node[inputqueue] (workerreserved) at (3.75,-3.0)
       {\texttt{ProcessWorker.StockReserved}\\Process Worker (key \texttt{StockReserved})};
-    \node[inputqueue] (reserved) at (-3.75,-4.1)
+    \node[inputqueue] (reserved) at (-3.75,-4.4)
       {\texttt{StockReserved}\\Order Service};
-    \node[inputqueue] (rejected) at (3.75,-4.1)
+    \node[inputqueue] (rejected) at (3.75,-4.4)
       {\texttt{StockRejected}\\Order Service};
-    \node[inputqueue] (started) at (-3.75,-5.25)
+    \node[inputqueue] (started) at (-3.75,-5.8)
       {\texttt{OrderProcessingStarted}\\Order Service};
-    \node[inputqueue] (processed) at (3.75,-5.25)
+    \node[inputqueue] (processed) at (3.75,-5.8)
       {\texttt{OrderProcessed}\\Order Service};
-    \draw (exchange.south) -- (0,-5.25);
-    \foreach \queue/\level in {placed/2.95,reserved/4.1,started/5.25}
+    \draw (exchange.south) -- (0,-5.8);
+    \foreach \queue/\level in {placed/3.0,reserved/4.4,started/5.8}
       \draw[->] (0,-\level) -- (\queue.east);
-    \foreach \queue/\level in {workerreserved/2.95,rejected/4.1,processed/5.25}
+    \foreach \queue/\level in {workerreserved/3.0,rejected/4.4,processed/5.8}
       \draw[->] (0,-\level) -- (\queue.west);
 
-    \node[align=center] at (0,-6.15)
+    \node[align=center] at (0,-7.05)
       {Main queue names match their keys except where shown.\\
        Load-shedding design: \texttt{max-length} with \texttt{reject-publish}.};
-    \node[box] (dlx) at (0,-7.2) {Direct dead-letter exchange \texttt{flashsale.dlx}};
-    \foreach \queue/\level in {placed/2.95,reserved/4.1,started/5.25}
+    \node[box] (dlx) at (0,-8.2) {Direct dead-letter exchange \texttt{flashsale.dlx}};
+    \foreach \queue/\level in {placed/3.0,reserved/4.4,started/5.8}
       \draw[dashed] (\queue.west) -- (-7.25,-\level);
-    \foreach \queue/\level in {workerreserved/2.95,rejected/4.1,processed/5.25}
+    \foreach \queue/\level in {workerreserved/3.0,rejected/4.4,processed/5.8}
       \draw[dashed] (\queue.east) -- (7.25,-\level);
-    \draw[dashed,->] (-7.25,-2.95) |- (dlx.west);
-    \draw[dashed,->] (7.25,-2.95) |- (dlx.east);
-    \node[dlq] (inventorydlq) at (-5,-9.1)
+    \draw[dashed,->] (-7.25,-3.0) |- (dlx.west);
+    \draw[dashed,->] (7.25,-3.0) |- (dlx.east);
+    \node[dlq] (inventorydlq) at (-5.9,-10.3)
       {Inventory Service DLQ\\\texttt{OrderPlaced.dlq}};
-    \node[dlq] (orderdlq) at (0,-9.1)
+    \node[dlq,text width=5.9cm] (orderdlq) at (0,-10.3)
       {Order Service DLQs\\
        \texttt{StockReserved.dlq}\\
        \texttt{StockRejected.dlq}\\
        \texttt{OrderProcessingStarted.dlq}\\
        \texttt{OrderProcessed.dlq}};
-    \node[dlq] (workerdlq) at (5,-9.1)
+    \node[dlq] (workerdlq) at (5.9,-10.3)
       {Process Worker DLQ\\\texttt{ProcessWorker.}\\\texttt{StockReserved.dlq}};
     \draw[->] (dlx.south) -- (orderdlq.north);
-    \draw[->] (0,-7.68) -| (inventorydlq.north);
-    \draw[->] (0,-7.68) -| (workerdlq.north);
+    \draw[->] (0,-8.75) -| (inventorydlq.north);
+    \draw[->] (0,-8.75) -| (workerdlq.north);
   \end{tikzpicture}
   \end{adjustbox}
   \caption{RabbitMQ exchanges, queues and dead-lettering in this system.}
@@ -920,7 +919,7 @@ do not compete for compute resources.
 The project used JMeter's scheduled thread groups and Constant Throughput
 Timers to set a target arrival rate for each stage and vary the number of
 client threads. The plan's open-model mode submits orders without waiting
-for them to reach a terminal state, with enough threads needed to sustain
+for them to reach a terminal state. The plan needs enough threads to sustain
 the target rate. Alternatives such as k6 also support arrival-rate
 workloads. JMeter was selected because these components could express
 both the staged submission workload and the status-polling scenario in one
@@ -1006,9 +1005,9 @@ Order Service accepts the order. The client polls Order Service for progress.
 \subsection{Transactional Outbox and idempotent consumers}
 \label{sec:bg-outbox}
 
-A service that writes to its database and then publishes to a broker faces a
-dual-write problem: if it fails between the two steps, either the order exists
-without its event or the event refers to an order that was never stored. The
+Writing an order to a database and publishing its event to a broker are two
+separate operations. Committing first can leave an order without its event.
+Publishing first can leave an event for an order that never commits. The
 \emph{Transactional Outbox} pattern removes the second write from the request
 path. The service inserts the event into an outbox table in the same local
 transaction as the business change, and a separate relay publishes the stored
@@ -1060,9 +1059,9 @@ response time. Schroeder, Wierman and Harchol-Balter show that the two models
 can behave very differently under the same load, and that the choice must
 match the system being modelled~\cite{schroeder-open-closed}. A closed loop
 slows down as the system slows down, which hides overload. Flash-sale buyers do
-not wait for each other, so the official runs use JMeter in an open-loop mode
-that targets an arrival rate~\cite{jmeter-components} and report the rate
-actually achieved (Section~\ref{sec:locked}).
+not wait for each other, so the official runs used JMeter's open-loop mode to
+target an arrival rate~\cite{jmeter-components}. The report gives the rate
+achieved (Section~\ref{sec:locked}).
 
 \subsection{The Five Designs Compared}
 \label{sec:bg-configs}
@@ -1200,9 +1199,10 @@ orders, preserve stock and support the operator's control of the sale.
   \item \textbf{FR-7 Transactional Outbox.} Every producer writes its business
     change and its outgoing event in one local transaction; a publisher retries
     until the broker confirms.
-  \item \textbf{FR-8 Inbox.} Every consumer records each message ID under a
-    unique constraint, in the same transaction as its business change, so a
-    redelivered message has no second effect.
+  \item \textbf{FR-8 Inbox.} Database-backed consumers record each message ID
+    under a unique constraint in the same transaction as their business change.
+    The Process Worker derives stable message IDs for its events so Order Service
+    can deduplicate them.
   \item \textbf{FR-9 Retry and DLQ.} Retry transient failures a bounded number
     of times; move poison or exhausted messages to a dead-letter queue.
   \item \textbf{FR-10 Reconciliation.} A periodic job finds orders stuck in a
@@ -1212,14 +1212,15 @@ orders, preserve stock and support the operator's control of the sale.
     and open the sale only after warm-up is complete and confirmed.
   \item \textbf{FR-12 Stage timestamps and history.} Record the state and a
     timestamp at each processing stage, including a state-transition history.
-  \item \textbf{FR-13 Client and message deduplication.} Reject duplicate
-    client submissions (Idempotency-Key) and ignore duplicate or invalid
-    events without repeating a state transition.
-  \item \textbf{FR-14 Load shedding.} When configured limits are reached
-    (Nginx rate limit, application concurrency limit, bounded RabbitMQ queue),
-    reject new work early with a suitable status code, before an order is
-    created. Never return ``accepted'' for work the system cannot guarantee to
-    continue. Evaluated in the load-shedding design.
+  \item \textbf{FR-13 Client and message deduplication.} Return the existing
+    order for the same Idempotency-Key and request body, and reject a different
+    body using the same key. Handle duplicate or invalid events without
+    repeating a state transition.
+  \item \textbf{FR-14 Load shedding.} When configured Nginx or Order Service
+    admission limits are reached, refuse new work with an HTTP status
+    before an order is created. For accepted orders, the Outbox keeps the event for
+    retry if a full RabbitMQ queue delays publication. Evaluated in the
+    load-shedding design.
 \end{enumerate}
 
 \section{Non-Functional Requirements}
@@ -1277,6 +1278,7 @@ experiment scripts and monitoring stack.
   \centering
   \begin{adjustbox}{max width=\textwidth}
   \begin{tikzpicture}[
+      font={\linespread{1}\selectfont},
       x=1cm,y=1cm,
       actor/.style={draw,rounded corners,align=center,minimum width=2.55cm,minimum height=0.8cm},
       activity/.style={draw,ellipse,align=center,minimum width=5.0cm,minimum height=0.78cm,inner sep=1pt}]
@@ -1435,10 +1437,10 @@ security boundaries and the design for overload, replication and recovery.
 
 \section{System Architecture}
 \label{sec:architecture}
-The two designs differ in where the stock decision is made and when it
-becomes available to the client. The architecture below follows an order
-through the event-driven services and then explains how the synchronous
-PostgreSQL baseline handles the same decision within the request.
+The synchronous baseline and the event-driven architecture differ in where
+they make the stock decision and when the client sees it. The architecture
+below follows an order through the event-driven services and then explains how
+the synchronous PostgreSQL baseline handles the same decision within the request.
 
 Figure~\ref{fig:architecture} shows the asynchronous system shared by the three
 event-driven designs and the events between its parts. Clients reach only the Nginx gateway. Order Service
@@ -1677,7 +1679,7 @@ application. Its first migration creates 37 ABP module tables
 (\texttt{Abp*}, \texttt{OpenIddict*}) and its EF migration history in
 \texttt{public}, all owned by \texttt{order\_service\_user}. They stay in
 \texttt{public} because forcing a default schema breaks some ABP modules at
-runtime. Inventory Service configures no ABP modules. Its connection string
+runtime. Inventory Service uses a minimal set of ABP modules and omits the identity and related modules used by Order Service. Its connection string
 sets the search path to \texttt{inventory\_service}, so its migration history
 is stored there. No business or experiment data lives in \texttt{public}.
 
@@ -1787,7 +1789,7 @@ stages the order passed through.
 
 In this live example, the product's only unit had already been sold, so the
 stock decision deducted no units. The order card shows the steps the order
-passed: the service accepted the order and published its event before the
+passed through: the service accepted the order and published its event before the
 stock decision moved it to \texttt{Rejected}.
 
 \begin{figure}[tbp]
@@ -1863,7 +1865,7 @@ non-blank product and key). With load shedding on, a new request is also
 rejected before order creation when admission capacity is exhausted (503),
 as checked by the load-shedding verifier. The remaining paths in the export
 are ABP module scaffolding (identity, account, permissions, multi-tenancy).
-The scope lock excludes them, and they play no part in the order workflow.
+These endpoints are outside the project scope and play no part in the order workflow.
 
 \section{Event Contract}
 As an order progresses, services use events to report order placement,
@@ -1900,8 +1902,8 @@ Table~\ref{tab:event-contract} lists each event with its publisher, its consumer
 Each event carries a \texttt{MessageId} assigned by its producer and a
 \texttt{CorrelationId} copied unchanged from the inbound request so one value
 traces the whole journey. The Process Worker has no database of its own, so it derives its \texttt{MessageId}s from \texttt{OrderId}: for \texttt{OrderProcessed} it sets \texttt{MessageId} equal to \texttt{OrderId}, and \texttt{OrderProcessingStarted} carries a name-based UUID made from it; a replay then carries the same \texttt{MessageId}, and the Inbox drops it.
-\texttt{StockRejectedEto} has no \texttt{Reason} field, because insufficient
-stock is the only rejection cause in scope.
+\texttt{StockRejectedEto} has no \texttt{Reason} field. It represents both
+insufficient stock and a sale that has yet to open.
 
 \section{Order State Machine}
 \label{sec:order-state-machine}
@@ -1918,9 +1920,9 @@ teacher's six named states: \texttt{PendingStock}, \texttt{Confirmed},
 dedicated \texttt{OrderProcessingStarted} event published by the Process
 Worker when it begins work, followed by \texttt{OrderProcessed} for
 \texttt{Processing} $\to$ \texttt{Completed}. \texttt{ProcessingFailed} is
-declared but unreachable by design: the scope lock gives the Process Worker
-a deterministic, successful outcome only, so no in-scope event produces it
-(the success-only interpretation). Reordered or duplicated Worker events are
+declared but unreachable by design. The Process Worker has a deterministic,
+successful outcome, so no event moves an order to \texttt{ProcessingFailed}.
+Reordered or duplicated Worker events are
 absorbed by explicit rules (stale events are no-ops; an early
 \texttt{OrderProcessed} applies an implied \texttt{Processing} step in the
 same transaction), and every transition is appended to an order status
@@ -1959,11 +1961,11 @@ overload, drain and recovery test exercise that hop, including the
 load-shedding design's rate limit (Section~\ref{sec:load-shedding}). The \texttt{Processing} hop of
 the six-state model is drawn in a separate diagram
 (Figure~\ref{fig:seq-processing}). Figures~\ref{fig:seq-happy}
-and~\ref{fig:seq-reject} show the happy and the rejection path. Retry and DLQ branches are listed per step in
+and~\ref{fig:seq-reject} show the happy path and the rejection path. Retry and DLQ branches are listed per step in
 Section~\ref{sec:workflow} rather than drawn.
 
 The workflow verifier checks the diagrams against the implementation
-in two ways. It uses 38 static checks to compare each arrow with the code and
+in two ways. The 24 October 2026 verification run used 38 static checks to compare each arrow with the code and
 the \texttt{appsettings.\allowbreak json} files. A live run traces real orders
 through all three services and checks their database rows, timestamps, Redis
 keys and logs against the step order.
@@ -1973,7 +1975,7 @@ Service reserves stock, and Order Service applies the stock result. The
 Process Worker processes the order, and the client polls its status and sees
 \texttt{Completed}. The step numbers match Table~\ref{tab:workflow}. So that
 every label stays legible in print, the happy path is drawn in four parts
-that follow one another and keep one numbering: each part shows only the
+that follow one another and use continuous step numbering: each part shows only the
 participants that take part in its steps.
 
 \begin{figure}[tbp]
@@ -2030,8 +2032,8 @@ two Worker events, moving the order to \texttt{Processing} and then
 The rejection path follows the happy path up to the Lua script. Both
 \texttt{REJECTED} (sold out) and \texttt{NOT\_OPEN} (no confirmed warm-up)
 lead to \texttt{StockRejected} and the terminal state \texttt{Rejected}.
-Only orders with a successful reservation go to the Process Worker. It is
-drawn in three parts in the same way.
+Only orders with a successful reservation go to the Process Worker. The
+rejection path is drawn in three parts.
 
 \begin{figure}[tbp]
   \centering
@@ -2082,9 +2084,7 @@ transaction that checks the Inbox, moves the order from \texttt{Confirmed} to
 \texttt{Processing}, and writes the Inbox row and the history entry. After the
 deterministic processing delay, the Worker publishes \texttt{OrderProcessed},
 whose message ID equals the order ID, and Order Service applies it in the same
-way to move the order from \texttt{Processing} to \texttt{Completed}. The
-Process Worker's start event therefore moves the order to \texttt{Processing},
-and its completion event moves it to \texttt{Completed}.
+way to move the order from \texttt{Processing} to \texttt{Completed}.
 
 \section{Idempotency, Ordering and Ownership}
 \label{sec:design-decisions}
@@ -2107,10 +2107,10 @@ deduction and one result per order even when the same fact arrives as a new
 message, for example the reconciliation job re-publishing \texttt{OrderPlaced}.
 
 \paragraph{Ordering and replay.} The design does not rely on message order.
-Duplicates and events for a state already reached are acknowledged as no-ops.
-A conflicting result goes to the service's dead-letter queue. An event that
-arrives before its prerequisite is retried, never dropped. Replaying any
-message leaves stock, state and Outbox rows unchanged.
+Already-applied events do not repeat their business effect. A conflicting
+result goes to the service's dead-letter queue. An event that arrives before
+its prerequisite is retried within a fixed limit. A replay can still write a
+missing Outbox result or requeue a stored result for publication.
 
 \paragraph{Schema ownership.} Each schema has one owner account
 (\texttt{order\_service}, plus ABP's \texttt{public} tables, belongs to Order
@@ -2269,7 +2269,7 @@ Overload & Nginx rate limit, application concurrency limit, bounded queue; rejec
 \end{tabular}
 \end{table}
 
-\paragraph{Known gaps in the supported model.} None remains open. The last one, a \texttt{NOT\_OPEN} result re-sent after warm-up that could undersell by one unit (never oversell), was closed after the official runs. The fix is described after Table~\ref{tab:failure-modes}. Two earlier gaps are closed as well. An \texttt{OrderProcessed} that arrives while the order is still
+\paragraph{Known gaps in the supported model.} The implementation defects described here were fixed. The last one, a \texttt{NOT\_OPEN} result re-sent after warm-up that could undersell by one unit (never oversell), was closed after the official runs. The fix is described after Table~\ref{tab:failure-modes}. Two earlier gaps are closed as well. An \texttt{OrderProcessed} that arrives while the order is still
 \texttt{PendingStock} used to be dead-lettered. It is now requeued
 onto delayed retry queues and applied once the order is \texttt{Confirmed}, as
 checked by the out-of-order completion test. The database-error defect, where
@@ -2295,7 +2295,7 @@ through the event-driven services, recovery controls, observability and EC2
 deployment. The final section describes problems found during development and
 how they were resolved.
 
-The implementation sections give the evidence for what they built. The longer
+The implementation sections describe what was built and give the verification evidence. The longer
 verification detail is in Appendix~\ref{app:verification}, and
 Appendix~\ref{app:evidence} indexes every saved result.
 
@@ -2339,7 +2339,7 @@ The .NET services currently run on the host; Prometheus reaches them through
 \texttt{host.docker.internal}. PostgreSQL's \texttt{flashsale} account is for local
 bootstrap only. Order Service and Inventory Service use separate local roles
 created by the role initialisation script. These development
-passwords are not deployment secrets. Every image tag has been pinned to an exact version since Week~12; the EC2 stack uses the same pins, with plain \texttt{redis:7.4.7} in place of Redis Stack (Appendix~\ref{app:freeze}).
+passwords are not deployment secrets. Every image tag has been pinned to an exact version since before the deployment experiments; the EC2 stack uses the same pins, with plain \texttt{redis:7.4.7} in place of Redis Stack (Appendix~\ref{app:freeze}).
 
 \subsection{Toolchain}
 
@@ -2348,10 +2348,9 @@ versions were actually used. This subsection introduces the tools for
 development, deployment and load generation before describing how the
 environment is verified.
 
-\texttt{setup.ps1} contains Windows onboarding defaults, not a record that every
-tool was installed or verified on the benchmark host. Record the actual .NET SDK,
-Docker images, Terraform version, JMeter version, and AWS instance configuration
-in each experiment's run manifest.
+\texttt{setup.ps1} contains Windows onboarding defaults. The benchmark documentation
+records the tool versions and AWS instance types used for the official
+experiments. The run manifests record the setup and outcome of each run.
 Table~\ref{tab:toolchain} lists the tools and what each is used for.
 
 \begin{table}[H]
@@ -2431,10 +2430,10 @@ in \texttt{.github/workflows/}.
 
 Before building the real asynchronous design, two controlled
 baseline configurations were built inside Order Service, with no separate
-Inventory Service involved. Both use one raw-SQL table,
+Inventory Service involved. Both use the same raw-SQL inventory table,
 \texttt{order\_service.inventory}. It is deliberately \emph{not}
-EF Core-migrated because the two baselines serve as baseline scaffolding for the final
-design (see the data model documentation). Every result in this section
+EF Core-migrated because the two baselines provide comparison cases for the
+final design (see the data model documentation). Every result in this section
 comes from a fresh clone of the repository and a brand-new PostgreSQL
 database built by the fresh-environment verifier, with Order Service
 connecting under its own account (\texttt{order\_service\_user}). The baseline
@@ -2656,8 +2655,9 @@ The client sends an \texttt{Idempotency-Key} header. It is the
 \texttt{MessageId}, which the Inbox uses to absorb redelivered messages
 (Section~\ref{sec:design-decisions}). The key is enforced at two levels.
 
-The API looks up the key before inserting an order. A known key with the same body returns
-the original order (200); with a different body it returns 409.
+The API looks up the key before inserting an order. A known key with the same
+body returns the existing order ID and current state (200). A different body
+with the same key returns 409.
 
 A unique index resolves races at insert time. Concurrent requests with
 the same key can all miss the lookup. Only one insert can succeed against
@@ -2678,7 +2678,7 @@ The order API verifier fails 10 checks on the old code.
 
 \paragraph{Result after the fix} The order API verification log records
 30 of 30 checks. Every validation case returns 400 with no row stored. A
-replay returns 200 with a body identical to the first response, and a changed
+replay while the order is unchanged returns 200 with a body identical to the first response, and a changed
 body returns 409 with the original order unchanged.
 
 In three rounds of 20 concurrent same-key requests, each round gave
@@ -2694,7 +2694,7 @@ processing results arrive. This subsection explains how those rules are
 enforced and how they evolved when a processing stage was added.
 
 \texttt{Order.cs} implements the state machine as guarded
-transitions (\texttt{Order.}\allowbreak\texttt{TransitionTo}). At this stage the code had three legal transitions: \texttt{PendingStock} $\to$ \texttt{Confirmed}, \texttt{PendingStock} $\to$ \texttt{Rejected} and \texttt{Confirmed} $\to$ \texttt{Completed}. Every other pair throws \texttt{InvalidOrderStateTransitionException} and changes nothing. Week~11 added \texttt{Processing} (Section~\ref{sec:week11}), so the final code has four: \texttt{PendingStock} $\to$ \texttt{Confirmed} or \texttt{Rejected}, \texttt{Confirmed} $\to$ \texttt{Processing} and \texttt{Processing} $\to$ \texttt{Completed} (Section~\ref{sec:order-state-machine}).
+transitions (\texttt{Order.}\allowbreak\texttt{TransitionTo}). At this stage the code had three legal transitions: \texttt{PendingStock} $\to$ \texttt{Confirmed}, \texttt{PendingStock} $\to$ \texttt{Rejected} and \texttt{Confirmed} $\to$ \texttt{Completed}. Every other pair threw \texttt{InvalidOrderStateTransitionException} and changed nothing. The final model adds \texttt{Processing} (Section~\ref{sec:week11}) and has four legal transitions: \texttt{PendingStock} $\to$ \texttt{Confirmed} or \texttt{Rejected}, \texttt{Confirmed} $\to$ \texttt{Processing} and \texttt{Processing} $\to$ \texttt{Completed} (Section~\ref{sec:order-state-machine}).
 
 \texttt{StockResultProcessor} applies result events. An event for the state
 the order is already in, with any \texttt{MessageId}, is acknowledged without
@@ -2712,8 +2712,9 @@ recorded.
 
 An \texttt{OrderProcessed} that arrives while the order is
 \texttt{PendingStock} used to be dead-lettered instead of retried. That was
-fixed in Week 9: it is requeued until the order is
-\texttt{Confirmed}.
+fixed in Week 9 by adding up to three delayed requeues. The completion is
+applied if the order reaches \texttt{Confirmed} in time. Otherwise it is
+dead-lettered.
 
 \subsection{Test cases}
 
@@ -2767,9 +2768,8 @@ order, how the event is published, and how failures are tested.
 and the "notify" action become two separate operations against two separate
 systems (Postgres and RabbitMQ) that cannot be wrapped in one atomic
 transaction the way two SQL statements against the same database can. If
-they are run one after the other (write the order, then publish an
-event), two failure orderings are possible, and a system that handles only
-one of them is still broken. The Transactional Outbox pattern addresses both
+the two operations run separately, either ordering can fail. The
+Transactional Outbox pattern addresses both
 orderings of the dual-write
 problem~\cite{richardson-outbox,richardson-patterns}.
 
@@ -2779,7 +2779,7 @@ Nothing moves it out of \texttt{PendingStock}, so it stays there, and
 neither the client nor an operator gets any sign that something is
 wrong.
 
-If the publish succeeds but the database transaction rolls back, or the process crashes between the two steps, Inventory Service receives an \texttt{OrderPlaced} event for an order that, as far as
+If the event is published before the order commits and the commit never happens, Inventory Service receives an \texttt{OrderPlaced} event for an order that, as far as
 Order Service's own database is concerned, never happened. It may
 reserve real stock for an order that no client can query or complete.
 
@@ -2825,8 +2825,8 @@ restored, the same key created the order normally.
 \paragraph{Outbox workflow.} Writing the Outbox row only records that an
 event must be published. A background worker (\texttt{OutboxPublisherWorker})
 reads unpublished rows, oldest first, 50 at a time, and publishes each stored
-payload. After a full batch that all published it reads the next batch at
-once; otherwise it waits 2 seconds (Appendix~\ref{sec:review-fixes}). The event's \texttt{MessageId} is generated
+payload. After publishing every row in a full batch, it reads the next batch at
+once. Otherwise it waits 2 seconds (Appendix~\ref{sec:review-fixes}). The event's \texttt{MessageId} is generated
 once, when the Outbox row is written, and stored in the payload, so every
 publish attempt for that row sends the same value. A failed attempt is retried
 after 1\,s, 2\,s and 4\,s. After that the row stays unpublished and is tried
@@ -2891,8 +2891,8 @@ Unroutable message & \texttt{PublishException} with \texttt{IsReturn = true} (br
 \end{table}
 
 In every recoverable case the event arrived exactly once after the fault was
-removed, without manual intervention. A Process Worker event that cannot be
-published goes to the worker's dead-letter queue for recovery
+removed, without manual intervention. If the Process Worker exhausts its
+retries, it dead-letters the incoming message for recovery
 (Section~\ref{sec:week10}). ABP's own RabbitMQ event bus
 was not used for publishing because its options expose no documented way to
 enable publisher confirms; the raw \texttt{RabbitMQ.Client} 7.1.2 package is
@@ -2912,7 +2912,7 @@ incoming order event and records the decision for publication.
 Inventory Service was scaffolded with a minimal ABP module set (MVC, Autofac,
 EntityFrameworkCore.PostgreSql, Swashbuckle, Serilog). It omits the identity,
 account, permission, tenant, setting and OpenIddict modules that Order Service
-carries from the default template because the scope lock excludes user
+carries from the default template because the project scope excludes user
 management, authentication and multi-tenancy. It owns only the
 \texttt{inventory\_service} schema
 (Section~\ref{sec:design-decisions}) and the Redis inventory keys. The
@@ -2986,9 +2986,9 @@ and nothing recorded whether warm-up had happened.
 
 The warm-up script now handles each product in one atomic Lua step.
 It sets the stock, clears the reservation set and sets
-\texttt{sale:open:\{productId\}}. It then confirms the product by reading all
-three back, prints \texttt{CONFIRMED} per product, and exits non-zero if any
-product does not confirm. Until the marker exists, \texttt{reserve.lua}
+\texttt{sale:open:\{productId\}}. It then reads all three values back, prints
+\texttt{CONFIRMED} for each product whose check passes, and exits non-zero if
+any read-back check fails. Until the marker exists, \texttt{reserve.lua}
 answers \texttt{NOT\_OPEN} and touches no stock. Re-running warm-up on a product
 whose sale is open is refused, because it would restore stock and forget
 reservations mid-sale. \texttt{-Force} exists for experiment resets only.
@@ -3035,9 +3035,8 @@ Hot product: 100 units; 300 orders + 100 repeats & 400 & 100 & 52 & 248 \\
 All four invariants held for every product in both workloads. The number of \texttt{RESERVED} answers equalled the
 reservations recorded in Redis, and equalled $\min(\text{distinct demand},
 \text{stock})$ for every product. Stock ended at exactly zero wherever demand
-exceeded supply. The probe also fails when it should: run before the sale was
-open, every request answered \texttt{NOT\_OPEN} and the conservation checks
-failed.
+exceeded supply. When the probe ran before the sale opened, every request
+returned \texttt{NOT\_OPEN} and the conservation checks failed.
 
 \subsection{OrderPlaced handling and the Redis/PostgreSQL boundary}
 
@@ -3054,8 +3053,8 @@ processing error is retried after 1\,s, 2\,s and 4\,s, and then the message is
 dead-lettered (\texttt{OrderPlaced.dlq}), never re-queued in a loop.
 
 \paragraph{PostgreSQL failure after the Redis reservation.} Redis and
-PostgreSQL cannot share a transaction, so the design makes Redis the decision
-and PostgreSQL the record (Section~\ref{sec:design-decisions}).
+PostgreSQL cannot share a transaction. Redis makes the stock decision, and
+PostgreSQL records the result (Section~\ref{sec:design-decisions}).
 The cross-store test revokes the Outbox \texttt{INSERT}
 right after \texttt{reserve.lua} has run. On the old code the consumer
 caught \emph{every} database error as ``a duplicate already recorded this''
@@ -3063,9 +3062,9 @@ and acknowledged the message. The \texttt{StockReserved} result was then lost
 for good while the unit stayed reserved, and 5 of the test's 11 checks failed.
 The processor now treats only a unique-key violation (PostgreSQL
 \texttt{23505}) as a duplicate; any other error propagates to retry and the
-the dead-letter queue. The verifier reports the results of both outages (11 of 11 checks).
+dead-letter queue. The verifier reports the results of both outages (11 of 11 checks).
 
-In the short outage, the privilege is restored inside the retry
+In the short outage, the privilege was restored inside the retry
 window. The retry reached \texttt{reserve.lua} again, got
 \texttt{DUPLICATE}, and wrote \texttt{StockReserved}. Stock was deducted
 exactly once.
@@ -3082,7 +3081,7 @@ closed when the stock results were added, as verified by the database-exception 
 \label{sec:week8}
 
 The Outbox and the Inventory Service build one direction of the pipeline: an order becomes an
-\texttt{OrderPlaced} event, which Inventory Service reserves against Redis.
+\texttt{OrderPlaced} event, which prompts Inventory Service to reserve stock in Redis.
 This section builds the return direction: Inventory Service tells Order
 Service what happened, and Order Service acts on it. Only this lets an order
 leave \texttt{PendingStock}.
@@ -3164,9 +3163,7 @@ four checks could never fail. Invariant 3 counted duplicate order
 duplicate \texttt{MessageId}s in \texttt{processed\_messages}, which its unique
 index forbids. On a fixture where 3 units were taken for 2 reserved orders
 (a double deduction), the old validator printed \texttt{PASS} for all four
-invariants and exited 0. The validator results shown in earlier drafts of
-this report were produced by that version, and their invariant 3 and 4
-lines are therefore not evidence.
+invariants and exited 0.
 
 \paragraph{Rules.} For the synchronous baseline: stock $\ge 0$; Confirmed decisions $\le$ initial;
 units taken (initial $-$ stock) $=$ Confirmed decisions. The last equality
@@ -3175,8 +3172,8 @@ gives exactly one logged decision for every deduction. Invariant 4 is reported
 APPLICABLE} with its reason, because the synchronous baseline has no broker messages.
 For the event-driven design: Redis
 stock $\ge 0$; both Redis reservations and successful orders $\le$ initial.
-The Redis reservation set and the successful orders must be exactly the same
-order ids (one reservation per order). Units taken must equal distinct
+The Redis reservation set must contain exactly the IDs of the successful
+orders (one reservation per order). Units taken must equal distinct
 reserved orders (no double deduction), and the Inbox \texttt{MessageId}
 uniqueness must exist in both services. A run with no data, or with a reserved
 order still \texttt{PendingStock}, is \texttt{INCONCLUSIVE}; an unreachable
@@ -3201,8 +3198,8 @@ Each broken fixture fails the targeted invariant or is reported
 \texttt{INCONCLUSIVE} or \texttt{SETUP ERROR} (12 of 12 checks).
 The real-run verifier then uses the validator on two real runs.
 
-The synchronous baseline run sent 30 concurrent requests against 20 units. All four invariants
-hold, with stock at 0 and 20 Confirmed.
+The synchronous baseline run sent 30 concurrent requests against 20 units.
+All applicable checks passed, with stock at 0 and 20 Confirmed.
 
 In the event-driven design, Order Service, Inventory Service and the Process Worker ran together.
 The 30 orders plus 10 client retries against 20 units settled as exactly 30
@@ -3218,8 +3215,8 @@ had been re-seeded into Redis.
 \subsection{The main workflow}
 \label{sec:workflow}
 
-The workflow documentation describes the one business workflow, placing an
-order, from the code. Its steps are the numbered arrows of
+The workflow documentation describes how the code processes an order. Its
+steps are the numbered arrows of
 Figure~\ref{fig:seq-happy}. The order is accepted when its row commits, so
 the client receives \texttt{201 Created} with \texttt{PendingStock}. All
 later steps run asynchronously. Order Service and Inventory Service
@@ -3282,10 +3279,10 @@ early completion events.
 
 \subsection{Message delivery semantics}
 
-RabbitMQ delivers at-least-once~\cite{rmq-confirms}. A message is removed
+RabbitMQ's delivery is at-least-once~\cite{rmq-confirms}. A message is removed
 from its queue only when the consumer acknowledges it. If the consumer dies first, or its
 connection drops, the broker delivers the same message again. Duplicates
-therefore cannot be avoided at the transport. The system uses the Idempotent
+therefore cannot be avoided at the transport layer. The system uses the Idempotent
 Consumer pattern~\cite{richardson-idempotent,eip-idempotent} so each side
 effect happens effectively once, however many times a message arrives.
 
@@ -3308,7 +3305,7 @@ holds a unit. Inventory's result Outbox has one row per order id. Order
 Service treats a result for a state the order already has, or has passed,
 as a no-op.
 
-Table~\ref{tab:consumers} lists the consumers as of Week~9. Week~11 added a fifth, Order Service's \texttt{OrderProcessingStartedConsumer} (\texttt{Confirmed}~$\to$~\texttt{Processing}), which follows the same pattern, and the Worker now also publishes \texttt{OrderProcessingStarted} (Section~\ref{sec:week11}). Only a PostgreSQL unique
+Table~\ref{tab:consumers} lists the four consumers covered by the initial delivery tests. The final implementation also includes Order Service's \texttt{OrderProcessingStartedConsumer} (\texttt{Confirmed}~$\to$~\texttt{Processing}), which follows the same pattern, and the Worker now also publishes \texttt{OrderProcessingStarted} (Section~\ref{sec:week11}). Only a PostgreSQL unique
 violation (23505) is treated as ``already processed''. Any other database
 error is retried and then dead-lettered, so a failed write is never
 acknowledged as done.
@@ -3330,7 +3327,7 @@ Process Worker: \texttt{StockReserved}\allowbreak\texttt{Consumer} & no Inbox (n
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Week~9 consumers, transactions and acknowledgements.}
+\caption{Consumers in the initial delivery tests and their acknowledgements.}
 \label{tab:consumers}
 \end{table}
 
@@ -3402,11 +3399,9 @@ The dangerous moment is between the commit and the ack. If the process dies
 there, the work is done but the broker still holds the message, so it
 delivers it again.
 
-\paragraph{What the code check found.} An earlier draft of this section
-described a manual crash test. Its output was never saved, and it killed
-Inventory Service \emph{before} it processed the message. That shows an
-unprocessed message is redelivered. The case under test requires a crash
-\emph{after} the commit.
+\paragraph{The crash point.} Stopping the service before processing tests
+ordinary redelivery. This test instead stops the service \emph{after} the
+commit to check whether redelivery repeats the committed work.
 
 \paragraph{Fault injection.} Each of the four consumers now calls a fault-injection hook,
 \texttt{CrashBeforeAckIfTargeted}, between its commit and its
@@ -3421,10 +3416,11 @@ graceful shutdown that could still acknowledge the message. Targeting one
 correlation id leaves all other traffic untouched.
 
 \paragraph{Process Worker.} The Process Worker has no database and therefore
-no Inbox. Its only effect is publishing \texttt{OrderProcessed} with
-\texttt{MessageId} equal to the order id. A redelivered
-\texttt{StockReserved} makes it publish the same message again, and Order
-Service's Inbox absorbs the copy.
+no Inbox. In this crash test, the Worker published only \texttt{OrderProcessed}
+with \texttt{MessageId} equal to the order ID. A redelivered
+\texttt{StockReserved} made it publish the same message again, and Order
+Service's Inbox absorbed the copy. The final Worker also publishes
+\texttt{OrderProcessingStarted} with a distinct, deterministic message ID.
 
 \paragraph{Evidence} (fresh clone and fresh database).
 The delivery verifier passes 34 of 34 checks on the three services,
@@ -3484,10 +3480,8 @@ The delivery verifier shows that a consumer killed after its commit and before
 its ack replays safely. Tests on the running system cover concurrent,
 business-level and out-of-order duplicates, as described below.
 
-An earlier draft showed the old validator reporting all four invariants as
-\texttt{PASS} on the state left by a crash test. That validator's invariant 3
-and 4 checks could not fail (Section~\ref{sec:validation}), so the output was
-withdrawn. The crash case is now covered by the delivery verifier above.
+The delivery verifier provides the crash-test evidence. The old validator's
+checks for invariants 3 and 4 could not fail (Section~\ref{sec:validation}).
 
 \subsection{Concurrent duplicates and out-of-order completion}
 
@@ -3579,18 +3573,19 @@ The failure-handling procedure classifies a failure before retrying it.
 It retries transient failures such as a brief database outage or a missing
 queue. Permanent failures (poison messages) and business rejections caused
 by genuine state conflicts are never retried.
-Retry is implemented directly in each of the four consumers. These are
-Inventory's \texttt{OrderPlacedConsumer}, Order Service's
-\texttt{StockResultConsumer} and \texttt{OrderProcessedConsumer}, and the Process Worker's \texttt{StockReservedConsumer}. Week~11 added a fifth, Order Service's \texttt{OrderProcessingStartedConsumer}, with the same ladder and its own \texttt{OrderProcessingStarted.dlq}. ABP's RabbitMQ event bus is
+Retry is implemented directly in five consumers: Inventory's
+\texttt{OrderPlacedConsumer}, Order Service's \texttt{StockResultConsumer},
+\texttt{OrderProcessedConsumer} and \texttt{OrderProcessingStartedConsumer},
+and the Process Worker's \texttt{StockReservedConsumer}. ABP's RabbitMQ event bus is
 not used (Section~\ref{sec:outbox}).
 
-All four use the same in-process ladder as \texttt{OutboxPublisherWorker}:
+All five use the same in-process ladder as \texttt{OutboxPublisherWorker}:
 four attempts, with 1\,s, 2\,s and 4\,s waits. After the fourth attempt the
 consumer logs an error and nacks the message without requeue, so the message
 is dead-lettered with its body intact rather than looping forever. Retrying
 the whole processing call is safe because every processor is idempotent
-(Section~\ref{sec:week9}): a retry that follows an attempt which had in fact succeeded sees
-the Inbox row and returns cleanly. Only a PostgreSQL unique violation (23505)
+(Section~\ref{sec:week9}): a database-backed retry that follows a successful commit sees the Inbox row
+and returns cleanly. Only a PostgreSQL unique violation (23505)
 counts as ``a concurrent duplicate already recorded this''. Every other
 database error is retried and then dead-lettered.
 
@@ -3626,8 +3621,8 @@ how they can be replayed.
 Every main queue declares \texttt{x-dead-letter-exchange=flashsale.dlx}.
 That exchange routes each dead letter into exactly one service's DLQ.
 Inventory uses \texttt{OrderPlaced.dlq}. Order Service uses
-\texttt{StockReserved.dlq}, \texttt{StockRejected.dlq} and
-\texttt{OrderProcessed.dlq}. The Worker uses
+\texttt{StockReserved.dlq}, \texttt{StockRejected.dlq},
+\texttt{OrderProcessingStarted.dlq} and \texttt{OrderProcessed.dlq}. The Worker uses
 \texttt{ProcessWorker.StockReserved.dlq}.
 The Worker's queue also rewrites the dead-letter routing key.
 \texttt{flashsale.dlx} is a direct exchange shared by all three services.
@@ -3698,10 +3693,10 @@ re-triggered on every poll.
 \paragraph{The bound and the alert.} The attempt count comes from the order's
 own \texttt{OrderPlaced} Outbox rows: the first row is the original delivery,
 and every later row is one re-trigger. Because the count lives in the
-database, it survives an Order Service restart. An order is given up only
-when two things are both true: the count has reached \texttt{MaxAttempts}
-(3), and the last re-trigger has had its full window to work. The job stops
-re-triggering a given-up order and produces one Error log line naming the
+database, it survives an Order Service restart. Reconciliation stops
+re-triggering an order once the count reaches \texttt{MaxAttempts} (3) and the
+last re-trigger has had its full window to work. The job then produces one
+Error log line naming the
 order, its attempts and its age. The order stays \texttt{PendingStock}
 because no \texttt{Rejected} is invented. The three Prometheus metrics count
 re-triggers, orders given up and orders currently stuck.
@@ -3838,10 +3833,10 @@ F22 & Redis Cluster, RabbitMQ Cluster, PostgreSQL replication, multi-region & Si
 \end{tabular}
 \end{table}
 
-\paragraph{Reading the table.} Sixteen failure modes are verified. In the
-study guide's crash-point matrix, the client-retry row covers a crash before
-or after the accept commit, and the consumer-crash row covers a crash after
-the SQL effect but before the ack. The rows on a failed PostgreSQL write
+\paragraph{Reading the table.} Sixteen failure modes are verified. The
+client-retry test covers crashes before and after the transaction that
+records the accepted order. The consumer-crash test covers a crash after
+the database commit and before acknowledgement. The rows on a failed PostgreSQL write
 after a Redis reservation and a lost published result cover a failure after
 Redis but before the SQL result.
 ``After the ack, before the effect'' cannot happen, because every consumer
@@ -3894,11 +3889,9 @@ replay of the original message, or a re-send of a stored result.
 \section{Process Worker and Observability}
 \label{sec:week11}
 
-This section adds the last component of the pipeline and the instrumentation the
-experiments will read it through. It also specifies the \texttt{Confirmed}
-$\to$ \texttt{Processing} $\to$ \texttt{Completed} leg, the project's oldest
-open question, which the state machine documentation had left unspecified
-from the start.
+This section describes the Process Worker and the instrumentation used to
+measure the pipeline during the experiments. It also specifies the \texttt{Confirmed}
+$\to$ \texttt{Processing} $\to$ \texttt{Completed} transitions.
 
 \subsection{The Process Worker, and what it settled about the state machine}
 
@@ -3907,11 +3900,11 @@ This subsection explains how the Process Worker simulates that stage and
 how its events mark the start and end of processing in the order
 lifecycle.
 
-\texttt{FlashSale.ProcessWorker} is a third service: it consumes
-\texttt{StockReserved}, waits a deterministic delay, and publishes
-\texttt{OrderProcessed}. Per Proposal §3 it only simulates downstream
-processing. It has no payment step, no failure injection and no compensation
-logic; the scope lock excludes all three. The delay is
+\texttt{FlashSale.ProcessWorker} is a third service. It consumes
+\texttt{StockReserved}, publishes \texttt{OrderProcessingStarted}, waits a
+deterministic delay, and publishes \texttt{OrderProcessed}. The Worker
+simulates downstream processing. Payment, simulated downstream failures and
+compensation are outside the project scope. The delay is
 deterministic and deliberately fixed so that any variance the experiments measure in end-to-end
 latency comes from queueing and contention in the architecture.
 
@@ -3923,12 +3916,10 @@ the same event independently. Sharing one queue would have made them compete
 for messages, and roughly half of all orders would never have been processed
 at all.
 
-\paragraph{The six named states in the code.} An earlier draft
-removed \texttt{Processing} and \texttt{ProcessingFailed}, because Order
-Service only learned two facts after placement. The project then adopted the
-teacher's six named states (Section~\ref{sec:order-state-machine}), and the
-code now implements them. The team added the state and event definitions
-and connected them to the order workflow as follows.
+\paragraph{The six named states in the code.} The implementation defines
+all six states in Section~\ref{sec:order-state-machine}. Order Service moves
+a confirmed order to \texttt{Processing} when it applies
+\texttt{OrderProcessingStarted}.
 
 \textbf{A real trigger for \texttt{Processing}.} When the Process
 Worker begins work on a reserved order, it publishes
@@ -4051,10 +4042,9 @@ points to read a ramp or a recovery from.
 
 For every metric in the teacher's brief and the experiment plan, the metric
 dictionary gives its definition, boundaries and denominator. It identifies
-the source, explains how the value is extracted and records whether the
-source existed then or came with the deployment and the experiments.
-Table~\ref{tab:metric-definitions} maps each metric the brief requires to its
-source and its status today. ``Collected'' means the run-time collector
+the source and explains how the value is extracted.
+Table~\ref{tab:metric-definitions} maps each required metric to its source
+and how it was collected for the evaluation. ``Collected'' means the run-time collector
 records the value during a run. ``Extracted'' means the extraction script
 computes it after the run, from the JTL, the database or the collected
 samples. Both scripts are described below. Every collected value is also
@@ -4175,8 +4165,11 @@ ask for. Percentiles use the nearest-rank method. Negative and missing
 stage intervals are counted, never hidden. Counter increases survive a
 restart, because each series is handled on its own. Drain time waits for
 the queues, the Outbox gauges and the run's own pending orders to reach
-0. Recovery time stays \texttt{unavailable} until the pilot sets its
-thresholds. The extraction verifier checks it against hand-computed answers, including a
+0. The local and EC2 overload-and-recovery runs measure recovery from the
+start of the recovery phase to the first qualifying 10\,s window: no
+refusals or errors, accepted-request p95 at most 1\,s, and at least one
+accepted order per second. Without thresholds, the extractor reports
+\texttt{unavailable}. The extraction verifier checks its calculations against hand-computed answers, including a
 counter reset, a negative interval and a late completion, and against a
 real run.
 
@@ -4199,7 +4192,7 @@ histogram of the same quantity would be a third, bucketed copy that disagrees
 with both at the tail, and the tail is what this project's research question
 is about.
 
-\paragraph{Timestamp schema (Proposal §4d).} Table~\ref{tab:timestamp-schema}
+\paragraph{Order-stage timestamps.} Table~\ref{tab:timestamp-schema}
 lists every stage time the experiments use, with the column it is read from
 and the exact moment it records. The columns are EF Core columns in each
 service's own schema, so their names are PascalCase. All values are UTC, at
@@ -4280,10 +4273,10 @@ work the system takes on so that it can continue processing accepted
 orders. This section describes the controls at the gateway, in Order
 Service and at the broker, followed by their verification.
 
-The load-shedding design adds three limits in front of the parts that cost real work, as brief
-§4 asks: rate limiting at Nginx, concurrency limiting in the application and
-bounded queues in RabbitMQ. A new request is refused early with a response code
-that means ``too busy''. Every limit is off by default, so the event-driven
+The project brief calls for load shedding. This design applies controls at
+Nginx, in Order Service and in RabbitMQ. Nginx and Order Service refuse new
+requests at admission, and RabbitMQ bounds queues after admission. Every
+limit is off by default, so the event-driven
 design behaves exactly as before until the limits are enabled for the
 load-shedding design. The load-shedding design is documented. Figure~\ref{fig:load-shedding-layers} shows where each
 layer refuses work, and Table~\ref{tab:load-shedding} shows what each one
@@ -4324,11 +4317,11 @@ The table includes the in-flight bound added after review
 (Appendix~\ref{sec:review-fixes}).
 
 \paragraph{Nginx.} The \texttt{nginx.conf} configuration defines a reverse proxy
-to Order Service. Its upstream, rate and burst come from the environment. Only
-\texttt{POST /api/orders} is limited, in any letter case and with or without a
-trailing slash: a \texttt{map} on the method and path gives every other request
-an empty key, which \texttt{limit\_req} ignores, so status polling is never
-refused. The key is the client IP, which acts as one global
+to Order Service. Its upstream, rate and burst come from the environment.
+\texttt{POST /api/orders} and \texttt{POST /api/c1/orders} share one limit,
+in any letter case and with or without a trailing slash. A \texttt{map} on the
+method and path gives all other requests an empty key, which \texttt{limit\_req}
+ignores, including status polls. The key is the client IP, which acts as one global
 bucket because JMeter runs from one machine.
 
 \paragraph{Admission.} Order Service holds a zero-wait semaphore whose size is
@@ -4375,8 +4368,8 @@ event-driven design incurs no cost. Appendix~\ref{sec:review-fixes} explains why
 With the gateway limited to 5 requests per second, 40 rapid POSTs gave 4
 accepted and 36 refused with 429. Ten more POSTs each to
 \texttt{/api/orders/} and \texttt{/API/orders} were all refused, since
-they share the same limit. No refused key has an order row, and 15 polls
-through Nginx were never refused.
+they share the same limit. No refused key has an order row. None of the 15
+polls through Nginx was refused.
 
 With 2 admission slots held for 1.5\,s, 10 parallel POSTs
 gave 2 accepted and 8 refused with 503 and \texttt{Retry-After}. The
@@ -4434,8 +4427,8 @@ service with Docker Compose. Nginx alone publishes a port, and the backend's
 security group admits only TCP port 80 from the JMeter host's security group.
 Both hosts are reached through AWS Systems Manager and keep SSH closed.
 
-\paragraph{Design.} Two instances, a backend (\texttt{m7i-flex.large}) and
-a JMeter host (\texttt{c7i-flex.large}), in \texttt{ap-southeast-2}. The
+\paragraph{Design.} The deployment uses two instances in \texttt{ap-southeast-2}:
+a backend (\texttt{m7i-flex.large}) and a JMeter host (\texttt{c7i-flex.large}). The
 account's AWS plan fixes that Region and these instance types. The design
 creates no NAT gateway, no Elastic IP, no load balancer and no managed
 database. Instances require IMDSv2, use encrypted gp3 disks that are deleted
@@ -4451,9 +4444,9 @@ instances through Systems Manager. That identity can create, change or delete
 nothing.
 
 \sloppy\paragraph{Evidence.} The offline deployment checker
-passes 19 of 19 checks: format and
-validation, no open ingress, no forbidden resources, allowed instance types,
-pinned images, only Nginx published, and the three images build. Three live
+passes 19 of 19 checks covering configuration format and validity, ingress
+restrictions, permitted resources and instance types, pinned images, Nginx
+port exposure and successful builds of all three images. Three live
 sessions passed and were destroyed the same day, after which no instance,
 disk, address or security group was left. In the first, every service came
 up, and from the JMeter host only port 80 answered; ports 22, 3000, 5432,
@@ -4660,7 +4653,7 @@ repeated runs a consistent basis for comparison. This subsection records
 the chosen values and explains how they were checked against the
 configuration used for the runs.
 
-The owner signed off these values before the official runs
+These values were fixed before the official runs
 (Table~\ref{tab:locked}). They appear in the EC2 environment template and in
 the defaults of \texttt{run-matrix.ps1}. The per-configuration setup in the
 deployment guide applies these values (Section~\ref{sec:ec2-deployment}). In the official runs, every order request
@@ -4704,10 +4697,10 @@ across every configuration: \textbf{steady load on one hot product}, at 50, 100
 and 200/s, with 400/s for the load-shedding and replica designs as a sustained overload above capacity. The
 other profiles are \textbf{coverage only}. They show that the JMeter plan and the
 system handle each shape correctly (Table~\ref{tab:workload-profiles}), but they
-are not repeated or compared across configurations. All of them ran on the EC2 Compose stack on a local
-machine at low rates, and every validator passed. The workload
+are not repeated or compared across configurations. All of them ran locally at
+low rates using the Compose configuration for EC2, and every validator passed. The workload
 profile documentation contains the plans.
-Each coverage profile ran once, as recorded in case~E of the EC2 stack log.
+Each coverage profile ran once, as recorded in the workload-profile verification log.
 
 \begin{table}[H]
 \centering
@@ -4744,7 +4737,7 @@ This subsection considers how much work the system can accept and complete
 on the selected host and relates those rates to the reservation target.
 
 On this hardware the asynchronous path sustains between 50 and 100 orders/s: at
-50/s it keeps up, with a backlog that clears within about 4\,s of the load,
+50/s it keeps up, with a backlog that clears within about 4\,s after the load ends,
 and at 100/s orders back up even with the fix.
 The API front end accepts up to about 180 requests/s. These rates give an
 indirect comparison with the brief's initial target of about 2,000 reservation
@@ -4826,7 +4819,7 @@ received equal load. A closed loop like that
 hides overload~\cite{schroeder-open-closed}. Each table states the rate
 achieved, read from the JTL, not the rate requested. After each run,
 the correctness validator gives its verdict.
-The report accompanies every performance number with the correctness verdict
+The report gives the correctness verdict alongside each performance result
 because speed alone is insufficient if a configuration over-sells.
 
 Each cell runs 3 times under the same conditions. For every run,
@@ -4877,8 +4870,9 @@ and settings identical to those of the frozen code (tag
 cells, each run 3 times. The synchronous baseline, the event-driven design
 and the load-shedding design ran at 50, 100 and 200/s. The load-shedding design
 also ran at 400/s. The replica design ran with 1, 2 and 4 Inventory consumers
-at 50, 100, 200 and 400/s. The 66 runs were in repeat-major order (repeat~1 of every cell, then repeat~2, then
-repeat~3). Every run had 60\,s of open-loop load on one hot product with
+at 50, 100, 200 and 400/s. The 66 runs were divided into three repetitions,
+with one run of every configuration and load combination before the next
+repetition. Every run had 60\,s of open-loop load on one hot product with
 100,000 units, after a full reset, seed and warm-up. All raw data, manifests
 and validator logs are included in the official-run records. The summary log
 lists every run. The analysis script generates the tables and figures
@@ -4990,8 +4984,10 @@ and is worked off after the load ends.
 Each cell gives the median and range across three runs.
 
 \paragraph{Where the time goes.} Table~\ref{tab:results-stages} splits the event-driven design's
-pipeline. At 100 and 200/s the largest share of the time is between acceptance
-and publication. Unpublished rows accumulate because the Order Service Outbox
+pipeline. At 100/s, the longest stage at both the median and p95 is from
+stock decision to application. At 200/s, the longest median stage is from
+acceptance to publication, and the longest p95 stage is from publication to
+the stock decision. Unpublished rows accumulate because the Order Service Outbox
 publisher cannot keep up (peak about 8,200 at 200/s,
 Figure~\ref{fig:results-backlog-time}, Appendix~\ref{app:figures}). The
 publisher already batches: it
@@ -5030,10 +5026,12 @@ Two rates describe the pipeline. \emph{Done/s in load} counts the orders
 that reached a terminal state per second while the load ran. At 50/s every
 configuration keeps pace (46--51 a second). The synchronous baseline keeps pace at every rate (101
 and 199 a second at 100 and 200/s), because it decides inside the request. For
-the three event-driven designs it falls to 21--30 a second at 100/s, and at 200/s and above to 4--10
+the three event-driven designs, the terminal-order rate falls to 21--30 a second at 100/s, and at 200/s and above to 4--10
 a second: while the API is busy accepting, little work leaves the pipeline,
 and the backlog is worked off
-after the load ends. \emph{99\,\% done} is how long that takes: 42 and
+after the load ends. \emph{99\,\% done} measures the time from the last
+submission until unfinished orders fall to 1\,\% of their end-of-load count:
+42 and
 124\,s for the event-driven design at 100 and 200/s, and 36--59\,s for the load-shedding and replica designs at 100/s and
 above. Section~\ref{sec:dis-c1-wins} explains the starvation from the CPU
 split.
@@ -5043,10 +5041,9 @@ matrix's drain. For the event-driven design it is 60--66 a second at 100/s and a
 it is lower, because in many of their runs at 100/s and above the drain waited
 about 300\,s for the reconciliation of a few dead-lettered orders
 (Section~\ref{sec:results-overload}). That wait is in the divisor, so the
-column understates their rate three to four times in the cells that waited;
-it is kept because
-the frozen table template defined it, and the two columns before it are the
-ones to read.
+reported rate is one-third to one-quarter of the rate calculated without that wait.
+\emph{Done/s in load} describes terminal orders during the load, and
+\emph{99\,\% done} describes how quickly the bulk of the backlog cleared.
 
 \begin{sidewaystable}
 \centering
@@ -5117,8 +5114,8 @@ in a terminal state.
 Every run without a dead letter drained within 115\,s. Every drain longer
 than that came from a run with dead letters: 24 of the 29 runs with dead
 letters drained in 302--332\,s, and the other 5 in 33--50\,s. The dead
-letters are the Process Worker's. When an Order Service queue it publishes
-its result to is full at the load-shedding design's bound, RabbitMQ refuses the publish
+letters are the Process Worker's. When the Order Service queue receiving the
+Worker's result reaches its limit, RabbitMQ refuses the publish
 (\texttt{reject-publish}); the Worker's bounded retries (1, 2 and 4\,s) run
 out, and it dead-letters the \texttt{StockReserved} message it was
 processing. That order stays \texttt{Confirmed} until reconciliation picks it
@@ -5154,13 +5151,13 @@ the peak of the messages summed over the main queues after the load ends.
 99\,\% done is the time from the last submission until unfinished orders
 first fall to 1\,\% of their end-of-load count, at the collector's 5\,s
 resolution. Stable is the matrix's drain time, measured from the start of
-its post step a few seconds after the last submission. Reconc. counts the runs
+the runner's post-load checks a few seconds after the last submission. Reconc. counts the runs
 with dead-lettered messages and a drain over 200\,s, the runs that most
 likely waited for reconciliation; it is inferred from those two measures,
 not read from the reconciliation counter.
 Each cell gives the median and range across three runs.
-Table~\ref{tab:results-overload} then gives the backlog that each of the three
-event-driven designs built during the load.
+For comparison, Table~\ref{tab:results-overload} gives peak backlog during
+the load.
 
 \begin{table}[tbp]
 \centering
@@ -5355,8 +5352,9 @@ same frozen code, changing only command-line values. The supplementary-run
 plan covered the synchronous baseline at 400/s and a sell-out of 2,000 units
 at 200/s for the synchronous baseline, the event-driven design and the
 load-shedding design. It also covered the event-driven design at 400/s and
-repeated its official 100/s cell as an anchor. Each ran three
-times, repeat-major, on a second host pair of the same types and AMI. All 18 runs passed every validator check
+repeated its official 100/s cell as an anchor. Each combination ran three
+times, with one run of every combination before the next repetition, on a
+second host pair of the same types and AMI. All 18 runs passed every validator check
 (Table~\ref{tab:results-supp}). These runs are labelled supplementary and are
 never pooled with the 66 official runs: the anchor cell shows that the second
 host pair was slower (Appendix~\ref{app:supp-anchor}).
@@ -5412,16 +5410,16 @@ across three runs, with only the median for Achieved, Sold and Stock left.
 \label{sec:results-bp}
 
 The official and supplementary results describe the frozen code
-(\texttt{w14-official}). After the freeze was closed, the defect of
+(\texttt{w14-official}). After the official runs, the defect of
 Section~\ref{sec:results-overload} was fixed in the Process Worker and measured
 in a separate experiment documented in the back-pressure fix notes. These
 runs are labelled post-freeze and are never pooled with the official or
 supplementary ones.
 
-\paragraph{The fix.} A publish that the broker refuses because the target
-queue is full (a nack, which RabbitMQ.Client reports as a
-\texttt{PublishException} that is not a return) is now waited out. The Worker
-retries it after 1, 2, 4 and 8\,s, then every 8\,s, for up to 600\,s. The waits
+\paragraph{The fix.} When the broker refuses a publication because the target
+queue is full, the Worker waits and retries. RabbitMQ.Client reports this
+negative acknowledgement as a \texttt{PublishException} that is not a return.
+The Worker retries after 1, 2, 4 and 8\,s, then every 8\,s, for up to 600\,s. The waits
 do not count as failed attempts, and the \texttt{StockReserved} message stays
 unacknowledged meanwhile, so the Worker's prefetch and concurrency slots fill and
 it stops taking new work. Every other error keeps the 1, 2 and 4\,s ladder and
@@ -5439,8 +5437,8 @@ every run passed every validator check, as recorded in the A/B run records.
 dead-lettered 0 to 11 messages per run, and every dead letter was one
 reconciliation re-trigger in Order Service's log after the 300\,s timeout. Its 7
 runs with dead letters drained in 308--326\,s; the 2 runs without any drained in
-21--25\,s, so the long drain of the official overload cells for the load-shedding and replica designs is this one
-defect. The fixed Worker dead-lettered nothing in 9 of 9 runs and triggered no
+21--25\,s. This defect explains the long drain in the affected official
+overload runs of the load-shedding and replica designs. The fixed Worker dead-lettered nothing in 9 of 9 runs and triggered no
 reconciliation; it waited 181--276 times per run instead, and every run drained
 in 29 to 43\,s. The time to finish 99\,\% of the backlog ranged from 30 to
 48\,s with the frozen Worker and from 38 to 51\,s in the fixed runs with
@@ -5474,12 +5472,13 @@ Each cell gives the median and range across three runs.
 The official results describe the service code at \texttt{w14-official}. The
 source history records four commits that changed the service code after that
 tag.
-Only the back-pressure fix above was re-measured on EC2. The full-check run
-on the final code included the full regression and every negative control.
+Only the back-pressure fix above was re-measured on EC2. The final verification
+run repeated the regression tests and their negative controls.
 
-\textbf{Process Worker back-pressure.} A broker nack
-on a full queue is waited out instead of dead-lettered. It changes the
-overload path and is measured in Section~\ref{sec:results-bp}.
+\textbf{Process Worker back-pressure.} After a negative acknowledgement from
+a full queue, the Worker waits and retries publication. It dead-letters the
+incoming message only if its retries are exhausted. Section~\ref{sec:results-bp}
+measures how this changes the overload path.
 
 \textbf{Worker shutdown timeout.} The host's
 shutdown timeout is set to 15\,s instead of the 30\,s default. It acts
@@ -5538,8 +5537,9 @@ stock. The conclusion is limited to the failure modes those tests cover
 
 \subsection{Synchronous Baseline against Event-Driven Design: Benefits and Costs}
 
-\emph{How do the synchronous baseline and the event-driven design trade request latency, completion latency, throughput
-and complexity?} On this one 2-vCPU host the comparison favours the synchronous baseline more than
+\emph{What trade-offs do the synchronous baseline and the event-driven design
+make in request latency, completion latency, throughput and complexity?} On
+this one 2-vCPU host the comparison favours the synchronous baseline more than
 the usual argument for asynchronous designs would suggest.
 
 \paragraph{Request latency.} The synchronous baseline answered faster at the official rates of
@@ -5580,7 +5580,7 @@ row lock and the CPU cannot be told apart as the cause there. The event-driven d
 same 400/s on that host, accepted about 183 requests a second. The synchronous baseline's median
 API p95 was slightly above the event-driven design's (2,909\,ms versus 2,856\,ms).
 
-\paragraph{Complexity.} The synchronous baseline is one service and one table. The event-driven design adds two more
+\paragraph{Complexity.} The synchronous baseline runs in one service and uses an inventory table and an order-results table. The event-driven design adds two more
 services, a broker, Redis, bounded retries, dead letter queues and a
 reconciliation job. Order Service and Inventory Service each have an Outbox,
 and their consumers use an Inbox. The Process Worker has no database and
@@ -5681,10 +5681,10 @@ shortens the tail but keeps reconciliation in the normal path, so it
 treats the symptom.
 
 None was implemented in the frozen code, which the 66 runs describe
-(Appendix~\ref{app:freeze}). After the freeze was closed, the first option was
+(Appendix~\ref{app:freeze}). After the official runs, the first option was
 implemented and measured against the frozen Worker on one host pair
 (Section~\ref{sec:results-bp}). Worker dead letters fell from 0--11 per run to
-none in 9 of 9 runs, reconciliation stopped firing, and the overload drain fell
+none in 9 of 9 runs, and the overload drain fell
 from 308 to 326\,s in 7 of 9 frozen runs to 29 to 43\,s in all fixed runs.
 The median completion p95 rose slightly in each cell, and the median refusal
 totals differed. The time to finish 99\,\% of the backlog was available for
@@ -5751,8 +5751,7 @@ load on one hot product. The other profiles of the brief were run as
 coverage, once each and at low rates, not compared across
 configurations.
 
-\textbf{Two clocks for draining.} The matrix's drain clock starts when
-its post step begins, a few seconds after the last submission, and the
+\textbf{Two clocks for draining.} The drain clock starts when the runner begins its post-load checks, a few seconds after the last submission, and the
 collector samples every 5\,s; recovery times are accurate to a few seconds.
 
 \textbf{The CPU split is partial.} The three .NET services are
@@ -5780,11 +5779,12 @@ and development identified by the study.
 \section{Achieved Results}
 
 This project built and measured an event-driven flash-sale backend against a
-synchronous PostgreSQL baseline, as the brief asks. The asynchronous design
+synchronous PostgreSQL baseline, as the brief asks. The event-driven design
 uses Transactional Outboxes and Inbox tables in Order Service and Inventory
 Service, an atomic Redis Lua reservation, RabbitMQ with publisher confirms,
-bounded retries, dead letter queues, reconciliation and three layers of load
-shedding. Both designs were deployed on AWS EC2 with Terraform and measured with JMeter from
+bounded retries, dead letter queues and reconciliation. The load-shedding and
+replica designs add overload controls at Nginx, Order Service and RabbitMQ.
+Both architectures were deployed on AWS EC2 with Terraform and measured with JMeter from
 a separate host, in 66 validated runs of a frozen matrix.
 
 The main findings apply to the tested hardware and workload.
@@ -5857,7 +5857,7 @@ PostgreSQL, Redis, and RabbitMQ each run as a single instance. The project
 does not evaluate cluster failover, infrastructure node loss, or multi-region
 network effects.
 
-The Process Worker uses a deterministic delay and successful result; the
+The Process Worker uses a deterministic delay and returns a successful result; the
 study does not characterize real downstream failure rates or compensation.
 
 Replica experiments use processes or containers on one EC2 host. Shared CPU,
@@ -5876,15 +5876,12 @@ reached about 200 accepted requests and 50 to 66 completed orders a second.
 These rates give an indirect comparison with the brief's initial target
 of about 2,000 reservation attempts a second (Section~\ref{sec:capacity}).
 
-The official matrix is steady load on one hot product with more stock
-than any run can sell. Scarce stock and the other load profiles were
-tested separately and at lower rates, and scarce
-stock again under load in the supplementary session (2,000 units at
-200/s, Section~\ref{sec:results-supp}), on another host pair.
-
-The official matrix kept contention fixed by targeting one hot product
-in every run. The \texttt{run-matrix.ps1} script takes one
-\texttt{-Product}. The supplementary sell-out also uses one product.
+Every official run targeted one hot product at a steady load with more stock
+than it could sell, keeping contention fixed. The \texttt{run-matrix.ps1}
+script takes one \texttt{-Product}. Scarce stock and other load profiles were
+tested separately at lower rates. The supplementary sell-out tested scarce
+stock again using one product and another host pair (2,000 units at 200/s,
+Section~\ref{sec:results-supp}).
 
 The load-shedding limits were not calibrated to the measured capacity.
 The gateway admits 200 requests/s and the admission control holds the
@@ -5896,10 +5893,9 @@ limits bound only the backlog.
 A stock decision of \texttt{REJECTED} is not recorded in Redis. After
 the official runs, Inventory was changed to look up its
 stored result before it runs the reservation script, so a re-sent message
-for an order that already has a result no longer reaches Redis. Only a
-retry after a crash between the script and the database save runs the
-script again for a rejected order. The script rejects the order again,
-which adds work without changing the result.
+for an order that already has a result no longer reaches Redis. If the first
+result is never saved, a retry can run the script again and decide against the
+current stock and sale state.
 
 The OpenIddict certificate passphrase and ABP's string-encryption
 passphrases are development values committed in \texttt{appsettings.json}
@@ -6422,7 +6418,7 @@ delayed retry queue (2, 4, then 8\,s) and applies it once the order is
 \texttt{Confirmed} (TP-M02).
 
 \sloppy\paragraph{Evidence} (TP-W04, fresh clone).
-The workflow verifier passes its 35 static checks. The following examples
+The 2 October 2026 fresh-clone run passed its 35 static checks. The following examples
 show how it compares the diagrams with the code or configuration.
 
 \begin{itemize}
@@ -6670,15 +6666,15 @@ into numbers. The \emph{backlog drain after overload} is the time from the end
 of the overload phase until all queued work (both services' unpublished Outbox
 rows and the main queues' ready and unacknowledged messages) is back at its
 baseline level, while recovery load continues. The \emph{final drain} is the
-time from the last submission until every queue, the Outbox and every pending
-order are empty. The \emph{recovery time} runs from the start of the recovery
+time from the last submission until the queues and Outboxes are empty and no
+pending orders remain. The \emph{recovery time} runs from the start of the recovery
 phase to the first 10\,s window whose requests are back in range: no refusals,
 no errors, p95 at most 1\,s, and at least one accepted order per second. The
 review after Week~12 tightened both the backlog and the recovery definition;
 the earlier ones missed the Worker's backlog and could count a phase that
 refused everything as recovered.
 
-\paragraph{Preliminary observations (local PC, one run each).}
+\paragraph{Preliminary observations from local and EC2 runs.}
 Table~\ref{tab:overload-local-ec2} compares three local runs and two EC2 runs.
 The first local run passed every check in use at the time. The 2,390
 refusals logged by Nginx and the 832 counted by the admission metric matched
@@ -6868,9 +6864,10 @@ until no order or Outbox row is unfinished. DL counts dead-lettered
 messages. The pilot log and the per-run summaries in the pilot bundles
 supply the values.
 
-Three things stood out. C1 and C2 both stopped near 180 accepted requests/s
-whatever the offered rate, with Order Service alone above one full core of the two (108--143\,\% at 200 and 400/s, Table~\ref{tab:pilot-resource}): the backend's CPU, not JMeter, set the ceiling (JMeter used 13--17\,\% CPU on average in the five tuning runs, the only ones where it was sampled, and the C3 run reached 306.6/s because early
-refusals are cheap). The queued path finished work far more slowly than the API
+In the 200 and 400/s pilot runs, Order Service used 108--143\,\% of one core
+(Table~\ref{tab:pilot-resource}). JMeter averaged 13--17\,\% CPU in the five
+tuning runs where it was sampled. The C3 run reached 306.6/s because early
+refusals are cheap. The queued path finished work far more slowly than the API
 accepted it: C2 kept up at 50/s with no backlog, but at 100/s an order took more
 than a minute to complete. And the C3/C4 settings drained more slowly than C2,
 with dead letters and thousands of reconciliations, while extra Inventory
@@ -6883,8 +6880,8 @@ replicas did not help.
 A local diagnosis isolated one variable at a time on a scratch Compose stack
 pinned to two CPU cores, 60\,s per run, two repeats per point and 90 runs in
 three sets, as recorded in the slowdown diagnosis log.
-Local absolute numbers are not EC2 numbers; each comparison is made within one
-set. It found three causes that compound under load.
+Each comparison used runs from one set because local and EC2 rates differ.
+The diagnosis identified three causes that compound under load.
 
 \paragraph{Order Service applied results one message at a time.} None of Order
 Service's three consumers set the RabbitMQ client's dispatch concurrency, and
@@ -6974,10 +6971,9 @@ path finished those two orders. Its end-to-end p95 was still 58\,s.
 These are pilot data, superseded by the official results
 (Section~\ref{sec:results-official-ch}). This section holds the 18 runs of the EC2 pilot (one run per cell, Section~\ref{sec:pilot}) and points to the
 EC2 confirmation of the fix (Section~\ref{sec:confirmation}). The pilot ran
-\emph{before} the fix and with the pilot's settings, not the values locked for
-Week~14 (Section~\ref{sec:locked}), so its numbers show the shape of each
-configuration, not the final result. The official tables below are filled from
-the Week~14 runs, three repeats per cell, with the locked values. Every pilot
+\emph{before} the fix and used pilot settings (Section~\ref{sec:locked}).
+Chapter~6 presents the official results, with three repeats per cell using
+the fixed settings. Every pilot
 number comes from the pilot log and its run bundles.
 Table~\ref{tab:pilot-correctness} gives the correctness of each configuration
 in the pilot.
@@ -7099,7 +7095,7 @@ Section~\ref{sec:slowdown}.
 comparison on EC2 with the fix: two repeats per cell, C2 and C4 at 50 and
 100/s. At 100/s the end-to-end p95 falls by about 40\,\%, reconciliation falls
 to none and duplicates by 75--99\,\%. These are still pilot numbers; the
-official comparison of C1 to C4 at the locked values follows below.
+official comparison of C1 to C4 at the fixed settings is in Chapter~6.
 
 
 \section{Supplementary runs: host comparison}
@@ -7519,7 +7515,6 @@ the result once and leaves exactly one unit deducted.
   \label{fig:fail-crash-before-ack}
 \end{figure}
 
-The crash occurs after the commit and before the acknowledgement.
 Figure~\ref{fig:fail-crash-before-ack} shows the crash tested in TP-M01.
 That test covers four of the five consumers. The start-event consumer has
 the same hook and Inbox and lacks a crash case. The diagram shows Inventory
@@ -7592,7 +7587,7 @@ Figure~\ref{fig:fail-reconciliation} shows TP-F02 (\texttt{ReconciliationWorker}
 A fresh \texttt{OrderPlaced}
 makes Inventory re-send its stored result without a second deduction.
 After three re-triggers without progress, the order stays
-\texttt{PendingStock} and raises one alert.
+\texttt{PendingStock}, and the reconciliation job raises one alert.
 
 \begin{figure}[p]
   \centering
@@ -7617,6 +7612,6 @@ Figure~\ref{fig:fail-overload-refusal} shows a refusal under overload, the most 
 (TP-L01, TP-L02, TP-A03). Before anything is written, Nginx returns 429 or
 Order Service admission returns 503 with \texttt{Retry-After}. A retry with
 the same \texttt{Idempotency-Key} is accepted once.
-Figure~\ref{fig:load-shedding-layers} shows the three shedding layers.
+Figure~\ref{fig:load-shedding-layers} shows the gateway, Order Service and RabbitMQ controls.
 
 \end{document}
