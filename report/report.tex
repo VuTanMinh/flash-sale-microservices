@@ -1173,6 +1173,7 @@ must be surfaced by reconciliation when processing stalls
 (Sections~\ref{sec:validation} and~\ref{sec:reconciliation}).
 
 \section{Functional Requirements}
+\label{sec:functional-req}
 
 The functional requirements cover order processing, messaging, recovery and
 admission. They describe the behaviour needed to accept and track buyers'
@@ -1224,6 +1225,7 @@ orders, preserve stock and support the operator's control of the sale.
 \end{enumerate}
 
 \section{Non-Functional Requirements}
+\label{sec:nonfunctional-req}
 
 The following properties govern the implementation and its evaluation.
 They express what the buyers, operator and seller need from the system under
@@ -1380,15 +1382,16 @@ target health in Prometheus before interpreting the affected panel.
 \section{Requirements Traceability}
 \label{sec:req-trace}
 
-Table~\ref{tab:req-trace} links each requirement to the design or implementation that
+Tables~\ref{tab:req-trace} and~\ref{tab:req-trace-nfr} link each requirement to the design or implementation that
 addresses it and to the part of the report that records the relevant
 test or check. Together, these links connect the user needs to evidence
-from the implementations and experiments.
+from the implementations and experiments. Table~\ref{tab:req-trace} covers the
+fourteen functional requirements of Section~\ref{sec:functional-req}.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Design and verification references for the system requirements.}
+\caption{Design and verification references for the functional requirements.}
 \label{tab:req-trace}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
@@ -1409,6 +1412,23 @@ FR-11 Warm-Up Gate & Section~\ref{sec:inventory} & Closed-sale and warm-up read-
 FR-12 Stage Timestamps and History & Section~\ref{sec:week11} & Timestamp and transition history checks, Appendix~\ref{app:ver-worker} \\
 FR-13 Client and Message Deduplication & Section~\ref{sec:design-decisions} & Client replay, duplicate and invalid event tests, Section~\ref{sec:test-scenarios} \\
 FR-14 Load Shedding & Section~\ref{sec:load-shedding} & Gateway, admission and queue-bound tests, Section~\ref{sec:load-shedding} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Table~\ref{tab:req-trace-nfr} gives the same references for the non-functional
+requirements of Section~\ref{sec:nonfunctional-req}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Design and verification references for the non-functional requirements.}
+\label{tab:req-trace-nfr}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\toprule
+\rowcolor{gray!15} \textbf{REQUIREMENT} & \textbf{DESIGNED IN} & \textbf{VERIFIED BY} \\
 \midrule
 Consistency & Sections~\ref{sec:c0-c1}, \ref{sec:inventory} & Stock and reservation checks, Section~\ref{sec:validation} and Table~\ref{tab:results-correctness} \\
 Performance & Sections~\ref{sec:ec2-deployment}, \ref{sec:week11} & Timed load runs, Section~\ref{sec:results-official} and Table~\ref{tab:results-throughput} \\
@@ -3227,7 +3247,7 @@ failure branches in the frozen code.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\centering\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
 \toprule
@@ -6304,7 +6324,7 @@ of Table~\ref{tab:failure-modes} to its test cases.
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \caption{Test cases behind the failure-mode table.}
 \label{tab:trace-failure-modes}
 \begin{adjustbox}{max width=\linewidth}
