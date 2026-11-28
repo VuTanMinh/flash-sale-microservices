@@ -3229,7 +3229,7 @@ failure branches in the frozen code.
 \centering
 \small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\centering\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{2.8cm}@{}}
+\begin{tabular}{@{}>{\centering\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{STEPS} & \textbf{WHAT HAPPENS} & \textbf{IF IT FAILS} & \textbf{VERIFICATION} \\
 \midrule
@@ -3316,7 +3316,7 @@ transaction where applicable, and when it acknowledges messages.
 \centering
 \small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.7cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{CONSUMER} & \textbf{INBOX} & \textbf{ONE LOCAL TRANSACTION} & \textbf{ACKNOWLEDGED} \\
 \midrule
@@ -3790,7 +3790,7 @@ marked Verified cites a test case that has not passed.
 \footnotesize
 \caption{Failure modes, how each is handled, and the evidence behind it.}
 \label{tab:failure-modes}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.05cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{\#} & \textbf{FAILURE} & \textbf{HANDLING} & \textbf{STATUS} & \textbf{EVIDENCE} \\
 \midrule
@@ -3814,7 +3814,7 @@ F11 & Exhausted message & That service's DLQ only; replayed unchanged, applied o
 \footnotesize
 \caption{Failure modes, continued from Table~\ref{tab:failure-modes}.}
 \label{tab:failure-modes-2}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.05cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{\#} & \textbf{FAILURE} & \textbf{HANDLING} & \textbf{STATUS} & \textbf{EVIDENCE} \\
 \midrule
@@ -4706,7 +4706,7 @@ Each coverage profile ran once, as recorded in the workload-profile verification
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{PROFILE} & \textbf{LOAD} & \textbf{RESULT} & \textbf{CORRECTNESS} \\
 \midrule
@@ -6753,7 +6753,7 @@ plan, locally and on EC2.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.95cm}rrrrr}
 \toprule
 \rowcolor{gray!15} \textbf{TP-L04 RUN (PRE-PILOT)} & \textbf{LOCAL} & \textbf{LOCAL} & \textbf{LOCAL} & \textbf{EC2} & \textbf{EC2} \\
 \rowcolor{gray!15}  & \textbf{(BEFORE)} & \textbf{(+ PREFETCH)} & \textbf{(+ IN-FLIGHT)} & \textbf{(BEFORE)} & \textbf{(AFTER)} \\
