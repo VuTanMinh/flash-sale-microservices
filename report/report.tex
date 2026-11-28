@@ -66,6 +66,16 @@
     #1\par\nobreak
     \vskip 40\p@
   }}
+% Unnumbered chapter headings (Acknowledgment, Abstract, Contents, the lists, References) use the same
+% 16 pt bold as the chapter titles; the class default would be about 32 pt.
+\def\@makeschapterhead#1{%
+  \vspace*{50\p@}%
+  {\parindent\z@ \raggedright \normalfont \bfseries
+    \fontsize{16}{20}\selectfont
+    \interlinepenalty\@M
+    #1\par\nobreak
+    \vskip 40\p@
+  }}
 \renewcommand{\section}{\@startsection{section}{1}{\z@}%
   {-3.5ex \@plus -1ex \@minus -.2ex}%
   {2.3ex \@plus .2ex}%
@@ -6380,6 +6390,11 @@ saved log.
 
 \section{The main workflow: evidence}\label{app:ver-workflow}
 
+This section records the evidence behind the main workflow of
+Section~\ref{sec:workflow}. It lists what the code check found in the earlier
+diagrams and how each difference was resolved, followed by the results of the
+workflow verifier.
+
 \paragraph{What the code check found.} The earlier diagrams did not match
 the code in five places.
 
@@ -6454,6 +6469,11 @@ message was in \texttt{ProcessWorker.StockReserved.dlq}.
 
 
 \section{Process Worker and observability: verification}\label{app:ver-worker}
+
+This section collects the verification of the Process Worker and of the
+logging and metrics described in Section~\ref{sec:week11}: the unit tests of
+the order state machine, the Worker's behaviour under replay and restart, and
+the checks of the exported measurements.
 
 \paragraph{Verification (TP-P02).} The unit tests (90 at that point) cover the following cases.
 \begin{itemize}
@@ -6627,6 +6647,11 @@ exits 1.
 
 \section{Overload, drain and recovery before the pilot}\label{app:ver-overload}
 
+Before the pilot, the load-shedding design was tested end to end under
+overload, with every limit switched on. This section describes the scenario,
+the results of the local and EC2 runs, and what remained open at the time of
+the review.
+
 \paragraph{Scenario.} Test case TP-L04 drives the full C3 stack through Nginx
 with a three-phase JMeter plan for overload and recovery: 30\,s at 3 orders/s
 (baseline), 60\,s at 60 orders/s (overload), and 60\,s back at 3 orders/s
@@ -6769,6 +6794,9 @@ requires no 1\,s gap in the window.
 
 The pilot ran on the official deployment before the values were locked; the
 Deployment and Evaluation chapter summarises it (Section~\ref{sec:pilot-summary}).
+This appendix gives the details: how the pilot ran, why two designs drained
+slowly and how that was fixed, the EC2 confirmation of the fix, the pilot
+results and the comparison of the two host pairs.
 
 \section{Pilot on EC2}
 \label{sec:pilot}
