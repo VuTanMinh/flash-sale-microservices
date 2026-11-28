@@ -35,6 +35,9 @@
 \usepackage{graphicx}
 \usepackage[font={small,it},labelfont={small,it},labelformat=simple,labelsep=colon,justification=centering]{caption}
 \usepackage{booktabs}
+\usepackage{rotating}
+% A table cell with a second line (a median above its range, or a two-line header label).
+\newcommand{\stk}[2]{\begin{tabular}[c]{@{}c@{}}#1\\#2\end{tabular}}
 \usepackage{array}
 \usepackage{amsmath}
 \usepackage{float}
@@ -1365,7 +1368,7 @@ target health in Prometheus before interpreting the affected panel.
 \section{Requirements Traceability}
 \label{sec:req-trace}
 
-The table links each requirement to the design or implementation that
+Table~\ref{tab:req-trace} links each requirement to the design or implementation that
 addresses it and to the part of the report that records the relevant
 test or check. Together, these links connect the user needs to evidence
 from the implementations and experiments.
@@ -1823,10 +1826,14 @@ version 1 API contract is an export of that document. Each order
 endpoint declares its outcomes with \texttt{[ProducesResponseType]}, so the
 export lists every status code the code can return. The alignment check
 compares the committed file with the live export of the same build.
+Table~\ref{tab:api-contract} lists the documented responses of each endpoint.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{HTTP responses of the order endpoints.}
+\label{tab:api-contract}
 \small
-\begin{tabular}{@{}lcp{7.2cm}@{}}
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{7.2cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{ENDPOINT} & \textbf{STATUS} & \textbf{MEANING} \\
 \midrule
@@ -1839,7 +1846,7 @@ compares the committed file with the live export of the same build.
 \texttt{POST /api/c1/orders} & 200 & C1 baseline decision: \texttt{Confirmed} with remaining stock, or \texttt{Rejected} \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 The order API verifier checks request validation (quantity must equal 1,
 non-blank product and key). With load shedding on, a new request is also
@@ -1858,8 +1865,12 @@ The event classes live in the \texttt{FlashSale.\allowbreak EventContracts}
 project. The event contract documents them in full. All events go through one
 direct exchange, \texttt{flashsale.\allowbreak order.\allowbreak exchange},
 with the event name as routing key.
+Table~\ref{tab:event-contract} lists each event with its publisher, its consumers and the order transition it causes.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Events, their publishers and consumers, and the order transitions.}
+\label{tab:event-contract}
 \small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
@@ -1874,7 +1885,7 @@ with the event name as routing key.
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\end{center}
+\end{table}
 
 Each event carries a \texttt{MessageId} assigned by its producer and a
 \texttt{CorrelationId} copied unchanged from the inbound request so one value
@@ -2223,8 +2234,12 @@ on one host and do not show multi-node scaling.
 The table lists the failures the design handles, how it handles them, and
 where that handling is verified. ``Designed'' means the mechanism exists in
 code but has no saved verification yet; it is not a claim that it works.
+Table~\ref{tab:supported-failures} gives the full list.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Failures the design handles and where each is verified.}
+\label{tab:supported-failures}
 \small\setstretch{1.1}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
 \toprule
@@ -2242,7 +2257,7 @@ Order stuck in \texttt{PendingStock}, \texttt{Confirmed} or \texttt{Processing} 
 Overload & Nginx rate limit, application concurrency limit, bounded queue; reject before creating an order, bounded Outbox backlog and bounded unfinished orders; drain and recovery after overload & Verified by load-shedding and Outbox-backlog checks. Overload, drain and recovery checked locally (after the review) and on EC2 (earlier code) \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \paragraph{Known gaps in the supported model.} None remains open. The last one, a \texttt{NOT\_OPEN} result re-sent after warm-up that could undersell by one unit (never oversell), was closed after the official runs. The fix is described after Table~\ref{tab:failure-modes}. Two earlier gaps are closed as well. An \texttt{OrderProcessed} that arrives while the order is still
 \texttt{PendingStock} used to be dead-lettered. It is now requeued
@@ -2289,10 +2304,14 @@ monitoring containers. Start them from the repository root with:
 \begin{Verbatim}
 docker compose -f infra/docker-compose.yml up -d
 \end{Verbatim}
+Table~\ref{tab:compose-services} lists the containers, their pinned images and the host ports they publish.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Local Compose services, their images and host ports.}
+\label{tab:compose-services}
 \small
-\begin{tabular}{@{}p{2.6cm}p{5.6cm}p{5.2cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SERVICE} & \textbf{IMAGE} & \textbf{HOST PORTS} \\
 \midrule
@@ -2304,7 +2323,7 @@ Prometheus & \texttt{prom/prometheus:v3.14.0} & 9090 \\
 Grafana & \texttt{grafana/grafana:13.2.2} & 3000 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 The .NET services currently run on the host; Prometheus reaches them through
 \texttt{host.docker.internal}. PostgreSQL's \texttt{flashsale} account is for local
@@ -2323,8 +2342,12 @@ environment is verified.
 tool was installed or verified on the benchmark host. Record the actual .NET SDK,
 Docker images, Terraform version, JMeter version, and AWS instance configuration
 in each experiment's run manifest.
+Table~\ref{tab:toolchain} lists the tools and what each is used for.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Development tools and their use.}
+\label{tab:toolchain}
 \small
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -2337,7 +2360,7 @@ Terraform & Create and remove the EC2 backend and JMeter hosts \\
 Apache JMeter & Generate load from a separate machine \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \paragraph{Pinned versions.} The .NET SDK is pinned by \texttt{global.json} to
 10.0.300 (any later 10.0.3xx patch is accepted; other versions fail fast).
@@ -2493,9 +2516,13 @@ experiments.
 \paragraph{Concurrent demand below, equal to and above stock.}
 The baseline runner seeds \texttt{c1-demo-product} with 100
 units, starts every request before reading any response, and repeats each
-scenario three times:
+scenario three times.
+Table~\ref{tab:c1-concurrency} gives the result of each scenario.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Synchronous baseline under demand below, at and above stock.}
+\label{tab:c1-concurrency}
 \small
 \setlength{\tabcolsep}{3.4pt}
 \begin{adjustbox}{max width=\linewidth}
@@ -2509,7 +2536,7 @@ Above stock & 150 & 100 & 50 & 0 & 150/150 & PASS (3/3 runs) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\end{center}
+\end{table}
 
 In all nine runs, Confirmed equalled $\min(\text{demand}, 100)$, stock never
 went negative, final stock equalled 100 minus Confirmed, and
@@ -2580,10 +2607,14 @@ under its own database account.
 The asynchronous order API lets clients submit an order and query its
 current status. The responses below show how it reports new submissions,
 retries, invalid requests and status lookups.
+Table~\ref{tab:order-api} summarises them.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Responses of the asynchronous order API.}
+\label{tab:order-api}
 \small
-\begin{tabular}{@{}lcp{7.4cm}@{}}
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{7.4cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{REQUEST} & \textbf{STATUS} & \textbf{MEANING} \\
 \midrule
@@ -2595,7 +2626,7 @@ retries, invalid requests and status lookups.
  & 404 & Unknown order id \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 The request carries \texttt{productId} and \texttt{quantity}. Quantity must
 equal 1, because flash-sale orders are single-unit and the reservation script
@@ -2679,10 +2710,14 @@ fixed in Week 9: it is requeued until the order is
 The Order Service tests cover the client's interaction with the API and
 the rules that govern changes to a stored order. The cases below relate
 each expected behaviour to its verification status.
+Table~\ref{tab:order-tests} lists them.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Expected behaviours checked by the Order Service tests.}
+\label{tab:order-tests}
 \small
-\begin{tabular}{@{}p{7.6cm}l@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.6cm}l@{}}
 \toprule
 \rowcolor{gray!15} \textbf{WHAT IT SHOWS} & \textbf{STATUS} \\
 \midrule
@@ -2695,7 +2730,7 @@ Full $4\times4$ transition matrix; duplicate, stale, conflicting and unknown-ord
 50 keys $\times$ 4 concurrent requests: exactly 50 orders and Outbox rows & PASS \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 The order API verifier checks intake, polling, validation, replay, conflicts
 and concurrent requests against the running service. The state-transition
@@ -2822,10 +2857,14 @@ creates one.
 against a throwaway broker (18 of 18 checks).
 On the old publishers, 8 of its checks fail: the affected messages were
 marked published but were never delivered.
+Table~\ref{tab:outbox-scenarios} compares the result of each scenario with and without the fix.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Publication failure scenarios with the fix and with the old code.}
+\label{tab:outbox-scenarios}
 \small
-\begin{tabular}{@{}p{4.2cm}p{5.6cm}p{3.4cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SCENARIO} & \textbf{OBSERVED WITH THE FIX} & \textbf{OLD CODE} \\
 \midrule
@@ -2839,7 +2878,7 @@ Unroutable message & \texttt{PublishException} with \texttt{IsReturn = true} (br
 \texttt{OrderProcessed} queue missing & Worker retries, then dead-letters its \texttt{StockReserved}; once the queue exists, one \texttt{OrderProcessed} with \texttt{MessageId} = \texttt{OrderId} & Not run on the old code \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 In every recoverable case the event arrived exactly once after the fault was
 removed, without manual intervention. A Process Worker event that cannot be
@@ -2876,10 +2915,14 @@ RabbitMQ and PostgreSQL instances.
 A reservation decision depends on whether the sale is open, how many units
 remain and whether the order already holds a unit. The key layout below
 shows how Redis stores those facts for each product.
+Table~\ref{tab:redis-keys} lists the keys.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Redis keys used by the reservation.}
+\label{tab:redis-keys}
 \small
-\begin{tabular}{@{}llp{6.8cm}@{}}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{6.8cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{KEY} & \textbf{TYPE} & \textbf{MEANING} \\
 \midrule
@@ -2888,7 +2931,7 @@ shows how Redis stores those facts for each product.
 \texttt{sale:open:\{productId\}} & string & Present only after a confirmed warm-up: the sale is open \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 Stock lives only in Redis for the asynchronous design. The per-product
 reservation set lets the duplicate check happen inside Redis, in the same
@@ -2959,12 +3002,16 @@ available or held by exactly one order);
 (4) no order id is reserved twice, and a repeated order id is answered
 \texttt{DUPLICATE} only if that order already holds a unit.
 The \texttt{InventoryProbe} test program drives the real \texttt{reserve.lua}
-with all requests in flight at once and checks these per product:
+with all requests in flight at once and checks these per product.
+Table~\ref{tab:inventory-invariants} gives the counts for both workloads.
 
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{Reservation results of the concurrent inventory workloads.}
+\label{tab:inventory-invariants}
 \small
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}p{6.2cm}rrrr@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}rrrr@{}}
 \toprule
 \rowcolor{gray!15} \textbf{WORKLOAD} & \textbf{REQUESTS} & \textbf{RESERVED} & \textbf{DUPLICATE} & \textbf{REJECTED} \\
 \midrule
@@ -2973,7 +3020,7 @@ Hot product: 100 units; 300 orders + 100 repeats & 400 & 100 & 52 & 248 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\end{center}
+\end{table}
 
 All four invariants held for every product in both workloads. The number of \texttt{RESERVED} answers equalled the
 reservations recorded in Redis, and equalled $\min(\text{distinct demand},
@@ -3722,7 +3769,8 @@ fails: the order stays \texttt{Confirmed}.
 
 \subsection{Supported and unsupported failure modes}
 
-Table~\ref{tab:failure-modes} lists the failure model and uses four statuses.
+Tables~\ref{tab:failure-modes} and~\ref{tab:failure-modes-2} list the failure model and use four
+statuses.
 \textbf{Verified} means a test case with a saved PASS log covers the
 failure. \textbf{Designed} means the mechanism exists in code but the failure
 was never injected at that exact point. \textbf{Not supported} identifies a
@@ -3734,7 +3782,7 @@ marked Verified cites a test case that has not passed.
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\footnotesize
 \caption{Failure modes, how each is handled, and the evidence behind it.}
 \label{tab:failure-modes}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
@@ -3752,6 +3800,19 @@ F8 & Completion arrives before the stock result & Requeued with 2/4/8\,s delays;
 F9 & Transient handler fault & Four attempts (1/2/4\,s), then the service's DLQ & Verified & Failure handling \\
 F10 & Poison: malformed JSON, empty id, \texttt{Quantity} $\neq$ 1 & The service's DLQ after one attempt, no effect & Verified & Failure handling \\
 F11 & Exhausted message & That service's DLQ only; replayed unchanged, applied once & Verified & Failure handling \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{Failure modes, continued from Table~\ref{tab:failure-modes}.}
+\label{tab:failure-modes-2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+\rowcolor{gray!15} \textbf{\#} & \textbf{FAILURE} & \textbf{HANDLING} & \textbf{STATUS} & \textbf{EVIDENCE} \\
+\midrule
 F12 & Published result lost (dead-lettered, DLQ purged) & Reconciliation re-triggers; Inventory re-sends the stored result & Verified & Reconciliation \\
 F13 & Inventory down for a while & Work drains after restart, one outcome per order & Verified & Reconciliation \\
 F14 & Inventory down for good & 3 re-triggers, one Error alert and metrics; stays \texttt{PendingStock} & Verified & Reconciliation \\
@@ -4605,7 +4666,7 @@ verifier checks every value against its source file (Appendix~\ref{app:freeze}).
 \small
 \caption{Values locked for the official runs, after the pilot and the EC2 confirmation.}
 \label{tab:locked}
-\begin{tabular}{@{}p{0.42\linewidth}p{0.48\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SETTING} & \textbf{VALUE} \\
 \midrule
@@ -4640,10 +4701,9 @@ Each coverage profile ran once, as recorded in case~E of the EC2 stack log.
 
 \begin{table}[H]
 \centering
-\footnotesize
+\small
 \setlength{\tabcolsep}{4pt}
-\adjustbox{max width=\linewidth}{%
-\begin{tabular}{llll}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{PROFILE} & \textbf{LOAD} & \textbf{RESULT} & \textbf{CORRECTNESS} \\
 \midrule
@@ -4658,7 +4718,7 @@ Below inventory & 10 requests, 20 units & 10 reserved & validator passed \\
 Equal to inventory & 20 requests, 20 units & 20 reserved & validator passed \\
 Above inventory & 30 requests, 20 units & 20 reserved, never more & validator passed \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \caption{Workload profile coverage runs.}
 \label{tab:workload-profiles}
 \end{table}
@@ -4700,7 +4760,7 @@ the destroy time where the evidence records it.
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{@{}p{3.9cm}p{6.6cm}r@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{6.6cm}r@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SESSION} & \textbf{SERVERS UP} & \textbf{ESTIMATE (USD)} \\
 \midrule
@@ -4845,7 +4905,7 @@ official matrix (Section~\ref{sec:c0-c1}).
 \begin{table}[H]
 \centering
 \small
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-correctness.tex}}
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-correctness.tex}}
 \caption{Correctness checks across the 66 official runs.}
 \label{tab:results-correctness}
 \end{table}
@@ -4886,8 +4946,8 @@ indicate a load-generator fault. The JMeter host itself had spare capacity
 
 \begin{table}[tbp]
 \centering
-\footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-api.tex}}
+\small
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-api.tex}}
 \caption{Client latency of accepted order submissions (ms).}
 \label{tab:results-api-latency}
 \end{table}
@@ -4910,9 +4970,9 @@ and is worked off after the load ends.
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-decision.tex}}
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-decision.tex}}
 \caption{Stock-decision and completion latency per order (s).}
 \label{tab:results-decision-latency}
 \end{table}
@@ -4935,8 +4995,8 @@ negative.
 
 \begin{table}[tbp]
 \centering
-\footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-stages.tex}}
+\small
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-stages.tex}}
 \caption{Event-driven design stage times per order (s).}
 \label{tab:results-stages}
 \end{table}
@@ -4978,13 +5038,13 @@ it is kept because
 the frozen table template defined it, and the two columns before it are the
 ones to read.
 
-\begin{table}[tbp]
+\begin{sidewaystable}
 \centering
-\footnotesize
+\small
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-throughput.tex}}
 \caption{Submission, completion and overload rejection by cell.}
 \label{tab:results-throughput}
-\end{table}
+\end{sidewaystable}
 
 Achieved is JMeter's submission rate (/s). Accepted counts 2xx responses,
 which equal the orders in the database. Done/s in load counts the orders
@@ -5071,9 +5131,9 @@ in Section~\ref{sec:load-shedding}).
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\small
 \setlength{\tabcolsep}{4pt}
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-recovery.tex}}
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-recovery.tex}}
 \caption{Backlog and recovery at 200 and 400 submissions/s.}
 \label{tab:results-recovery}
 \end{table}
@@ -5089,11 +5149,13 @@ with dead-lettered messages and a drain over 200\,s, the runs that most
 likely waited for reconciliation; it is inferred from those two measures,
 not read from the reconciliation counter.
 Each cell gives the median and range across three runs.
+Table~\ref{tab:results-overload} then gives the backlog that each of the three
+event-driven designs built during the load.
 
 \begin{table}[tbp]
 \centering
-\footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-overload.tex}}
+\small
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-overload.tex}}
 \caption{Backlog and drain by cell for the three event-driven designs.}
 \label{tab:results-overload}
 \end{table}
@@ -5106,8 +5168,8 @@ the median and range across three runs.
 
 \begin{table}[tbp]
 \centering
-\footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-reliability.tex}}
+\small
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-reliability.tex}}
 \caption{Retries, duplicates, dead letters and reconciliation.}
 \label{tab:results-reliability}
 \end{table}
@@ -5163,8 +5225,8 @@ the synchronous baseline 46\,\%.
 
 \begin{table}[tbp]
 \centering
-\footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-cpu.tex}}
+\small
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-cpu.tex}}
 \caption{CPU use by component during load (\% of host).}
 \label{tab:results-cpu}
 \end{table}
@@ -5180,8 +5242,8 @@ gives the median and range across three runs.
 
 \begin{table}[tbp]
 \centering
-\footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-resources.tex}}
+\small
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-resources.tex}}
 \caption{Backend CPU, memory, database connections and Redis latency.}
 \label{tab:results-resources}
 \end{table}
@@ -5205,9 +5267,9 @@ check passed, so they are whole-broker rates over all queues
 
 Each cell gives the median and range across three official runs.
 
-\begin{table}[H]
+\begin{sidewaystable}
 \centering
-\footnotesize
+\small
 \setlength{\tabcolsep}{3pt}
 \adjustbox{max width=\linewidth}{%
 \begin{tabular}{lrrrrrr}
@@ -5240,7 +5302,7 @@ C4, 4 cons. 400/s & 32 (32--32) & 38 (38--39) & 39 (38--39) & 309 (295--322) & 4
 \end{tabular}}
 \caption{RabbitMQ publish, delivery and ack rates (messages/s).}
 \label{tab:results-broker}
-\end{table}
+\end{sidewaystable}
 
 Four points follow from the table.
 
@@ -5316,14 +5378,14 @@ reconciliation re-triggered 190--971 orders per run, and every one completed.
 At 400/s the event-driven design accepted fewer requests than the synchronous baseline and had a slightly lower median
 API p95 (2,856\,ms versus 2,909\,ms).
 
-\begin{table}[!hb]
+\begin{sidewaystable}
 \centering
-\scriptsize
+\small
 \setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{\input{figures/supplementary/tab-supplementary.tex}}
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-supplementary.tex}}
 \caption{Throughput, stock and latency in the supplementary runs.}
 \label{tab:results-supp}
-\end{table}
+\end{sidewaystable}
 
 Accepted counts the 2xx responses, which equal the orders in the database
 in every run.
@@ -5379,14 +5441,14 @@ also differed. They went from 7,031 to 7,046, from 19,012 to 18,965
 and from 18,250 to 19,055 in those same cells, as recorded in the per-run
 A/B results.
 
-\begin{table}[H]
+\begin{sidewaystable}
 \centering
-\footnotesize
+\small
 \setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{\input{figures/backpressure/tab-backpressure.tex}}
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-backpressure.tex}}
 \caption{Frozen and fixed Process Worker under back-pressure.}
 \label{tab:results-bp}
-\end{table}
+\end{sidewaystable}
 
 The official tables exclude these runs.
 Dead-lettered and back-pressure waits are the Worker's counters over the
@@ -6127,7 +6189,7 @@ counts the cases by area.
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{@{}p{0.42\textwidth}lrr@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}lrr@{}}
 \toprule
 \rowcolor{gray!15} \textbf{AREA} & \textbf{CASES} & \textbf{PASS} & \textbf{NOT RUN} \\
 \midrule
@@ -6162,7 +6224,7 @@ each claim can be traced to its committed evidence.
 \subsection{Tests behind the Order Service}
 
 The Order Service test cases of Section~\ref{sec:order-service} are listed
-below with their results. The early \texttt{OrderProcessed} event that used
+in Table~\ref{tab:trace-order} with their results. The early \texttt{OrderProcessed} event that used
 to be dead-lettered while the order was still \texttt{PendingStock} was
 fixed in Week 9 (TP-M02).
 
@@ -6189,7 +6251,7 @@ TP-A07 & 50 keys $\times$ 4 concurrent requests: exactly 50 orders and Outbox ro
 \subsection{Tests behind the Design Chapter}
 
 The supported failure model in Section~\ref{sec:failure-model} names the
-check behind each failure in words; the table gives the test-case
+check behind each failure in words; Table~\ref{tab:trace-failure-model} gives the test-case
 identifiers. The workflow verifier of the sequence diagrams in
 Chapter~\ref{sec:design} is TP-W04. Clients post and poll through Nginx;
 that hop is exercised by TP-L01 and TP-L04.
@@ -6231,7 +6293,7 @@ result that arrives after \texttt{Completed} is covered by TP-M02.
 
 In Section~\ref{sec:week10}, the failure-handling verifier is TP-F01 and the
 reconciliation verifier is TP-F02. The delivery regressions that still pass
-on the same clone are TP-M01 34/34 and TP-M02 44/44. The table maps each row
+on the same clone are TP-M01 34/34 and TP-M02 44/44. Table~\ref{tab:trace-failure-modes} maps each row
 of Table~\ref{tab:failure-modes} to its test cases.
 
 \begin{table}[H]
@@ -6663,11 +6725,12 @@ drained in 6.2\,s, the final drain took 6.5\,s and recovery 6\,s. The same
 session confirmed the three EC2 fixes of the review's second pass: the
 Worker's metrics answer, Prometheus scrapes all three services, and the queue
 policy and collector work through \texttt{docker exec} without the management
-port.
+port. Table~\ref{tab:overload-local-ec2} compares the runs of the same overload
+plan, locally and on EC2.
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -6730,7 +6793,8 @@ recovery. Every accepted order finished and every validator passed.
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \caption{Run outcomes and recovery counters from the EC2 pilot.}
 \label{tab:pilot-errors}
 \begin{adjustbox}{max width=\linewidth}
@@ -6839,7 +6903,7 @@ The EC2 confirmation summary records these checks.
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\footnotesize
 \caption{EC2 confirmation of the original and revised settings.}
 \label{tab:confirmation}
 \begin{adjustbox}{max width=\linewidth}
@@ -6887,10 +6951,12 @@ Week~14 (Section~\ref{sec:locked}), so its numbers show the shape of each
 configuration, not the final result. The official tables below are filled from
 the Week~14 runs, three repeats per cell, with the locked values. Every pilot
 number comes from the pilot log and its run bundles.
+Table~\ref{tab:pilot-correctness} gives the correctness of each configuration
+in the pilot.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \caption{Correctness by configuration in the Week~13 EC2 pilot.}
 \label{tab:pilot-correctness}
 \begin{adjustbox}{max width=\linewidth}
@@ -6908,11 +6974,11 @@ C4 & 9 & 9 of 9 & 51,395 & 0 & 0 & 1--5 \\
 \end{table}
 
 The validator's checks supply the Oversold and Lost counts
-(Section~\ref{sec:week8}). Every pilot run passed.
+(Section~\ref{sec:week8}). Every pilot run passed. Table~\ref{tab:pilot-latency} gives the throughput and latency of each pilot run.
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\footnotesize
 \caption{Throughput and latency in the Week~13 EC2 pilot.}
 \label{tab:pilot-latency}
 \begin{adjustbox}{max width=\linewidth}
@@ -6948,11 +7014,12 @@ C4, 4 repl. & 400 & 295.0 & 4,284 & 5,881 / 7,926 & 1,848 & 3,148 & 3,344 & 94.1
 Each row gives one pre-fix run with 60\,s of open-loop load. HTTP is the
 client latency of 2xx submissions (ms), and E2E is the time from acceptance
 to completion (s). The synchronous baseline (C1) has no E2E stage.
-Percentiles are nearest-rank.
+Percentiles are nearest-rank. Table~\ref{tab:pilot-resource} gives the peak CPU
+of each container during the pilot runs.
 
 \begin{table}[tbp]
 \centering
-\scriptsize
+\footnotesize
 \caption{EC2 pilot peak container CPU (\% of one core).}
 \label{tab:pilot-resource}
 \begin{adjustbox}{max width=\linewidth}
@@ -7027,7 +7094,7 @@ supplementary runs only.
 \begin{table}[H]
 \centering
 \small
-\input{figures/supplementary/tab-supp-anchor.tex}
+\input{figures/layout/tab-supp-anchor.tex}
 \caption{Event-driven design comparison across the two host pairs.}
 \label{tab:supp-anchor}
 \end{table}
@@ -7348,7 +7415,7 @@ that support the claims in the experiment chapters.
 
 \begin{table}[H]
 \centering
-\scriptsize
+\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\textwidth}l>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{CLAIM} & \textbf{CASE} & \textbf{EVIDENCE} \\

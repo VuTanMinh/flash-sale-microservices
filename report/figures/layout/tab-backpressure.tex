@@ -1,0 +1,14 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+\rowcolor{gray!15} \textbf{CELL} & \textbf{WORKER} & \textbf{DEAD-LETTERED} & \textbf{\stk{BACK-PRESSURE}{WAITS}} & \textbf{RECONCILIATION} & \textbf{DRAIN (s)} & \textbf{\stk{99\,\%}{DONE (s)}} & \textbf{\stk{COMPLETION}{P95 (s)}} & \textbf{CHECKS} \\
+\midrule
+C3, 200/s & frozen & \stk{6}{(5--11)} & not exported & \stk{6}{(5--11)} & \stk{321}{(308--326)} & \stk{43}{(42--48)} & \stk{59.7}{(59.2--63.3)} & 3/3 \\
+C3, 200/s & fix & 0 & \stk{210}{(209--276)} & 0 & \stk{36}{(33--43)} & 51 [1 of 3] & \stk{61.6}{(58.5--65.3)} & 3/3 \\
+\addlinespace[2pt]
+C3, 400/s & frozen & \stk{3}{(0--9)} & not exported & \stk{3}{(0--9)} & \stk{320}{(21--323)} & \stk{43}{(32--44)} & \stk{59.8}{(56.3--60.9)} & 3/3 \\
+C3, 400/s & fix & 0 & \stk{212}{(209--230)} & 0 & \stk{32}{(32--37)} & 43 [1 of 3] & \stk{61.3}{(61.2--62.2)} & 3/3 \\
+\addlinespace[2pt]
+C4, 400/s & frozen & \stk{7}{(0--8)} & not exported & \stk{7}{(0--8)} & \stk{318}{(25--321)} & \stk{39}{(30--44)} & \stk{59.6}{(59.3--59.9)} & 3/3 \\
+C4, 400/s & fix & 0 & \stk{214}{(181--230)} & 0 & \stk{36}{(29--38)} & 41 (38--44) [2 of 3] & \stk{62.2}{(59.9--62.5)} & 3/3 \\
+\bottomrule
+\end{tabular}
