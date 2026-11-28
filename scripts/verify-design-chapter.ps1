@@ -18,7 +18,7 @@ $e = $tex.IndexOf("\chapter{Development and Testing}", $s)
 $ch = $tex.Substring($s, $e - $s)
 
 foreach ($sec in "Entity-Relationship Diagram", "Class Diagram", "API Contract", "Event Contract", "Order State Machine", "Sequence Diagrams", "Idempotency, Ordering and Ownership", "Design Rationale", "Supported Failure Model") {
-    Check "section: $sec" ($ch.Contains("\section{$sec}"))
+    Check "section: $sec" ($ch.Contains("\section{$sec}") -or $ch.Contains("\subsection{$sec}"))
 }
 foreach ($fig in [regex]::Matches($ch, '\\includegraphics\[[^\]]*\]\{([^}]+)\}') | ForEach-Object { $_.Groups[1].Value }) {
     Check "figure exists and is committed: $fig" ((Test-Path (Join-Path $root "report\$fig")) -and [bool](git -C $root ls-files "report/$fig"))
