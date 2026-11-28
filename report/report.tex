@@ -251,9 +251,9 @@ single PostgreSQL database.
 
 The system is written in .NET with the ABP framework and consists of an Order
 Service, an Inventory Service and a Process Worker that communicate through
-the RabbitMQ message broker. An order is accepted quickly and stored together
-with its outgoing event using the Transactional Outbox pattern, so that no
-accepted order can be lost between the database and the broker. Stock is
+the RabbitMQ message broker. An accepted order is stored together
+with its outgoing event using the Transactional Outbox pattern, so that it
+cannot be lost between the database and the broker. Stock is
 reserved atomically in Redis by a single Lua script, duplicate messages are
 recognised and ignored, and bounded retries, dead-letter queues and a
 reconciliation job make sure that every accepted order reaches a final state
@@ -272,7 +272,7 @@ server, the synchronous design answered faster and completed more orders per
 second, while the event-driven design accepted every incoming request but
 completed orders more slowly and used about twice the CPU per order. Load
 shedding kept the system stable under overload, and adding Inventory Service
-instances on the same server brought no extra capacity. The project
+replicas on the same server brought no extra capacity. The project
 contributes a working reference implementation with 119 automated unit tests,
 a reproducible experiment procedure, and a measured answer to when an
 event-driven design is worth its cost: on small hardware its value is the
