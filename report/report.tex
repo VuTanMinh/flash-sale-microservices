@@ -601,61 +601,323 @@ application framework, data stores and message broker, then covers the
 gateway and monitoring tools. It closes with the tools used to deploy the
 system and generate the test workload.
 
-\paragraph{ABP Framework 10.6 on .NET 10.} The brief requires ABP, an application
-framework on the .NET runtime. The project uses its module wiring, EF Core
-integration and hosting. The
-\texttt{app-nolayers} template keeps each service's codebase proportional to its
-size~\cite{abp-docs,dotnet10}. ABP's
-own RabbitMQ event bus (\texttt{Volo.Abp.\allowbreak EventBus.\allowbreak RabbitMQ}) is
-\emph{not} used: messaging goes through \texttt{RabbitMQ.Client} 7.1.2
-directly, because the design needs per-message publisher confirms and plain
-(non-enveloped) JSON messages per event, which the implementation sections
-explain~\cite{rmq-dotnet}.
+\subsection{ABP Framework on .NET 10}
 
-\paragraph{PostgreSQL 16.} PostgreSQL is the relational database for durable orders, Outbox and Inbox records. The Transactional Outbox needs the business write and the event
-write to commit in one ACID transaction, so the chosen engine must support transactions across those records. This
-project uses a single relational instance with a schema and a database
-account per service (schema-per-service, with a shared physical database).
-It also hosts the
-synchronous PostgreSQL baseline's conditional atomic
-update~\cite{pg-isolation,pg-locking}.
+ABP Framework 10.6 is an application framework built on ASP.NET Core and the
+.NET 10 runtime. It supplies the module wiring, EF Core integration and hosting
+conventions used by Order Service and Inventory Service~\cite{abp-docs,dotnet10}.
 
-\paragraph{Redis Stack with Lua.} Redis is an in-memory data store for available inventory and the
-reservation-level duplicate set. Its Lua execution model allows the
-reservation to complete in one operation. The script \texttt{reserve.lua} checks
-idempotency, checks stock, decrements and records the result atomically,
-in one script call, which Redis runs atomically~\cite{redis-lua,redis-eval}.
-The services access Redis through \texttt{Stack\allowbreak Exchange.\allowbreak Redis}.
-RedisInsight (bundled with Redis Stack) is for inspection only. Redis Stack is the local development image; the EC2 runs use the plain \texttt{redis:7.4.7} image, which runs the same script.
+An ABP module declares its dependencies with \texttt{DependsOn}. At startup,
+ABP loads those modules and lets each configure the host's dependency injection
+container. The container then provides registered dependencies to application
+classes. A module also registers its EF Core database context and selects a provider.
+Classes receive the context through dependency injection.
 
-\paragraph{RabbitMQ vs.\ Kafka.} RabbitMQ is a message broker. Its facilities for this workload include routed queues per
-consumer, publisher confirms, bounded retry, dead-lettering and bounded
-queues with an overflow policy for load shedding. Historical log replay,
-Kafka's main advantage, is not part of the research
-scope~\cite{rmq-confirms,rmq-dlx,rmq-maxlength}.
+The project brief requires ABP. Compared with plain ASP.NET Core, it adds
+module composition and conventions for configuring EF Core and the host. The
+\texttt{app-nolayers} template groups the code in one project per application,
+keeping each service's codebase proportional to its size~\cite{abp-docs,dotnet10}.
+The project uses \texttt{RabbitMQ.Client} 7.1.2 directly for per-message
+publisher confirms and plain (non-enveloped) JSON messages per event, so the
+ABP RabbitMQ event bus (\texttt{Volo.Abp.\allowbreak EventBus.\allowbreak RabbitMQ})
+is unused. The implementation sections explain that integration~\cite{rmq-dotnet}.
 
-\paragraph{Nginx.} Nginx is the reverse proxy, entry point and first load-shedding layer (\texttt{limit\_req}
-rate limiting~\cite{nginx-limit-req}). Its routing and rate limiting cover
-the needs of the single-host deployment without a full API gateway.
+For example, Inventory Service's \texttt{Program.cs} selects Autofac,
+adds \texttt{InventoryServiceModule} to the host and initializes it at startup.
+\texttt{InventoryServiceModule.cs} declares the ABP PostgreSQL module as a
+dependency, registers \texttt{InventoryServiceDbContext} and selects Npgsql.
 
-\paragraph{Serilog, prometheus-net, Prometheus, Grafana.} Serilog writes structured JSON logs with correlation, order and message IDs
-for individual traces. The \texttt{prometheus-net} library exports service
-metrics, Prometheus scrapes them, and Grafana presents the time series. The
-combination supports inspection of individual orders and aggregate behaviour.
+\subsection{PostgreSQL 16}
 
-\paragraph{Docker Compose.} Docker Compose defines and runs the PostgreSQL, Redis, RabbitMQ, Nginx and
-monitoring containers. It provides a repeatable way to start these dependencies
-on the developer machine and the EC2 host from Compose configuration.
+PostgreSQL 16 is the relational database for durable orders, Outbox and Inbox
+records. The project uses schema-per-service for the business tables, with a
+schema and a database account for each database-backed service on one shared
+physical database.
 
-\paragraph{Terraform and AWS EC2.} AWS EC2 supplies the virtual machines. The brief requires one EC2 instance for
-the system under test. Terraform describes the infrastructure as code. It
-creates that host and a
-separate JMeter host reproducibly and removes them again
+PostgreSQL uses multiversion concurrency control (MVCC) to determine which
+row versions are visible to a statement. At the default Read Committed
+isolation level, each statement sees a snapshot of committed data as of its
+start. Concurrent updates to the same inventory row still serialize through
+row-level locking. A waiting update rechecks its condition against the updated
+row once the first transaction commits, so a conditional decrement can refuse
+a reservation when the last unit has just been taken~\cite{pg-isolation,pg-locking}.
+
+The deciding requirement was an ACID transaction spanning the business
+write and the corresponding Outbox or Inbox row. MySQL with a transactional
+engine could also meet that requirement. A document store would need to
+provide equivalent atomicity across the records if they were stored as
+separate documents. PostgreSQL supports these transactions and gives the
+synchronous baseline a conditional atomic update with well-defined isolation
+and locking behaviour~\cite{pg-isolation,pg-locking}.
+
+In \texttt{OrdersController.cs}, the order and its \texttt{OrderPlaced} Outbox
+row are committed together by one EF Core \texttt{SaveChangesAsync} call.
+In \texttt{BaselineOrdersController.cs}, the synchronous baseline uses
+\texttt{UPDATE} with \texttt{stock >= 1} and \texttt{RETURNING stock} to
+decrement stock only when a unit is available.
+\texttt{infra/initdb/\allowbreak 01-create-service-roles.sql} creates the
+\texttt{order\_service} and \texttt{inventory\_service} schemas and assigns
+each to its own database role.
+
+\subsection{Redis Stack with Lua}
+
+Redis is an in-memory data store. Inventory Service uses it for available
+inventory and the reservation-level duplicate set, accessing it through
+\texttt{StackExchange.Redis}. Redis Stack is the local development image and
+its bundled RedisInsight is used for inspection only. The EC2 runs use the
+plain \texttt{redis:7.4.7} image, which runs the same Lua script.
+
+Redis executes commands on its main thread. A Lua script runs there as one
+atomic operation, so other clients' commands cannot interleave with its
+reads and writes. Keeping the checks and updates in a single script call
+lets the service decrement stock and record the order ID in the duplicate
+set before another reservation can see the stock~\cite{redis-lua,redis-eval}.
+
+The synchronous baseline already performs safe reservations with a conditional
+PostgreSQL update and a row lock. Redis with Lua was chosen for the
+event-driven design because the reservation can operate on in-memory keys
+in one server call, outside the database transaction that records durable
+business and messaging data. This moves the hot stock check and decrement
+off the PostgreSQL inventory row~\cite{redis-lua,redis-eval}.
+
+\texttt{InventoryReservationService.cs} calls \texttt{ScriptEvaluateAsync}
+with the product's stock key, processed-order set and sale-open marker, and
+passes the order ID as an argument. Figure~\ref{fig:tech-redis-lua} follows
+the checks in \texttt{scripts/redis/reserve.lua} in execution order.
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tikzpicture}[
+      font=\small,
+      stepbox/.style={draw,rounded corners,align=center,minimum width=6.0cm,minimum height=0.77cm},
+      result/.style={draw,rounded corners,align=center,minimum width=2.8cm,minimum height=0.65cm}]
+    \node[stepbox] (call) at (0,0) {One atomic Redis call to \texttt{reserve.lua}};
+    \node[stepbox] (duplicate) at (0,-1.2)
+      {\texttt{SISMEMBER}: Is the order ID in the set?};
+    \node[stepbox] (open) at (0,-2.65)
+      {\texttt{EXISTS}: Is there a sale-open marker?};
+    \node[stepbox] (stock) at (0,-4.1)
+      {\texttt{GET} and \texttt{tonumber}: Is stock\\missing, non-numeric or at most zero?};
+    \node[stepbox] (write) at (0,-5.55)
+      {\texttt{DECR} stock by one, then\\\texttt{SADD} the order ID to the set};
+    \node[result] (ok) at (0,-6.65) {\texttt{RESERVED}};
+    \node[result] (dup) at (5.25,-1.2) {\texttt{DUPLICATE}};
+    \node[result] (closed) at (5.25,-2.65) {\texttt{NOT\_OPEN}};
+    \node[result] (rejected) at (5.25,-4.1) {\texttt{REJECTED}};
+    \draw[->] (call) -- (duplicate);
+    \draw[->] (duplicate) -- node[right] {No} (open);
+    \draw[->] (duplicate.east) -- node[above] {Yes} (dup.west);
+    \draw[->] (open) -- node[right] {Yes} (stock);
+    \draw[->] (open.east) -- node[above] {No} (closed.west);
+    \draw[->] (stock) -- node[right] {No} (write);
+    \draw[->] (stock.east) -- node[above] {Yes} (rejected.west);
+    \draw[->] (write) -- (ok);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{The checks made by one atomic reserve.lua call.}
+  \label{fig:tech-redis-lua}
+\end{figure}
+The duplicate check comes first, so a redelivered order that already holds
+a unit still returns \texttt{DUPLICATE} if the sale marker is absent. Only
+the path to \texttt{RESERVED} changes the stock and the set.
+
+\subsection{RabbitMQ}
+
+RabbitMQ is the project's message broker. It carries order, stock and
+processing events between Order Service, Inventory Service and the Process
+Worker, allowing each service to handle its part of an order asynchronously.
+
+Publishers send a message with a routing key to an exchange. A direct
+exchange sends a copy to each queue whose binding key exactly matches that
+routing key. A publisher confirm reports the broker's handling of the
+publication, while a consumer acknowledgement reports that a delivery can
+be removed from its queue. Consumers can reject a delivery without requeueing
+it, allowing a dead-letter exchange to route it to a dead-letter queue
+(DLQ). A queue length limit bounds messages waiting for delivery, and the
+overflow policy determines what happens when another publication would
+exceed that limit~\cite{rmq-confirms,rmq-dlx,rmq-maxlength}.
+
+RabbitMQ was chosen for its routed queues per consumer, publisher confirms
+and dead-lettering, which support the project's bounded retry and failure
+handling. Bounded queues with an overflow policy also support load
+shedding~\cite{rmq-confirms,rmq-dlx,rmq-maxlength}. Apache Kafka's retained log
+is valuable when consumers need historical replay. The project needs to
+handle outstanding deliveries and retries, and historical log replay is
+outside the research scope~\cite{kafka-intro}.
+
+The services' \texttt{RabbitMqOptions.cs} files name the exchanges and queues.
+\texttt{OrderPlacedConsumer}, \texttt{StockResultConsumer},
+\texttt{OrderProcessedConsumer}, \texttt{StockReservedConsumer} and
+\texttt{OrderProcessingStartedConsumer} declare the bindings and configure
+\texttt{x-dead-letter-exchange} on their input queues.
+Figure~\ref{fig:tech-rabbitmq} shows the publishers, the main queue bindings
+and where terminal failures are dead-lettered.
+\begin{figure}[H]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tikzpicture}[
+      font=\small,
+      box/.style={draw,rounded corners,align=center,inner sep=4pt},
+      inputqueue/.style={box,minimum width=6.25cm,minimum height=0.94cm},
+      dlq/.style={box,text width=4.65cm,minimum height=2.17cm}]
+    \node[box] (order) at (-5,0) {Order Service\\Outbox publisher};
+    \node[box] (inventory) at (0,0) {Inventory Service\\Outbox publisher};
+    \node[box] (worker) at (5,0) {Process Worker\\event publishers};
+    \node[box] (exchange) at (0,-1.45)
+      {Direct exchange \texttt{flashsale.order.exchange}\\Routing keys are event type names};
+    \draw[->] (order.south) |- (exchange.west);
+    \draw[->] (inventory) -- (exchange);
+    \draw[->] (worker.south) |- (exchange.east);
+
+    \node[inputqueue] (placed) at (-3.75,-2.95)
+      {\texttt{OrderPlaced}\\Inventory Service};
+    \node[inputqueue] (workerreserved) at (3.75,-2.95)
+      {\texttt{ProcessWorker.StockReserved}\\Process Worker (key \texttt{StockReserved})};
+    \node[inputqueue] (reserved) at (-3.75,-4.1)
+      {\texttt{StockReserved}\\Order Service};
+    \node[inputqueue] (rejected) at (3.75,-4.1)
+      {\texttt{StockRejected}\\Order Service};
+    \node[inputqueue] (started) at (-3.75,-5.25)
+      {\texttt{OrderProcessingStarted}\\Order Service};
+    \node[inputqueue] (processed) at (3.75,-5.25)
+      {\texttt{OrderProcessed}\\Order Service};
+    \draw (exchange.south) -- (0,-5.25);
+    \foreach \queue/\level in {placed/2.95,reserved/4.1,started/5.25}
+      \draw[->] (0,-\level) -- (\queue.east);
+    \foreach \queue/\level in {workerreserved/2.95,rejected/4.1,processed/5.25}
+      \draw[->] (0,-\level) -- (\queue.west);
+
+    \node[align=center] at (0,-6.15)
+      {Main queue names match their keys except where shown.\\
+       Load-shedding design: \texttt{max-length} with \texttt{reject-publish}.};
+    \node[box] (dlx) at (0,-7.2) {Direct dead-letter exchange \texttt{flashsale.dlx}};
+    \foreach \queue/\level in {placed/2.95,reserved/4.1,started/5.25}
+      \draw[dashed] (\queue.west) -- (-7.25,-\level);
+    \foreach \queue/\level in {workerreserved/2.95,rejected/4.1,processed/5.25}
+      \draw[dashed] (\queue.east) -- (7.25,-\level);
+    \draw[dashed,->] (-7.25,-2.95) |- (dlx.west);
+    \draw[dashed,->] (7.25,-2.95) |- (dlx.east);
+    \node[dlq] (inventorydlq) at (-5,-9.1)
+      {Inventory Service DLQ\\\texttt{OrderPlaced.dlq}};
+    \node[dlq] (orderdlq) at (0,-9.1)
+      {Order Service DLQs\\
+       \texttt{StockReserved.dlq}\\
+       \texttt{StockRejected.dlq}\\
+       \texttt{OrderProcessingStarted.dlq}\\
+       \texttt{OrderProcessed.dlq}};
+    \node[dlq] (workerdlq) at (5,-9.1)
+      {Process Worker DLQ\\\texttt{ProcessWorker.}\\\texttt{StockReserved.dlq}};
+    \draw[->] (dlx.south) -- (orderdlq.north);
+    \draw[->] (0,-7.68) -| (inventorydlq.north);
+    \draw[->] (0,-7.68) -| (workerdlq.north);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \caption{RabbitMQ exchanges, queues and dead-lettering in this system.}
+  \label{fig:tech-rabbitmq}
+\end{figure}
+The two \texttt{StockReserved} bindings give Order Service and the Process
+Worker independent copies. The dashed paths lead to the shared dead-letter
+exchange. The Worker's queue overrides \texttt{x-dead-letter-routing-key}
+so its failed deliveries reach only its own DLQ. In the load-shedding design,
+\texttt{scripts/set-queue-bounds.ps1} applies \texttt{max-length} and
+\texttt{reject-publish} to the six main queues.
+
+\subsection{Nginx}
+
+Nginx is a web server used here as a reverse proxy. It is the entry point
+for order traffic and the first load-shedding layer. Its \texttt{limit\_req}
+module controls the rate of requests forwarded to the Order
+Service~\cite{nginx-limit-req}.
+
+For a single-host deployment, the project needed upstream routing and a
+configurable request-rate limit. Nginx supplies both in one proxy
+configuration, so a full API gateway would add another set of features to
+configure for the same traffic policy~\cite{nginx-limit-req}.
+
+In \texttt{infra/nginx.conf}, a map gives both the default and synchronous
+order creation routes the same per-client rate-limit bucket. \texttt{limit\_req} uses the configured
+burst allowance and returns HTTP 429 for excess requests. Order-status
+GET requests pass through the proxy without entering that bucket.
+
+\subsection{Serilog, prometheus-net, Prometheus and Grafana}
+
+Serilog writes structured JSON logs with correlation, order and message IDs
+for tracing individual orders. The \texttt{prometheus-net} library exports
+service metrics, Prometheus scrapes those metrics, and Grafana displays the
+resulting time series. Together they support inspection of individual
+orders and aggregate behaviour~\cite{serilog,prometheus-overview,grafana-docs}.
+
+The project chose self-hosted monitoring over a hosted monitoring service
+so Prometheus and Grafana could run in the same Docker Compose stack locally
+and on EC2. The JSON logs can be read by order and message ID, and the
+dashboards cover the aggregate measurements, which together meet the
+experiment's needs without operating a separate log-search
+stack~\cite{serilog,prometheus-overview,grafana-docs}.
+
+For example, the services' \texttt{Program.cs} files configure Serilog's
+\texttt{CompactJsonFormatter}, and \texttt{scripts/trace-order.ps1} uses the
+IDs to link events across services. \texttt{infra/prometheus.yml} and
+\texttt{infra/prometheus.ec2.yml} configure the local and EC2 scrape targets.
+The dashboard in \texttt{infra/grafana-dashboards/\allowbreak flashsale-demo.json}
+graphs the rate of accepted orders using the
+\texttt{flashsale\_orders\_accepted\_total} counter.
+
+\subsection{Docker Compose}
+
+Docker Compose defines and runs multi-container applications from a YAML
+file. In this project it defines the PostgreSQL, Redis, RabbitMQ, Nginx and
+monitoring containers and provides a repeatable way to start them on the
+developer machine and the EC2 host~\cite{docker-compose}.
+
+Each environment runs on one host, so one Compose YAML file per environment
+is enough to bring up its containers together. Kubernetes provides cluster
+orchestration, which would require operating a cluster for a deployment
+that fits on one machine~\cite{docker-compose,k8s-overview}.
+
+\texttt{infra/docker-compose.yml} defines the local dependencies and
+monitoring containers. The EC2 file, \texttt{infra/docker-compose.ec2.yml},
+defines those dependencies along with the Order Service, Inventory Service
+and Process Worker containers on the backend host.
+
+\subsection{Terraform and AWS EC2}
+
+AWS EC2 supplies the virtual machines, and the project brief requires one
+EC2 instance for the system under test. A separate instance runs JMeter.
+Terraform describes these resources as code so the experiment infrastructure
+can be created and removed repeatably
 (Section~\ref{sec:ec2-deployment})~\cite{terraform,aws-m7i}.
 
-\paragraph{Apache JMeter.} JMeter is the load generator. It simulates concurrent clients through the
-order and status APIs~\cite{jmeter-components}. It runs on a separate machine so it
-does not compete with the system under test.
+Creating the instances by hand in the AWS console would entail repeating
+the same configuration and cleanup for each deployment. Terraform keeps
+the instance settings in versioned configuration and uses the same resource
+definitions for provisioning and teardown~\cite{terraform,aws-m7i}.
+
+\texttt{infra/terraform/main.tf} declares separate \texttt{aws\_instance}
+resources named \texttt{backend} and \texttt{jmeter}. Their instance types
+are configurable through the variables declared in
+\texttt{infra/terraform/variables.tf}.
+
+\subsection{Apache JMeter}
+
+Apache JMeter generates HTTP load by simulating concurrent clients that
+submit orders and query order status~\cite{jmeter-components}. It runs on
+a separate machine so the load generator and the system under test
+do not compete for compute resources.
+
+The project used JMeter's scheduled thread groups and Constant Throughput
+Timers to set a target arrival rate for each stage and vary the number of
+client threads. The plan's open-model mode submits orders without waiting
+for them to reach a terminal state, with enough threads needed to sustain
+the target rate. Alternatives such as k6 also support arrival-rate
+workloads. JMeter was selected because these components could express
+both the staged submission workload and the status-polling scenario in one
+reusable test plan~\cite{jmeter-components,k6-docs}.
+
+\texttt{tests/jmeter/workload.jmx} defines five parameterized stage thread
+groups with a Constant Throughput Timer per stage.
+\texttt{-Jmode=open} submits orders without status polling. In the default
+\texttt{-Jmode=poll} mode, the same plan can follow an accepted order through
+the status API until a terminal state or the polling limit is reached.
 
 \section{Theoretical Principles and Models}
 
@@ -5376,11 +5638,21 @@ Constant Throughput Timer.
 \url{https://jmeter.apache.org/usermanual/component_reference.html#Constant_Throughput_Timer}.
 Accessed 5~November 2026.
 
+\bibitem{kafka-intro}
+Apache Software Foundation.
+\newblock \emph{Introduction (Apache Kafka)}.
+\newblock \url{https://kafka.apache.org/intro}. Accessed 28~November 2026.
+
 \bibitem{dean-tail}
 J.~Dean and L.~A. Barroso.
 \newblock The tail at scale.
 \newblock \emph{Communications of the ACM}, 56:74--80, 2013.
 \newblock \url{https://research.google/pubs/the-tail-at-scale/}. Accessed 7~November 2026.
+
+\bibitem{docker-compose}
+Docker.
+\newblock \emph{Docker Compose}.
+\newblock \url{https://docs.docker.com/compose/}. Accessed 28~November 2026.
 
 \bibitem{sre-overload}
 A.~Forero~Cuervo.
@@ -5389,6 +5661,16 @@ A.~Forero~Cuervo.
 O'Reilly Media, online edition 2017.
 \newblock \url{https://sre.google/sre-book/handling-overload/}. Accessed
 5~November 2026.
+
+\bibitem{grafana-docs}
+Grafana Labs.
+\newblock \emph{Grafana OSS and Enterprise}.
+\newblock \url{https://grafana.com/docs/grafana/latest/}. Accessed 28~November 2026.
+
+\bibitem{k6-docs}
+Grafana Labs.
+\newblock \emph{Grafana k6}.
+\newblock \url{https://grafana.com/docs/k6/latest/}. Accessed 28~November 2026.
 
 \bibitem{terraform}
 HashiCorp.
@@ -5426,6 +5708,11 @@ G.~Hohpe and B.~Woolf.
 \newblock Idempotent Receiver.
 \newblock \url{https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html}.
 Accessed 5~November 2026.
+
+\bibitem{k8s-overview}
+The Kubernetes Authors.
+\newblock \emph{Overview}.
+\newblock \url{https://kubernetes.io/docs/concepts/overview/}. Accessed 28~November 2026.
 
 \bibitem{kleppmann-ddia}
 M.~Kleppmann.
@@ -5470,6 +5757,11 @@ PostgreSQL Global Development Group.
 \newblock \emph{PostgreSQL 16 Documentation}, SELECT (the locking clause).
 \newblock \url{https://www.postgresql.org/docs/16/sql-select.html}. Accessed
 5~November 2026.
+
+\bibitem{prometheus-overview}
+Prometheus Authors.
+\newblock \emph{Overview}.
+\newblock \url{https://prometheus.io/docs/introduction/overview/}. Accessed 28~November 2026.
 
 \bibitem{rmq-confirms}
 RabbitMQ.
@@ -5529,6 +5821,11 @@ B.~Schroeder, A.~Wierman, and M.~Harchol-Balter.
 \newblock In \emph{Proceedings of the 3rd USENIX Symposium on Networked
 Systems Design and Implementation (NSDI~'06)}, 2006.
 \newblock \url{https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale}. Accessed 7~November 2026.
+
+\bibitem{serilog}
+Serilog Contributors.
+\newblock \emph{Serilog: simple .NET logging with fully-structured events}.
+\newblock \url{https://serilog.net/}. Accessed 28~November 2026.
 
 \bibitem{welsh-seda}
 M.~Welsh, D.~Culler, and E.~Brewer.
