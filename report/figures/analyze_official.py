@@ -57,8 +57,10 @@ else:
     out = os.path.join(here, "official")
 os.makedirs(out, exist_ok=True)
 
+# Figures are drawn about 7 to 7.6 in wide and placed at the text width (6.3 in), so these sizes print at
+# about 9 to 10 pt in the report.
 plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "axes.labelsize": 11,
-                     "xtick.labelsize": 10, "ytick.labelsize": 10, "legend.fontsize": 9,
+                     "xtick.labelsize": 10.5, "ytick.labelsize": 10.5, "legend.fontsize": 10.5,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": "#8a8a85", "axes.labelcolor": "#2b2b29",
                      "xtick.color": "#5c5b56", "ytick.color": "#5c5b56", "text.color": "#2b2b29"})
@@ -669,7 +671,7 @@ def style(ax):
 
 rates = [50, 100, 200, 400]
 # 1. API latency p95 per cell: each run a point, the median a line (log scale: values span 10 ms to seconds)
-fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.8), sharey=True)
 for ax, (fld, title) in zip(axes, [("api_p50", "API latency p50"), ("api_p95", "API latency p95")]):
     for i, (cfg, n, lab, col, mk) in enumerate(SERIES):
         xs, meds = [], []
@@ -691,11 +693,11 @@ for ax, (fld, title) in zip(axes, [("api_p50", "API latency p50"), ("api_p95", "
     style(ax)
 axes[0].set_ylabel("ms (log scale)")
 handles, labels = axes[0].get_legend_handles_labels()
-fig.legend(handles, labels, loc="lower center", ncol=6, frameon=False, bbox_to_anchor=(0.5, -0.06))
+fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.16))
 save(fig, "fig-latency")
 
 # 2. C4 replicas: completed throughput, drain, host CPU against the replica count
-fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
+fig, axes = plt.subplots(1, 3, figsize=(7.4, 3.3))
 rate_cols = {50: "#2a78d6", 100: "#eb6834", 200: "#1baf7a", 400: "#eda100"}
 rate_mk = {50: "o", 100: "s", 200: "^", 400: "D"}
 for ax, (fld, title, unit) in zip(axes, [("accepted_per_s", "Accepted orders", "orders/s"),
@@ -719,7 +721,8 @@ for ax, (fld, title, unit) in zip(axes, [("accepted_per_s", "Accepted orders", "
     ax.set_title(title)
     style(ax)
 handles, labels = axes[0].get_legend_handles_labels()
-fig.legend(handles, labels, title="Requested rate", loc="center right", frameon=False, bbox_to_anchor=(1.08, 0.5))
+fig.legend(handles, labels, title="Requested rate", loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.2))
+fig.tight_layout()
 save(fig, "fig-replicas")
 
 
@@ -742,7 +745,7 @@ def per_second(jtl):
 
 
 picks =[("C2", 1, 200), ("C3", 1, 400)]
-fig, axes = plt.subplots(2, 2, figsize=(11, 6), sharex="col")
+fig, axes = plt.subplots(2, 2, figsize=(7.6, 5.8), sharex="col")
 for col_i, key in enumerate(picks):
     r = [x for x in cells[key] if x["rep"] == 1][0]
     acc, ref = per_second(r["_jtl"])
@@ -751,10 +754,9 @@ for col_i, key in enumerate(picks):
     xs = sorted(set(acc) | set(ref))
     ax.plot([x - start for x in xs], [acc.get(x, 0) for x in xs], color="#2a78d6", linewidth=1.6, label="Accepted (2xx)")
     ax.plot([x - start for x in xs], [ref.get(x, 0) for x in xs], color="#eb6834", linewidth=1.6, label="Refused (429/503)")
-    ax.set_title(f"{label(key[0], key[1])} at {key[2]}/s, repeat 1: responses per second")
+    ax.set_title(f"{label(key[0], key[1])} at {key[2]}/s, repeat 1:\nresponses per second")
     ax.set_ylabel("per second")
     style(ax)
-    ax.legend(frameon=False, loc="upper right")
     ax = axes[1][col_i]
     q = r["_series"].get("orderplaced", {})
     ts = sorted(q)
@@ -763,11 +765,15 @@ for col_i, key in enumerate(picks):
     ts2 = sorted(ob)
     ax.plot([to_epoch(t) - start for t in ts2], [ob[t] for t in ts2], color="#e87ba4", linewidth=1.6, label="Outbox unpublished")
     ax.axvline(r["duration_s"], color="#8a8a85", linewidth=1, linestyle="--")
-    ax.text(r["duration_s"], ax.get_ylim()[1] * 0.95, " load ends", color="#5c5b56", fontsize=9, va="top")
+    ax.text(r["duration_s"], ax.get_ylim()[1] * 0.95, "load ends ", color="#5c5b56", fontsize=10.5, va="top", ha="right")
     ax.set_xlabel("seconds from the first submission")
     ax.set_ylabel("messages / rows")
     style(ax)
-    ax.legend(frameon=False, loc="upper right")
+# one legend for all four panels, below them, so that no key covers a curve
+h0, l0 = axes[0][0].get_legend_handles_labels()
+h1, l1 = axes[1][0].get_legend_handles_labels()
+fig.legend(h0 + h1, l0 + l1, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.01), fontsize=10)
+fig.tight_layout(rect=(0, 0.06, 1, 1))
 save(fig, "fig-timeline")
 # 4. recovery after overload: the 200 and 400/s cells of C2 to C4 (every one offers
 #    more than the backend completes, about 50-66 orders/s). Time to stable is the
@@ -788,29 +794,43 @@ lines += [r"\bottomrule", r"\end{tabular}"]
 open(os.path.join(out, "tab-recovery.tex"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
 
 panels = [("unfinished", 1, "Unfinished orders"), ("outbox", 2, "Unpublished Outbox rows"), ("queues", 3, "Messages in main queues")]
-fig, axes = plt.subplots(len(rec_keys), 3, figsize=(7.4, 1.18 * len(rec_keys) + 0.8), sharex=True, sharey="col")
 rep_cols = {1: "#2a78d6", 2: "#eb6834", 3: "#1baf7a"}
-for j, k in enumerate(rec_keys):
-    for r in sorted(cells[k], key=lambda x: x["rep"]):
-        pts = [p for p in r["_recovery"] if -5 <= p[0] <= 360]
-        for i, (_, idx, _) in enumerate(panels):
-            xs = [p[0] for p in pts if p[idx] is not None]
-            ys = [p[idx] for p in pts if p[idx] is not None]
-            axes[j][i].plot(xs, ys, color=rep_cols[r["rep"]], linewidth=1.2,
-                            linestyle="--" if r["waited_reconciliation"] else "-")
-    axes[j][0].set_ylabel(f"{label(k[0], k[1])}\n{k[2]}/s", fontsize=8, rotation=0, ha="right", va="center")
-    for i in range(3):
-        style(axes[j][i])
-        axes[j][i].axvline(300, color="#c3c2b7", linewidth=0.8, linestyle=":")
-        axes[j][i].tick_params(labelsize=7)
-for i, (_, _, nm) in enumerate(panels):
-    axes[0][i].set_title(nm, fontsize=9)
-    axes[-1][i].set_xlabel("seconds after the load", fontsize=8)
 from matplotlib.lines import Line2D
-handles = [Line2D([0], [0], color=rep_cols[n], linewidth=1.6, label=f"repeat {n}") for n in (1, 2, 3)] + \
-          [Line2D([0], [0], color="#5c5b56", linewidth=1.6, linestyle="--", label="waited for the 300 s reconciliation"),
-           Line2D([0], [0], color="#c3c2b7", linewidth=1, linestyle=":", label="300 s after the load")]
-fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.01), fontsize=8)
-fig.tight_layout(rect=(0, 0.045, 1, 1))
-save(fig, "fig-recovery")
+
+
+def recovery_figure(keys, name, legend):
+    # Drawn 7.4 in wide and placed at the text width: the 10.5-11 pt text below prints at about 9 pt.
+    fig, axes = plt.subplots(len(keys), 3, figsize=(7.4, 1.4 * len(keys) + 1.0), sharex=True, sharey="col",
+                             squeeze=False)
+    for j, k in enumerate(keys):
+        for r in sorted(cells[k], key=lambda x: x["rep"]):
+            pts = [p for p in r["_recovery"] if -5 <= p[0] <= 360]
+            for i, (_, idx, _) in enumerate(panels):
+                xs = [p[0] for p in pts if p[idx] is not None]
+                ys = [p[idx] for p in pts if p[idx] is not None]
+                axes[j][i].plot(xs, ys, color=rep_cols[r["rep"]], linewidth=1.2,
+                                linestyle="--" if r["waited_reconciliation"] else "-")
+        axes[j][0].set_ylabel(f"{label(k[0], k[1])}\n{k[2]}/s", fontsize=10.5, rotation=0, ha="right", va="center")
+        for i in range(3):
+            style(axes[j][i])
+            axes[j][i].axvline(300, color="#c3c2b7", linewidth=0.8, linestyle=":")
+            axes[j][i].tick_params(labelsize=10)
+    for i, (_, _, nm) in enumerate(panels):
+        axes[0][i].set_title(nm, fontsize=11)
+        axes[-1][i].set_xlabel("seconds after the load", fontsize=10.5)
+    bottom = 0
+    if legend:
+        handles = [Line2D([0], [0], color=rep_cols[n], linewidth=1.6, label=f"repeat {n}") for n in (1, 2, 3)] + \
+                  [Line2D([0], [0], color="#5c5b56", linewidth=1.6, linestyle="--", label="waited for the 300 s reconciliation"),
+                   Line2D([0], [0], color="#c3c2b7", linewidth=1, linestyle=":", label="300 s after the load")]
+        fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.01), fontsize=10.5)
+        bottom = 0.75 / (1.4 * len(keys) + 1.0)
+    fig.tight_layout(rect=(0, bottom, 1, 1))
+    save(fig, name)
+
+
+# the whole set, and the two parts placed in the report (first five cells, last four with the legend)
+recovery_figure(rec_keys, "fig-recovery", True)
+recovery_figure(rec_keys[:5], "fig-recovery-part1", False)
+recovery_figure(rec_keys[5:], "fig-recovery-part2", True)
 print("runs", len(runs), "cells", len(cellrows), "->", out)
