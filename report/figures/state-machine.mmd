@@ -4,7 +4,11 @@ stateDiagram-v2
     PendingStock --> Rejected: StockRejected
     Confirmed --> Processing: OrderProcessingStarted
     Processing --> Completed: OrderProcessed
-    Processing --> ProcessingFailed: (no producer in scope)
     Rejected --> [*]
     Completed --> [*]
     ProcessingFailed --> [*]
+    note right of ProcessingFailed
+        declared in the enum;
+        no transition reaches it
+        in this scope
+    end note

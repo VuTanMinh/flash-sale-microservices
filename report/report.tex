@@ -1521,6 +1521,12 @@ and publishes \texttt{OrderProcessingStarted} and \texttt{OrderProcessed};
 Order Service applies them to move the order to \texttt{Processing} and then
 \texttt{Completed}.
 
+Solid arrows in the figure are synchronous calls: HTTP requests and database
+or Redis commands. Dashed arrows are messages that travel through RabbitMQ,
+as the legend shows. Both schemas live in one PostgreSQL~16.14 instance, in the
+database \texttt{flashsale}, which the dashed box around them shows; each
+service reaches only its own schema with its own database user.
+
 Each badge marks the technology of its block. The badges identify .NET
 services, PostgreSQL, RabbitMQ, Redis with Lua, Nginx and JMeter. The logos
 in this report's diagrams are from Simple Icons (CC0) and belong to their
@@ -1569,8 +1575,11 @@ asynchronous design, stock is held in Redis, not PostgreSQL:
   \label{fig:erd-order}
 \end{figure}
 
-The Order Service Inbox (\texttt{processed\_messages}) is unique per broker
-\texttt{MessageId}.
+Figure~\ref{fig:erd-order} draws both logical links of \texttt{orders}: to its
+Outbox rows and to its status history rows, each written in the same
+transaction as the order change. The Order Service Inbox
+(\texttt{processed\_messages}) has no link because it records broker messages,
+not orders; it is unique per broker \texttt{MessageId}.
 
 \begin{figure}[H]
   \centering
@@ -1798,8 +1807,9 @@ API cannot be reached.
 The live view shows one real order on the local stack; the figure shows the
 page's ``Behind the Buy button'' panel. The first attempt returned HTTP 201
 and the second returned HTTP 200 with the same \texttt{Idempotency-Key}. The
-panel shows the time to the stock decision and to completion, along with the
-stages the order passed through.
+panel shows the time to the stock decision and to completion, and the first
+stages of the order's path: the Nginx gateway, Order Service with its Outbox,
+and RabbitMQ.
 
 \begin{figure}[tbp]
   \centering

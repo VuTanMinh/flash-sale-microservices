@@ -1,5 +1,6 @@
 erDiagram
-    orders ||--o{ outbox_events : "OrderId (logical, same transaction)"
+    outbox_events }o--|| orders : "OrderId (logical, same transaction)"
+    orders ||--o{ order_status_history : "OrderId (logical, same transaction)"
     orders {
         uuid Id PK
         text IdempotencyKey UK "client Idempotency-Key header"
