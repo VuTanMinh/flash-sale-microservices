@@ -13,8 +13,8 @@ function Check([string]$name, [bool]$ok) {
     if ($ok) { Write-Host "PASS  $name" -ForegroundColor Green } else { Write-Host "FAIL  $name" -ForegroundColor Red; $script:failures++ }
 }
 $tex = Get-Content (Join-Path $root "report\report.tex") -Raw -Encoding UTF8
-$s = $tex.IndexOf("\chapter{System Analysis and Design}")
-$e = $tex.IndexOf("\chapter{Implementation}", $s)
+$s = $tex.IndexOf("\chapter{System Design}")
+$e = $tex.IndexOf("\chapter{Development and Testing}", $s)
 $ch = $tex.Substring($s, $e - $s)
 
 foreach ($sec in "Entity-Relationship Diagram", "Class Diagram", "API Contract", "Event Contract", "Order State Machine", "Sequence Diagrams", "Idempotency, Ordering and Ownership", "Design Rationale", "Supported Failure Model") {

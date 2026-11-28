@@ -169,8 +169,8 @@ if ($replayStart -ge 0) {
 Check "Replays-after-completion paragraph cites TP-P04 and TP-M02" ($replay.Contains('TP-P04') -and $replay.Contains('TP-M02'))
 
 # ------------------------------------------------------------------ 5. Results chapter
-$rStart = $tex.IndexOf('\chapter{Results}')
-$rEnd = $tex.IndexOf('\chapter{Discussion}', $rStart + 1)
+$rStart = $tex.IndexOf('\label{sec:results-official-ch}')
+$rEnd = $tex.IndexOf('\label{sec:discussion}', $rStart + 1)
 $resultsFound = ($rStart -ge 0 -and $rEnd -gt $rStart)
 Check "Results chapter found" $resultsFound
 $results = ""

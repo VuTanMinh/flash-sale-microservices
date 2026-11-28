@@ -19,8 +19,8 @@ function Chapter([string]$name) {
     return $tex.Substring($start, $end - $start)
 }
 
-$req = Chapter "System Requirements"
-$tech = Chapter "Technology Selection"
+$req = Chapter "Requirements Analysis"
+$tech = Chapter "Literature Review"
 $failures = 0
 
 $requirements = [ordered]@{
