@@ -69,7 +69,9 @@ ax.bar(secs, r429, width=1.0, bottom=[a + b for a, b in zip(ok, r503)], color="#
 colors = {"baseline": "#e3f2fd", "overload": "#ffebee", "recovery": "#e8f5e9"}
 for ph, (lo, hi) in phase_bounds.items():
     ax.axvspan(lo, hi, color=colors.get(ph, "#eeeeee"), alpha=0.6, zorder=0)
-    ax.text((lo + hi) / 2, ax.get_ylim()[1] * 0.97, ph, ha="center", va="top", fontsize=12, fontweight="bold")
+    # phase names sit just above the plot, so no bar or curve runs through them
+    ax.text((lo + hi) / 2, 1.01, ph, ha="center", va="bottom", fontsize=12, fontweight="bold",
+            transform=ax.get_xaxis_transform())
 ax.set_xlabel("seconds since the first request")
 ax.set_ylabel("requests per second")
 ax2 = ax.twinx()
@@ -83,7 +85,7 @@ h1, l1 = ax.get_legend_handles_labels()
 h2, l2 = ax2.get_legend_handles_labels()
 ax.legend(h1 + h2, l1 + l2, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, framealpha=0.9)
 ax.set_xlim(-2, max(max(secs), max(tw) if tw else 0) + 2)
-ax.set_title(fig_title)
+ax.set_title(fig_title, pad=24)
 fig.tight_layout()
 save(fig, fig_name)
 

@@ -765,7 +765,9 @@ for col_i, key in enumerate(picks):
     ts2 = sorted(ob)
     ax.plot([to_epoch(t) - start for t in ts2], [ob[t] for t in ts2], color="#e87ba4", linewidth=1.6, label="Outbox unpublished")
     ax.axvline(r["duration_s"], color="#8a8a85", linewidth=1, linestyle="--")
-    ax.text(r["duration_s"], ax.get_ylim()[1] * 0.95, "load ends ", color="#5c5b56", fontsize=10.5, va="top", ha="right")
+    # the marker's label sits just above the panel, clear of the curves and the axis labels
+    ax.text(r["duration_s"], 1.02, "load ends", color="#5c5b56", fontsize=10.5, va="bottom", ha="center",
+            transform=ax.get_xaxis_transform())
     ax.set_xlabel("seconds from the first submission")
     ax.set_ylabel("messages / rows")
     style(ax)

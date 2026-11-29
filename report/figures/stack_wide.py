@@ -42,7 +42,7 @@ for a, b in groups:
     ys = [y for y in range(h) if any(cp[x, y] != bg for x in range(c.size[0]))]
     crops.append(c.crop((0, min(ys), c.size[0], max(ys) + 1)))
 per_row = -(-len(crops) // rows)
-pad = 24
+pad = 56   # clear space between re-packed boxes (about 9 pt printed)
 lines = [crops[i:i + per_row] for i in range(0, len(crops), per_row)]
 W = max(sum(c.size[0] for c in ln) + pad * (len(ln) - 1) for ln in lines)
 H = sum(max(c.size[1] for c in ln) for ln in lines) + pad * (len(lines) - 1)
