@@ -702,29 +702,30 @@ the checks in \texttt{scripts/redis/reserve.lua} in execution order.
   \begin{adjustbox}{max width=\textwidth}
     \begin{tikzpicture}[
       font={\linespread{1}\small},
-      terminal/.style={draw,rounded corners=3.2mm,align=center,minimum width=3.0cm,minimum height=0.65cm},
-      decision/.style={draw,diamond,aspect=4.4,align=center,inner sep=0pt},
-      stepbox/.style={draw,align=center,minimum width=5.4cm,minimum height=0.77cm}]
+      terminal/.style={draw,rounded corners=3.2mm,align=center,minimum width=3.0cm,minimum height=0.8cm,inner xsep=8pt},
+      decision/.style={draw,diamond,aspect=3.0,align=center,inner sep=4pt},
+      stepbox/.style={draw,align=center,minimum width=5.4cm,minimum height=1.05cm,inner sep=5pt},
+      lbl/.style={inner sep=0pt}]
     \node[terminal] (call) at (0,0) {Start: one atomic Redis call to \texttt{reserve.lua}};
-    \node[decision] (duplicate) at (0,-1.85)
+    \node[decision] (duplicate) at (0,-2.1)
       {\texttt{SISMEMBER}: order ID\\already in the set?};
-    \node[decision] (open) at (0,-4.05)
+    \node[decision] (open) at (0,-4.9)
       {\texttt{EXISTS}: sale-open\\marker present?};
-    \node[decision, aspect=2.8] (stock) at (0,-6.6)
+    \node[decision, aspect=2.4] (stock) at (0,-8.1)
       {\texttt{GET}, \texttt{tonumber}:\\stock missing,\\non-numeric or $\le 0$?};
-    \node[stepbox] (write) at (0,-8.85)
+    \node[stepbox] (write) at (0,-11.1)
       {\texttt{DECR} stock by one, then\\\texttt{SADD} the order ID to the set};
-    \node[terminal] (ok) at (0,-10.15) {End: \texttt{RESERVED}};
-    \node[terminal] (dup) at (6.6,-1.85) {End: \texttt{DUPLICATE}};
-    \node[terminal] (closed) at (6.6,-4.05) {End: \texttt{NOT\_OPEN}};
-    \node[terminal] (rejected) at (6.6,-6.6) {End: \texttt{REJECTED}};
+    \node[terminal] (ok) at (0,-12.7) {End: \texttt{RESERVED}};
+    \node[terminal] (dup) at (7.0,-2.1) {End: \texttt{DUPLICATE}};
+    \node[terminal] (closed) at (7.0,-4.9) {End: \texttt{NOT\_OPEN}};
+    \node[terminal] (rejected) at (7.0,-8.1) {End: \texttt{REJECTED}};
     \draw[->] (call) -- (duplicate);
-    \draw[->] (duplicate) -- node[right] {No} (open);
-    \draw[->] (duplicate.east) -- node[above] {Yes} (dup.west);
-    \draw[->] (open) -- node[right] {Yes} (stock);
-    \draw[->] (open.east) -- node[above] {No} (closed.west);
-    \draw[->] (stock) -- node[right] {No} (write);
-    \draw[->] (stock.east) -- node[above] {Yes} (rejected.west);
+    \draw[->] (duplicate) -- node[lbl, right=4pt] {No} (open);
+    \draw[->] (duplicate.east) -- node[lbl, above=4pt] {Yes} (dup.west);
+    \draw[->] (open) -- node[lbl, right=4pt] {Yes} (stock);
+    \draw[->] (open.east) -- node[lbl, above=4pt] {No} (closed.west);
+    \draw[->] (stock) -- node[lbl, right=4pt] {No} (write);
+    \draw[->] (stock.east) -- node[lbl, above=4pt] {Yes} (rejected.west);
     \draw[->] (write) -- (ok);
   \end{tikzpicture}
   \end{adjustbox}
@@ -772,7 +773,7 @@ and where terminal failures are dead-lettered.
   \begin{tikzpicture}[
       font={\linespread{1}\small},
       box/.style={draw,rounded corners,align=center,inner sep=4pt},
-      inputqueue/.style={box,minimum width=6.25cm,minimum height=0.94cm},
+      inputqueue/.style={box,minimum width=6.25cm,minimum height=1.3cm},
       dlq/.style={box,text width=4.3cm,minimum height=2.3cm}]
     \node[box] (order) at (-5,0) {Order Service\\Outbox publisher};
     \node[box] (inventory) at (0,0) {Inventory Service\\Outbox publisher};
@@ -787,43 +788,43 @@ and where terminal failures are dead-lettered.
       {\texttt{OrderPlaced}\\Inventory Service};
     \node[inputqueue] (workerreserved) at (3.75,-3.0)
       {\texttt{ProcessWorker.StockReserved}\\Process Worker (key \texttt{StockReserved})};
-    \node[inputqueue] (reserved) at (-3.75,-4.4)
+    \node[inputqueue] (reserved) at (-3.75,-4.6)
       {\texttt{StockReserved}\\Order Service};
-    \node[inputqueue] (rejected) at (3.75,-4.4)
+    \node[inputqueue] (rejected) at (3.75,-4.6)
       {\texttt{StockRejected}\\Order Service};
-    \node[inputqueue] (started) at (-3.75,-5.8)
+    \node[inputqueue] (started) at (-3.75,-6.2)
       {\texttt{OrderProcessingStarted}\\Order Service};
-    \node[inputqueue] (processed) at (3.75,-5.8)
+    \node[inputqueue] (processed) at (3.75,-6.2)
       {\texttt{OrderProcessed}\\Order Service};
-    \draw (exchange.south) -- (0,-5.8);
-    \foreach \queue/\level in {placed/3.0,reserved/4.4,started/5.8}
+    \draw (exchange.south) -- (0,-6.2);
+    \foreach \queue/\level in {placed/3.0,reserved/4.6,started/6.2}
       \draw[->] (0,-\level) -- (\queue.east);
-    \foreach \queue/\level in {workerreserved/3.0,rejected/4.4,processed/5.8}
+    \foreach \queue/\level in {workerreserved/3.0,rejected/4.6,processed/6.2}
       \draw[->] (0,-\level) -- (\queue.west);
 
-    \node[align=center] at (0,-7.05)
+    \node[align=center] at (0,-7.45)
       {Main queue names match their keys except where shown.\\
        Load-shedding design: \texttt{max-length} with \texttt{reject-publish}.};
-    \node[box] (dlx) at (0,-8.2) {Direct dead-letter exchange \texttt{flashsale.dlx}};
-    \foreach \queue/\level in {placed/3.0,reserved/4.4,started/5.8}
+    \node[box] (dlx) at (0,-8.6) {Direct dead-letter exchange \texttt{flashsale.dlx}};
+    \foreach \queue/\level in {placed/3.0,reserved/4.6,started/6.2}
       \draw[dashed] (\queue.west) -- (-7.25,-\level);
-    \foreach \queue/\level in {workerreserved/3.0,rejected/4.4,processed/5.8}
+    \foreach \queue/\level in {workerreserved/3.0,rejected/4.6,processed/6.2}
       \draw[dashed] (\queue.east) -- (7.25,-\level);
     \draw[dashed,->] (-7.25,-3.0) |- (dlx.west);
     \draw[dashed,->] (7.25,-3.0) |- (dlx.east);
-    \node[dlq] (inventorydlq) at (-5.9,-10.3)
+    \node[dlq] (inventorydlq) at (-5.9,-10.7)
       {Inventory Service DLQ\\\texttt{OrderPlaced.dlq}};
-    \node[dlq,text width=5.9cm] (orderdlq) at (0,-10.3)
+    \node[dlq,text width=5.9cm] (orderdlq) at (0,-10.7)
       {Order Service DLQs\\
        \texttt{StockReserved.dlq}\\
        \texttt{StockRejected.dlq}\\
        \texttt{OrderProcessingStarted.dlq}\\
        \texttt{OrderProcessed.dlq}};
-    \node[dlq] (workerdlq) at (5.9,-10.3)
+    \node[dlq] (workerdlq) at (5.9,-10.7)
       {Process Worker DLQ\\\texttt{ProcessWorker.}\\\texttt{StockReserved.dlq}};
     \draw[->] (dlx.south) -- (orderdlq.north);
-    \draw[->] (0,-8.75) -| (inventorydlq.north);
-    \draw[->] (0,-8.75) -| (workerdlq.north);
+    \draw[->] (0,-9.15) -| (inventorydlq.north);
+    \draw[->] (0,-9.15) -| (workerdlq.north);
   \end{tikzpicture}
   \end{adjustbox}
   \caption{RabbitMQ exchanges, queues and dead-lettering in this system.}
@@ -1284,29 +1285,29 @@ experiment scripts and monitoring stack.
     \begin{tikzpicture}[
       font={\linespread{1}\footnotesize},
       x=1cm,y=1cm,
-      activity/.style={draw,ellipse,align=center,minimum width=5.0cm,minimum height=0.78cm,inner sep=1pt},
+      activity/.style={draw,ellipse,align=center,minimum width=5.6cm,minimum height=1.0cm,inner sep=3pt},
       stick/.pic={\draw[thick] (0,0.62) circle (0.17);
                   \draw[thick] (0,0.45) -- (0,-0.05) (-0.3,0.25) -- (0.3,0.25)
                                (0,-0.05) -- (-0.22,-0.5) (0,-0.05) -- (0.22,-0.5);}]
     % system boundary with the use cases inside; actors (UML stick figures) outside it
-    \draw (-3.75,-4.75) rectangle (3.75,4.95);
-    \node at (0,4.6) {Flash-sale system};
-    \pic at (-5.9,2.55) {stick};
-    \node[below,align=center] at (-5.9,1.95) {Buyer};
-    \pic at (5.9,2.55) {stick};
-    \node[below,align=center] at (5.9,1.95) {Load generator\\or client};
-    \pic at (-5.9,-2.25) {stick};
-    \node[below,align=center] at (-5.9,-2.85) {Operator};
-    \coordinate (buyer) at (-5.55,2.6);
-    \coordinate (client) at (5.55,2.6);
-    \coordinate (operator) at (-5.55,-2.2);
-    \node[activity] (place) at (0,3.75) {Place order};
-    \node[activity] (retry) at (0,2.25) {Retry order with the same\\\texttt{Idempotency-Key}};
-    \node[activity] (status) at (0,0.75) {Check order status};
-    \node[activity] (seed) at (0,-0.75) {Seed and warm up stock};
-    \node[activity] (run) at (0,-1.95) {Run an experiment};
-    \node[activity] (validate) at (0,-3.15) {Validate a run};
-    \node[activity] (monitor) at (0,-4.25) {Monitor dashboards};
+    \draw (-3.9,-5.75) rectangle (3.9,5.35);
+    \node at (0,4.95) {Flash-sale system};
+    \pic at (-6.05,2.75) {stick};
+    \node[below,align=center] at (-6.05,2.15) {Buyer};
+    \pic at (6.05,2.75) {stick};
+    \node[below,align=center] at (6.05,2.15) {Load generator\\or client};
+    \pic at (-6.05,-2.65) {stick};
+    \node[below,align=center] at (-6.05,-3.25) {Operator};
+    \coordinate (buyer) at (-5.7,2.8);
+    \coordinate (client) at (5.7,2.8);
+    \coordinate (operator) at (-5.7,-2.6);
+    \node[activity] (place) at (0,4.0) {Place order};
+    \node[activity] (retry) at (0,2.4) {Retry order with the same\\\texttt{Idempotency-Key}};
+    \node[activity] (status) at (0,0.8) {Check order status};
+    \node[activity] (seed) at (0,-0.8) {Seed and warm up stock};
+    \node[activity] (run) at (0,-2.2) {Run an experiment};
+    \node[activity] (validate) at (0,-3.6) {Validate a run};
+    \node[activity] (monitor) at (0,-5.0) {Monitor dashboards};
     \draw (buyer) -- (place.west);
     \draw (buyer) -- (retry.west);
     \draw (buyer) -- (status.west);
@@ -1498,7 +1499,7 @@ that let Order Service update the lifecycle.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/system-architecture.png}
+  \includegraphics[width=\textwidth]{figures/system-architecture.pdf}
   \caption{System architecture and event flow.}
   \label{fig:architecture}
 \end{figure}
@@ -1537,7 +1538,7 @@ as the legend shows. Both schemas live in one PostgreSQL~16.14 instance, in the
 database \texttt{flashsale}, which the dashed box around them shows; each
 service reaches only its own schema with its own database user.
 
-Each badge marks the technology of its block. The badges identify .NET
+Each block shows the logo of its technology above its name. The logos identify .NET
 services, PostgreSQL, RabbitMQ, Redis with Lua, Nginx and JMeter. The logos
 in this report's diagrams are from Simple Icons (CC0) and belong to their
 owners.
@@ -1757,7 +1758,7 @@ entity classes, only the event contracts.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{figures/class-order-service.png}
+  \includegraphics{figures/class-order-service.pdf}
   \caption{Order Service domain classes.}
   \label{fig:class-order}
 \end{figure}
@@ -1767,7 +1768,7 @@ The Outbox row refers to its order only logically.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/class-event-contracts-stacked.png}
+  \includegraphics{figures/class-event-contracts.pdf}
   \caption{Event contracts shared by all services.}
   \label{fig:class-events}
 \end{figure}
@@ -2021,21 +2022,26 @@ participants that take part in its steps.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/seq-happy-path-1-logos.png}
+  \includegraphics{figures/seq-happy-path-1-a.pdf}\par
+  {\small (a) Steps 1 to 4: submission}\par\medskip
+  \includegraphics{figures/seq-happy-path-1-b.pdf}\par
+  {\small (b) Steps 5 to 9: publication}
   \caption{Successful order sequence, part 1: submission and publication.}
   \label{fig:seq-happy}
 \end{figure}
 
-Figure~\ref{fig:seq-happy} covers steps 1 to 9. The client's request passes
+Figure~\ref{fig:seq-happy} covers steps 1 to 9, drawn in two halves so
+that each shows only its own participants: (a) steps 1 to 4 and (b) steps 5
+to 9. The client's request passes
 the gateway, Order Service checks the \texttt{Idempotency-Key} and stores the
 order with its \texttt{OrderPlaced} Outbox row in one transaction, and answers
 201. The Order Outbox publisher then reads the unpublished row, checks that
 the required queue exists, publishes the event with a routed confirmation and
-marks the row published.
+marks the row published. Figure~\ref{fig:seq-happy-2} continues from step 10.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.99\textwidth]{figures/seq-happy-path-2-logos.png}
+  \includegraphics{figures/seq-happy-path-2.pdf}
   \caption{Successful order sequence, part 2: stock reservation.}
   \label{fig:seq-happy-2}
 \end{figure}
@@ -2048,7 +2054,7 @@ acknowledges the message. The Inventory Outbox publisher then publishes
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.83\textwidth]{figures/seq-happy-path-3-logos.png}
+  \includegraphics{figures/seq-happy-path-3.pdf}
   \caption{Successful order sequence, part 3: confirmation and processing.}
   \label{fig:seq-happy-3}
 \end{figure}
@@ -2061,7 +2067,7 @@ publishes \texttt{OrderProcessed}.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.99\textwidth]{figures/seq-happy-path-4-logos.png}
+  \includegraphics{figures/seq-happy-path-4.pdf}
   \caption{Successful order sequence, part 4: completion and status polling.}
   \label{fig:seq-happy-4}
 \end{figure}
@@ -2078,7 +2084,7 @@ rejection path is drawn in three parts.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/seq-rejection-1-logos.png}
+  \includegraphics{figures/seq-rejection-1.pdf}
   \caption{Order rejection sequence, part 1: submission.}
   \label{fig:seq-reject}
 \end{figure}
@@ -2089,7 +2095,7 @@ as in Figure~\ref{fig:seq-happy}.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.99\textwidth]{figures/seq-rejection-2-logos.png}
+  \includegraphics{figures/seq-rejection-2.pdf}
   \caption{Order rejection sequence, part 2: the stock decision.}
   \label{fig:seq-reject-2}
 \end{figure}
@@ -2101,7 +2107,7 @@ the Inventory Outbox publisher publishes \texttt{StockRejected}.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.99\textwidth]{figures/seq-rejection-3-logos.png}
+  \includegraphics{figures/seq-rejection-3.pdf}
   \caption{Order rejection sequence, part 3: rejection and status polling.}
   \label{fig:seq-reject-3}
 \end{figure}
@@ -2112,7 +2118,7 @@ poll returns \texttt{Rejected}.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/seq-planned-processing-logos.png}
+  \includegraphics{figures/seq-planned-processing.pdf}
   \caption{Processing transitions in the six-state order model.}
   \label{fig:seq-processing}
 \end{figure}
@@ -4324,7 +4330,7 @@ refuses and where it is counted.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/load-shedding-layers.png}
+  \includegraphics[width=\textwidth]{figures/load-shedding-layers.pdf}
   \caption{The load-shedding design's three layers.}
   \label{fig:load-shedding-layers}
 \end{figure}
@@ -4457,7 +4463,7 @@ Terraform creates. The deployment guide describes how to run it.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/ec2-deployment.pdf}
+  \includegraphics{figures/ec2-deployment.pdf}
   \caption{EC2 deployment of the backend and JMeter hosts.}
   \label{fig:ec2-deployment}
 \end{figure}
@@ -7527,7 +7533,7 @@ Each diagram below is drawn from the code path and test case described in the ac
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.62\textwidth]{figures/seq-fail-c0-race-logos.png}
+  \includegraphics{figures/seq-fail-c0-race.pdf}
   \caption{Concurrent stock decrements in the naive baseline.}
   \label{fig:fail-c0-race}
 \end{figure}
@@ -7538,7 +7544,7 @@ the single unit and the stock ends at $-4$. The diagram shows two attempts.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.79\textwidth]{figures/seq-fail-cross-store-logos.png}
+  \includegraphics{figures/seq-fail-cross-store.pdf}
   \caption{PostgreSQL write failure after Redis stock reservation.}
   \label{fig:fail-cross-store}
 \end{figure}
@@ -7550,7 +7556,7 @@ the result once and leaves exactly one unit deducted.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.62\textwidth]{figures/seq-fail-crash-before-ack-logos.png}
+  \includegraphics{figures/seq-fail-crash-before-ack.pdf}
   \caption{Consumer crash after commit and before acknowledgement.}
   \label{fig:fail-crash-before-ack}
 \end{figure}
@@ -7565,19 +7571,23 @@ Service's Inbox absorbs that duplicate (Figure~\ref{fig:fail-worker-killed}).
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figures/seq-fail-broker-down-logos.png}
+  \includegraphics{figures/seq-fail-broker-down-a.pdf}\par
+  {\small (a) Steps 1 to 3: the order is accepted}\par\medskip
+  \includegraphics{figures/seq-fail-broker-down-b.pdf}\par
+  {\small (b) Steps 4 to 9: broker outage and delivery}
   \caption{Outbox delivery after a broker outage.}
   \label{fig:fail-broker-down}
 \end{figure}
 
-Figure~\ref{fig:fail-broker-down} shows TP-O02 (\texttt{OutboxPublisherWorker}).
+Figure~\ref{fig:fail-broker-down} shows TP-O02 (\texttt{OutboxPublisherWorker})
+in two halves: (a) steps 1 to 3 and (b) steps 4 to 9.
 The order is accepted and its
 event waits in the Outbox. Once the broker is back and confirms the publish,
 the row is marked published and the event is delivered once.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.80\textwidth]{figures/seq-fail-publish-before-mark-logos.png}
+  \includegraphics{figures/seq-fail-publish-before-mark.pdf}
   \caption{Crash after broker confirmation and before Outbox marking.}
   \label{fig:fail-publish-before-mark}
 \end{figure}
@@ -7592,7 +7602,7 @@ unsent. The test injects no crash at the point shown.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.63\textwidth]{figures/seq-fail-duplicates-logos.png}
+  \includegraphics{figures/seq-fail-duplicates.pdf}
   \caption{Duplicate and out-of-order message delivery.}
   \label{fig:fail-duplicates}
 \end{figure}
@@ -7604,7 +7614,7 @@ result is requeued with a delay and applied once later.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.77\textwidth]{figures/seq-fail-retry-dlq-logos.png}
+  \includegraphics{figures/seq-fail-retry-dlq.pdf}
   \caption{Failed writes, bounded retries and dead-letter replay.}
   \label{fig:fail-retry-dlq}
 \end{figure}
@@ -7618,7 +7628,7 @@ A poison message is dead-lettered after one attempt.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.98\textwidth]{figures/seq-fail-reconciliation-logos.png}
+  \includegraphics{figures/seq-fail-reconciliation.pdf}
   \caption{Reconciliation of a lost stock result.}
   \label{fig:fail-reconciliation}
 \end{figure}
@@ -7631,7 +7641,7 @@ After three re-triggers without progress, the order stays
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.63\textwidth]{figures/seq-fail-worker-killed-logos.png}
+  \includegraphics{figures/seq-fail-worker-killed.pdf}
   \caption{Process Worker termination during order processing.}
   \label{fig:fail-worker-killed}
 \end{figure}
@@ -7643,7 +7653,7 @@ both Worker events keep their message IDs, and the order completes once.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.70\textwidth]{figures/seq-fail-overload-refusal-logos.png}
+  \includegraphics{figures/seq-fail-overload-refusal.pdf}
   \caption{Order refusal and retry under overload.}
   \label{fig:fail-overload-refusal}
 \end{figure}
