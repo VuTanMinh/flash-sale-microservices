@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event contracts shared by all services</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 304" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="class-event-contracts-title class-event-contracts-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="class-event-contracts-title">Event contracts shared by all services</title>
+<desc id="class-event-contracts-desc">Classes OrderPlacedEto, StockReservedEto, StockRejectedEto, OrderProcessingStartedEto, OrderProcessedEto with their members and 0 relation(s).</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="29.7" y="8" width="168.2" height="138" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="30.2" y="8.5" width="167.2" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M29.7,34 H197.9 M29.7,122 H197.9" stroke="#1f2430" stroke-width="1"/>
+<text x="113.80" y="23.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">OrderPlacedEto</text>
+<text x="39.70" y="49.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid OrderId</text>
+<text x="39.70" y="65.00" font-size="12" text-anchor="start" fill="#1f2430">+string ProductId</text>
+<text x="39.70" y="81.00" font-size="12" text-anchor="start" fill="#1f2430">+int Quantity</text>
+<text x="39.70" y="97.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid MessageId</text>
+<text x="39.70" y="113.00" font-size="12" text-anchor="start" fill="#1f2430">+string CorrelationId</text>
+<rect x="217.9" y="8" width="168.2" height="122" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="218.4" y="8.5" width="167.2" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M217.9,34 H386.1 M217.9,106 H386.1" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="23.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">StockReservedEto</text>
+<text x="227.90" y="49.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid OrderId</text>
+<text x="227.90" y="65.00" font-size="12" text-anchor="start" fill="#1f2430">+string ProductId</text>
+<text x="227.90" y="81.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid MessageId</text>
+<text x="227.90" y="97.00" font-size="12" text-anchor="start" fill="#1f2430">+string CorrelationId</text>
+<rect x="406.1" y="8" width="168.2" height="122" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="406.6" y="8.5" width="167.2" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M406.1,34 H574.3 M406.1,106 H574.3" stroke="#1f2430" stroke-width="1"/>
+<text x="490.20" y="23.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">StockRejectedEto</text>
+<text x="416.10" y="49.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid OrderId</text>
+<text x="416.10" y="65.00" font-size="12" text-anchor="start" fill="#1f2430">+string ProductId</text>
+<text x="416.10" y="81.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid MessageId</text>
+<text x="416.10" y="97.00" font-size="12" text-anchor="start" fill="#1f2430">+string CorrelationId</text>
+<rect x="69.6" y="174" width="211.8" height="122" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="70.1" y="174.5" width="210.8" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M69.6,200 H281.4 M69.6,272 H281.4" stroke="#1f2430" stroke-width="1"/>
+<text x="175.50" y="189.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">OrderProcessingStartedEto</text>
+<text x="79.62" y="215.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid OrderId</text>
+<text x="79.62" y="231.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid MessageId</text>
+<text x="79.62" y="247.00" font-size="12" text-anchor="start" fill="#1f2430">+string CorrelationId</text>
+<text x="79.62" y="263.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime StartedAt</text>
+<rect x="301.4" y="174" width="233.0" height="122" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="301.9" y="174.5" width="232.0" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M301.4,200 H534.4 M301.4,272 H534.4" stroke="#1f2430" stroke-width="1"/>
+<text x="417.88" y="189.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">OrderProcessedEto</text>
+<text x="311.38" y="215.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid OrderId</text>
+<text x="311.38" y="231.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid MessageId</text>
+<text x="311.38" y="247.00" font-size="12" text-anchor="start" fill="#1f2430">+string CorrelationId</text>
+<text x="311.38" y="263.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime? ProcessingStartedAt</text>
+</svg>
+</div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The checks made by one atomic reserve.lua call</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="reserve-lua-checks-title reserve-lua-checks-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="reserve-lua-checks-title">The checks made by one atomic reserve.lua call</title>
+<desc id="reserve-lua-checks-desc">Duplicate, sale-open and stock checks of reserve.lua with their four end results.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M210.0,42.0 L210.0,86.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M210.0,162.0 L210.0,206.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M210.0,282.0 L210.0,326.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M210.0,434.0 L210.0,484.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M210.0,532.0 L210.0,574.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M330.0,124.0 L412.0,124.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M330.0,244.0 L412.0,244.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M336.0,380.0 L412.0,380.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="218.0" y="177.0" width="19.2" height="14" fill="#ffffff"/>
+<text x="220.00" y="188.00" font-size="12" text-anchor="start" fill="#1f2430">No</text>
+<rect x="218.0" y="297.0" width="24.6" height="14" fill="#ffffff"/>
+<text x="220.00" y="308.00" font-size="12" text-anchor="start" fill="#1f2430">Yes</text>
+<rect x="218.0" y="452.0" width="19.2" height="14" fill="#ffffff"/>
+<text x="220.00" y="463.00" font-size="12" text-anchor="start" fill="#1f2430">No</text>
+<rect x="358.7" y="103.0" width="24.6" height="14" fill="#ffffff"/>
+<text x="371.00" y="114.00" font-size="12" text-anchor="middle" fill="#1f2430">Yes</text>
+<rect x="361.4" y="223.0" width="19.2" height="14" fill="#ffffff"/>
+<text x="371.00" y="234.00" font-size="12" text-anchor="middle" fill="#1f2430">No</text>
+<rect x="361.7" y="359.0" width="24.6" height="14" fill="#ffffff"/>
+<text x="374.00" y="370.00" font-size="12" text-anchor="middle" fill="#1f2430">Yes</text>
+<rect x="10.0" y="6.0" width="400.0" height="36.0" rx="18" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="92.3" y="28.0" font-size="12" fill="#1f2430"><tspan>Start: one atomic Redis call to </tspan><tspan font-family="Consolas, 'Courier New', monospace">reserve.lua</tspan></text>
+<polygon points="210,86.0 330.0,124 210,162.0 90.0,124" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="155.2" y="120.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">SISMEMBER</tspan><tspan>: order ID</tspan></text>
+<text x="161.1" y="136.0" font-size="12" fill="#1f2430"><tspan>already in the set?</tspan></text>
+<polygon points="210,206.0 330.0,244 210,282.0 90.0,244" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="160.6" y="240.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">EXISTS</tspan><tspan>: sale-open</tspan></text>
+<text x="166.4" y="256.0" font-size="12" fill="#1f2430"><tspan>marker present?</tspan></text>
+<polygon points="210,326.0 336.0,380 210,434.0 84.0,380" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="168.5" y="368.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">GET</tspan><tspan>, </tspan><tspan font-family="Consolas, 'Courier New', monospace">tonumber</tspan><tspan>:</tspan></text>
+<text x="172.4" y="384.0" font-size="12" fill="#1f2430"><tspan>stock missing,</tspan></text>
+<text x="156.5" y="400.0" font-size="12" fill="#1f2430"><tspan>non-numeric or ≤ 0?</tspan></text>
+<rect x="78.0" y="484.0" width="264.0" height="48.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="146.4" y="504.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">DECR</tspan><tspan> stock by one, then</tspan></text>
+<text x="137.1" y="520.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">SADD</tspan><tspan> the order ID to the set</tspan></text>
+<rect x="120.0" y="574.0" width="180.0" height="36.0" rx="18" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="1"/>
+<text x="169.5" y="596.0" font-size="12" fill="#1f2430"><tspan>End: </tspan><tspan font-family="Consolas, 'Courier New', monospace">RESERVED</tspan></text>
+<rect x="412.0" y="106.0" width="176.0" height="36.0" rx="18" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="456.2" y="128.0" font-size="12" fill="#1f2430"><tspan>End: </tspan><tspan font-family="Consolas, 'Courier New', monospace">DUPLICATE</tspan></text>
+<rect x="412.0" y="226.0" width="176.0" height="36.0" rx="18" fill="rgba(180,68,28,0.06)" stroke="#b4441c" stroke-width="1"/>
+<text x="459.5" y="248.0" font-size="12" fill="#1f2430"><tspan>End: </tspan><tspan font-family="Consolas, 'Courier New', monospace">NOT_OPEN</tspan></text>
+<rect x="412.0" y="362.0" width="176.0" height="36.0" rx="18" fill="rgba(180,68,28,0.06)" stroke="#b4441c" stroke-width="1"/>
+<text x="459.5" y="384.0" font-size="12" fill="#1f2430"><tspan>End: </tspan><tspan font-family="Consolas, 'Courier New', monospace">REJECTED</tspan></text>
+</svg>
+</div>
+</body>
+</html>

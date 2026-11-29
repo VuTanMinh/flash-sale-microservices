@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Service&#x27;s inventory_service schema</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="erd-inventory-service-title erd-inventory-service-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="erd-inventory-service-title">Inventory Service&#x27;s inventory_service schema</title>
+<desc id="erd-inventory-service-desc">Tables outbox_events, processed_messages with their columns, keys and 0 logical relation(s).</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="8" y="8" width="588" height="189" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<path d="M8.5,34 H595.5" stroke="#1f2430" stroke-width="1"/>
+<path d="M201.990234375,34 V196.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M174.740234375,34 V196.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M83.625,34 V196.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<rect x="8.5" y="8.5" width="587" height="25.5" rx="6" fill="#f4f4f2"/>
+<text x="302.00" y="26.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">outbox_events</text>
+<text x="16.00" y="47.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="47.00" font-size="12" text-anchor="start" fill="#1f2430">Id</text>
+<text x="188.37" y="47.00" font-size="12" text-anchor="middle" fill="#b4441c" font-family="Consolas, 'Courier New', monospace" font-weight="700">PK</text>
+<text x="205.99" y="47.00" font-size="12" text-anchor="start" fill="#4a5568">row id; the event MessageId is a separate value</text>
+<text x="205.99" y="63.00" font-size="12" text-anchor="start" fill="#4a5568">inside Payload</text>
+<path d="M8.5,71 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="84.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="84.00" font-size="12" text-anchor="start" fill="#1f2430">OrderId</text>
+<text x="188.37" y="84.00" font-size="12" text-anchor="middle" fill="#1f2430" font-family="Consolas, 'Courier New', monospace" font-weight="700">UK</text>
+<text x="205.99" y="84.00" font-size="12" text-anchor="start" fill="#4a5568">one result event per order; cross-service id, no FK</text>
+<path d="M8.5,92 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="105.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="105.00" font-size="12" text-anchor="start" fill="#1f2430">EventType</text>
+<text x="205.99" y="105.00" font-size="12" text-anchor="start" fill="#4a5568">StockReserved or StockRejected</text>
+<path d="M8.5,113 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="126.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">jsonb</text>
+<text x="87.62" y="126.00" font-size="12" text-anchor="start" fill="#1f2430">Payload</text>
+<text x="205.99" y="126.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,134 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="147.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">boolean</text>
+<text x="87.62" y="147.00" font-size="12" text-anchor="start" fill="#1f2430">Published</text>
+<text x="205.99" y="147.00" font-size="12" text-anchor="start" fill="#4a5568">indexed</text>
+<path d="M8.5,155 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="168.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="168.00" font-size="12" text-anchor="start" fill="#1f2430">CreatedAt</text>
+<text x="205.99" y="168.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,176 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="189.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="189.00" font-size="12" text-anchor="start" fill="#1f2430">PublishedAt</text>
+<text x="205.99" y="189.00" font-size="12" text-anchor="start" fill="#4a5568">nullable</text>
+<rect x="8" y="225" width="588" height="110" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<path d="M8.5,251 H595.5" stroke="#1f2430" stroke-width="1"/>
+<path d="M201.990234375,251 V334.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M174.740234375,251 V334.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M83.625,251 V334.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<rect x="8.5" y="225.5" width="587" height="25.5" rx="6" fill="#f4f4f2"/>
+<text x="302.00" y="243.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">processed_messages</text>
+<text x="16.00" y="264.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="264.00" font-size="12" text-anchor="start" fill="#1f2430">Id</text>
+<text x="188.37" y="264.00" font-size="12" text-anchor="middle" fill="#b4441c" font-family="Consolas, 'Courier New', monospace" font-weight="700">PK</text>
+<text x="205.99" y="264.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,272 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="285.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="285.00" font-size="12" text-anchor="start" fill="#1f2430">MessageId</text>
+<text x="188.37" y="285.00" font-size="12" text-anchor="middle" fill="#1f2430" font-family="Consolas, 'Courier New', monospace" font-weight="700">UK</text>
+<text x="205.99" y="285.00" font-size="12" text-anchor="start" fill="#4a5568">Inbox: one row per consumed OrderPlaced message</text>
+<path d="M8.5,293 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="306.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="306.00" font-size="12" text-anchor="start" fill="#1f2430">MessageType</text>
+<text x="205.99" y="306.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,314 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="327.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="327.00" font-size="12" text-anchor="start" fill="#1f2430">ProcessedAt</text>
+<text x="205.99" y="327.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+</svg>
+</div>
+</body>
+</html>

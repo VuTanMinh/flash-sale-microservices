@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RabbitMQ exchanges, queues and dead-lettering</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 664" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rabbitmq-topology-title rabbitmq-topology-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="rabbitmq-topology-title">RabbitMQ exchanges, queues and dead-lettering</title>
+<desc id="rabbitmq-topology-desc">Three publishers, the direct exchange, six main queues, the dead-letter exchange and three DLQ groups.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M96.0,48.0 L96.0,102.0 Q96.0,110.0 104.0,110.0 L134.0,110.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M302.0,48.0 L302.0,88.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M508.0,48.0 L508.0,102.0 Q508.0,110.0 500.0,110.0 L470.0,110.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M302,132.0 V352" stroke="#4a5568" stroke-width="1.2" fill="none"/>
+<path d="M302.0,200.0 L274.0,200.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M302.0,200.0 L330.0,200.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M302.0,276.0 L274.0,276.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M302.0,276.0 L330.0,276.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M302.0,352.0 L274.0,352.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M302.0,352.0 L330.0,352.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M18.0,200 H9" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
+<path d="M586.0,200 H595" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
+<path d="M18.0,276 H9" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
+<path d="M586.0,276 H595" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
+<path d="M18.0,352 H9" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
+<path d="M586.0,352 H595" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
+<path d="M9.0,200.0 L9.0,456.0 Q9.0,464.0 17.0,464.0 L116.0,464.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M595.0,200.0 L595.0,456.0 Q595.0,464.0 587.0,464.0 L488.0,464.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M302.0,480.0 L302.0,520.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M278.0,480.0 L278.0,492.0 Q278.0,500.0 270.0,500.0 L108.0,500.0 Q100.0,500.0 100.0,508.0 L100.0,536.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M326.0,480.0 L326.0,492.0 Q326.0,500.0 334.0,500.0 L496.0,500.0 Q504.0,500.0 504.0,508.0 L504.0,536.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="148.0" y="404.0" font-size="12" fill="#1f2430"><tspan>Main queue names match their keys except where shown.</tspan></text>
+<text x="144.8" y="420.0" font-size="12" fill="#1f2430"><tspan>Load-shedding design: </tspan><tspan font-family="Consolas, 'Courier New', monospace">max-length</tspan><tspan> with </tspan><tspan font-family="Consolas, 'Courier New', monospace">reject-publish</tspan><tspan>.</tspan></text>
+<rect x="16.0" y="4.0" width="160.0" height="44.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="59.1" y="22.0" font-size="12" fill="#1f2430"><tspan>Order Service</tspan></text>
+<text x="50.8" y="38.0" font-size="12" fill="#1f2430"><tspan>Outbox publisher</tspan></text>
+<rect x="222.0" y="4.0" width="160.0" height="44.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="255.8" y="22.0" font-size="12" fill="#1f2430"><tspan>Inventory Service</tspan></text>
+<text x="256.8" y="38.0" font-size="12" fill="#1f2430"><tspan>Outbox publisher</tspan></text>
+<rect x="428.0" y="4.0" width="160.0" height="44.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="465.4" y="22.0" font-size="12" fill="#1f2430"><tspan>Process Worker</tspan></text>
+<text x="464.5" y="38.0" font-size="12" fill="#1f2430"><tspan>event publishers</tspan></text>
+<rect x="134.0" y="88.0" width="336.0" height="44.0" rx="6" fill="rgba(180,68,28,0.08)" stroke="#b4441c" stroke-width="1"/>
+<text x="177.6" y="106.0" font-size="12" fill="#1f2430"><tspan>Direct exchange </tspan><tspan font-family="Consolas, 'Courier New', monospace">flashsale.order.exchange</tspan></text>
+<text x="208.2" y="122.0" font-size="12" fill="#1f2430"><tspan>Routing keys are event type names</tspan></text>
+<rect x="18.0" y="170.0" width="256.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="109.6" y="196.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderPlaced</tspan></text>
+<text x="99.8" y="212.0" font-size="12" fill="#1f2430"><tspan>Inventory Service</tspan></text>
+<rect x="330.0" y="170.0" width="256.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="368.6" y="188.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">ProcessWorker.StockReserved</tspan></text>
+<text x="402.4" y="204.0" font-size="12" fill="#1f2430"><tspan>Process Worker (key</tspan></text>
+<text x="412.9" y="220.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved</tspan><tspan>)</tspan></text>
+<rect x="18.0" y="246.0" width="256.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="102.9" y="272.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved</tspan></text>
+<text x="109.1" y="288.0" font-size="12" fill="#1f2430"><tspan>Order Service</tspan></text>
+<rect x="330.0" y="246.0" width="256.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="414.9" y="272.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockRejected</tspan></text>
+<text x="421.1" y="288.0" font-size="12" fill="#1f2430"><tspan>Order Service</tspan></text>
+<rect x="18.0" y="322.0" width="256.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="73.1" y="348.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessingStarted</tspan></text>
+<text x="109.1" y="364.0" font-size="12" fill="#1f2430"><tspan>Order Service</tspan></text>
+<rect x="330.0" y="322.0" width="256.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="411.6" y="348.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessed</tspan></text>
+<text x="421.1" y="364.0" font-size="12" fill="#1f2430"><tspan>Order Service</tspan></text>
+<rect x="116.0" y="448.0" width="372.0" height="32.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="183.8" y="468.0" font-size="12" fill="#1f2430"><tspan>Direct dead-letter exchange </tspan><tspan font-family="Consolas, 'Courier New', monospace">flashsale.dlx</tspan></text>
+<rect x="8.0" y="536.0" width="184.0" height="72.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="39.8" y="568.0" font-size="12" fill="#1f2430"><tspan>Inventory Service DLQ</tspan></text>
+<text x="50.3" y="584.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderPlaced.dlq</tspan></text>
+<rect x="194.0" y="520.0" width="216.0" height="104.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="248.1" y="544.0" font-size="12" fill="#1f2430"><tspan>Order Service DLQs</tspan></text>
+<text x="245.7" y="560.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved.dlq</tspan></text>
+<text x="245.7" y="576.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockRejected.dlq</tspan></text>
+<text x="215.9" y="592.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessingStarted.dlq</tspan></text>
+<text x="242.4" y="608.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessed.dlq</tspan></text>
+<rect x="412.0" y="536.0" width="184.0" height="72.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="447.4" y="560.0" font-size="12" fill="#1f2430"><tspan>Process Worker DLQ</tspan></text>
+<text x="457.6" y="576.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">ProcessWorker.</tspan></text>
+<text x="447.7" y="592.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved.dlq</tspan></text>
+<line x1="8" y1="648.0" x2="36" y2="648.0" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="44.00" y="652.00" font-size="11" text-anchor="start" fill="#4a5568">publish or route</text>
+<line x1="143.75" y1="648.0" x2="171.75" y2="648.0" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="179.75" y="652.00" font-size="11" text-anchor="start" fill="#4a5568">dead-lettering</text>
+</svg>
+</div>
+</body>
+</html>

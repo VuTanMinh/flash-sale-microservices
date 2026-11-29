@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Process Worker killed during processing</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 508px; max-width: 508px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 508 428" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="seq-fail-worker-killed-title seq-fail-worker-killed-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="seq-fail-worker-killed-title">Process Worker killed during processing</title>
+<desc id="seq-fail-worker-killed-desc">Sequence of 8 messages between RabbitMQ, Process Worker, Order Service.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="42.81" y1="67.00" x2="42.81" y2="82.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="42.81" y1="108.00" x2="42.81" y2="208.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="42.81" y1="234.00" x2="42.81" y2="250.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="42.81" y1="276.00" x2="42.81" y2="310.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="42.81" y1="336.00" x2="42.81" y2="400.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="336.19" y1="67.00" x2="336.19" y2="128.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="336.19" y1="196.00" x2="336.19" y2="280.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="336.19" y1="306.00" x2="336.19" y2="340.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="336.19" y1="366.00" x2="336.19" y2="370.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="336.19" y1="396.00" x2="336.19" y2="421.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="442.94" y1="67.00" x2="442.94" y2="154.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="442.94" y1="196.00" x2="442.94" y2="421.00" stroke="rgba(31,36,48,0.45)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="52.81" y1="95.00" x2="335.19" y2="95.00" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="326.19" y1="141.00" x2="43.81" y2="141.00" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="52.81" y1="263.00" x2="335.19" y2="263.00" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="326.19" y1="293.00" x2="43.81" y2="293.00" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="52.81" y1="323.00" x2="441.94" y2="323.00" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="326.19" y1="353.00" x2="43.81" y2="353.00" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="326.19" y1="383.00" x2="43.81" y2="383.00" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<line x1="52.81" y1="413.00" x2="441.94" y2="413.00" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="189.50" y="86.00" font-size="12" text-anchor="middle" fill="#1f2430">deliver StockReserved</text>
+<text x="189.50" y="116.00" font-size="12" text-anchor="middle" fill="#1f2430">publish OrderProcessingStarted (MessageId</text>
+<text x="189.50" y="132.00" font-size="12" text-anchor="middle" fill="#1f2430">derived from OrderId)</text>
+<rect x="192.89" y="155.00" width="286.60" height="40.00" rx="4" fill="#f4f4f2" stroke="rgba(31,36,48,0.35)" stroke-width="1"/>
+<text x="336.19" y="170.00" font-size="12" text-anchor="middle" fill="#1f2430">killed during the deterministic delay,</text>
+<text x="336.19" y="186.00" font-size="12" text-anchor="middle" fill="#1f2430">before the ack</text>
+<rect x="2.00" y="209.00" width="257.80" height="24.00" rx="4" fill="#f4f4f2" stroke="rgba(31,36,48,0.35)" stroke-width="1"/>
+<text x="130.90" y="224.00" font-size="12" text-anchor="middle" fill="#1f2430">StockReserved returns to the queue</text>
+<text x="189.50" y="254.00" font-size="12" text-anchor="middle" fill="#1f2430">redeliver (restarted Worker)</text>
+<text x="189.50" y="284.00" font-size="12" text-anchor="middle" fill="#1f2430">OrderProcessingStarted again (same MessageId)</text>
+<text x="242.88" y="314.00" font-size="12" text-anchor="middle" fill="#1f2430">Inbox: already processed, no-op</text>
+<text x="189.50" y="344.00" font-size="12" text-anchor="middle" fill="#1f2430">publish OrderProcessed (MessageId = OrderId)</text>
+<text x="189.50" y="374.00" font-size="12" text-anchor="middle" fill="#1f2430">ack StockReserved</text>
+<text x="242.88" y="404.00" font-size="12" text-anchor="middle" fill="#1f2430">Processing -&gt; Completed once</text>
+<rect x="4.00" y="0.5" width="77.62" height="66.00" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<g class="logo" data-logo="rabbitmq" aria-hidden="true" transform="translate(34.81,8.00) scale(0.6667)"><path d="M 23.035 9.601 L 15.358 9.601 C 15.102 9.603 14.857 9.502 14.676 9.321 C 14.495 9.14 14.394 8.895 14.396 8.639 L 14.396 0.962 C 14.396 0.707 14.294 0.463 14.114 0.284 C 13.933 0.104 13.689 0.004 13.434 0.006 L 10.56 0.006 C 10.305 0.004 10.061 0.104 9.88 0.284 C 9.7 0.463 9.598 0.707 9.598 0.962 L 9.598 8.64 C 9.6 8.896 9.499 9.141 9.318 9.322 C 9.137 9.503 8.892 9.604 8.636 9.602 L 5.762 9.602 C 5.507 9.603 5.261 9.502 5.081 9.322 C 4.9 9.141 4.799 8.895 4.801 8.64 L 4.801 0.962 C 4.803 0.706 4.702 0.461 4.521 0.28 C 4.34 0.099 4.095 -0.002 3.839 0 L 0.959 0 C 0.704 0 0.46 0.102 0.281 0.282 C 0.101 0.463 0.001 0.707 0.003 0.962 L 0.003 23.038 C 0.001 23.294 0.102 23.539 0.283 23.72 C 0.464 23.901 0.709 24.002 0.965 24 L 23.035 24 C 23.291 24.002 23.536 23.901 23.717 23.72 C 23.898 23.539 23.999 23.294 23.997 23.038 L 23.997 10.58 C 24.004 10.321 23.905 10.071 23.724 9.886 C 23.542 9.702 23.294 9.598 23.035 9.6 Z M 19.175 17.753 C 19.177 18.135 19.026 18.502 18.756 18.773 C 18.487 19.044 18.12 19.196 17.738 19.196 L 15.814 19.196 C 15.432 19.196 15.066 19.043 14.796 18.773 C 14.527 18.502 14.376 18.135 14.378 17.753 L 14.378 15.836 C 14.376 15.454 14.527 15.087 14.796 14.816 C 15.066 14.546 15.432 14.393 15.814 14.393 L 17.738 14.393 C 18.12 14.393 18.487 14.545 18.756 14.816 C 19.026 15.087 19.177 15.454 19.175 15.836 Z" fill="#FF6600"/></g>
+<text x="42.81" y="40.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">RabbitMQ</text>
+<rect x="302.51" y="0.5" width="67.35" height="66.00" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<g class="logo" data-logo="dotnet" aria-hidden="true" transform="translate(328.19,8.00) scale(0.6667)"><path d="M 24 8.77 L 21.532 8.77 L 21.532 16.335 L 20.107 16.335 L 20.107 8.77 L 17.645 8.77 L 17.645 7.53 L 24 7.53 Z M 17.148 16.335 L 12.327 16.335 L 12.327 7.53 L 16.957 7.53 L 16.957 8.77 L 13.752 8.77 L 13.752 11.264 L 16.705 11.264 L 16.705 12.498 L 13.752 12.498 L 13.752 15.102 L 17.148 15.102 Z M 10.44 16.335 L 8.882 16.335 L 4.78 9.863 C 4.677 9.702 4.591 9.531 4.522 9.353 L 4.486 9.353 C 4.518 9.542 4.534 9.945 4.534 10.563 L 4.534 16.335 L 3.157 16.335 L 3.157 7.53 L 4.816 7.53 L 8.781 13.85 C 8.948 14.111 9.056 14.292 9.104 14.39 L 9.128 14.39 C 9.088 14.157 9.068 13.761 9.068 13.205 L 9.068 7.529 L 10.44 7.529 Z M 1.737 15.642 C 1.737 15.862 1.645 16.073 1.482 16.229 C 1.319 16.384 1.098 16.471 0.868 16.471 C 0.638 16.471 0.417 16.384 0.254 16.228 C 0.091 16.072 0 15.861 0 15.641 C 0.001 15.184 0.389 14.813 0.868 14.813 C 1.098 14.813 1.319 14.9 1.482 15.055 C 1.645 15.211 1.737 15.422 1.737 15.642 Z" fill="#512BD4"/></g>
+<text x="336.19" y="40.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Process</text>
+<text x="336.19" y="56.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Worker</text>
+<rect x="385.86" y="0.5" width="114.15" height="66.00" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<g class="logo" data-logo="dotnet" aria-hidden="true" transform="translate(434.94,8.00) scale(0.6667)"><path d="M 24 8.77 L 21.532 8.77 L 21.532 16.335 L 20.107 16.335 L 20.107 8.77 L 17.645 8.77 L 17.645 7.53 L 24 7.53 Z M 17.148 16.335 L 12.327 16.335 L 12.327 7.53 L 16.957 7.53 L 16.957 8.77 L 13.752 8.77 L 13.752 11.264 L 16.705 11.264 L 16.705 12.498 L 13.752 12.498 L 13.752 15.102 L 17.148 15.102 Z M 10.44 16.335 L 8.882 16.335 L 4.78 9.863 C 4.677 9.702 4.591 9.531 4.522 9.353 L 4.486 9.353 C 4.518 9.542 4.534 9.945 4.534 10.563 L 4.534 16.335 L 3.157 16.335 L 3.157 7.53 L 4.816 7.53 L 8.781 13.85 C 8.948 14.111 9.056 14.292 9.104 14.39 L 9.128 14.39 C 9.088 14.157 9.068 13.761 9.068 13.205 L 9.068 7.529 L 10.44 7.529 Z M 1.737 15.642 C 1.737 15.862 1.645 16.073 1.482 16.229 C 1.319 16.384 1.098 16.471 0.868 16.471 C 0.638 16.471 0.417 16.384 0.254 16.228 C 0.091 16.072 0 15.861 0 15.641 C 0.001 15.184 0.389 14.813 0.868 14.813 C 1.098 14.813 1.319 14.9 1.482 15.055 C 1.645 15.211 1.737 15.422 1.737 15.642 Z" fill="#512BD4"/></g>
+<text x="442.94" y="40.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Order Service</text>
+<g class="step"><circle cx="42.81" cy="95.00" r="10.0" fill="#1f2430"/><text x="42.81" y="98.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">1</text></g>
+<g class="step"><circle cx="336.19" cy="141.00" r="10.0" fill="#1f2430"/><text x="336.19" y="144.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">2</text></g>
+<g class="step"><circle cx="42.81" cy="263.00" r="10.0" fill="#1f2430"/><text x="42.81" y="266.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">3</text></g>
+<g class="step"><circle cx="336.19" cy="293.00" r="10.0" fill="#1f2430"/><text x="336.19" y="296.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">4</text></g>
+<g class="step"><circle cx="42.81" cy="323.00" r="10.0" fill="#1f2430"/><text x="42.81" y="326.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">5</text></g>
+<g class="step"><circle cx="336.19" cy="353.00" r="10.0" fill="#1f2430"/><text x="336.19" y="356.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">6</text></g>
+<g class="step"><circle cx="336.19" cy="383.00" r="10.0" fill="#1f2430"/><text x="336.19" y="386.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">7</text></g>
+<g class="step"><circle cx="42.81" cy="413.00" r="10.0" fill="#1f2430"/><text x="42.81" y="416.90" font-size="11" text-anchor="middle" fill="#ffffff" font-weight="700">8</text></g>
+</svg>
+</div>
+</body>
+</html>

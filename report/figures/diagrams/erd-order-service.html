@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Service&#x27;s order_service schema</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 888" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="erd-order-service-title erd-order-service-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="erd-order-service-title">Order Service&#x27;s order_service schema</title>
+<desc id="erd-order-service-desc">Tables orders, outbox_events, processed_messages, order_status_history with their columns, keys and 2 logical relation(s).</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M155.125,197 V257" stroke="#1f2430" stroke-width="1.2"/>
+<path d="M147.125,197 L155.125,209 L163.125,197 M155.125,197 V209" stroke="#1f2430" stroke-width="1.2" fill="none"/><circle cx="155.125" cy="215" r="5" fill="#ffffff" stroke="#1f2430" stroke-width="1.2"/>
+<path d="M148.125,249 H162.125 M148.125,244 H162.125" stroke="#1f2430" stroke-width="1.2" fill="none"/>
+<rect x="169.1" y="220.0" width="187.6" height="14" fill="#ffffff"/>
+<text x="171.12" y="231.00" font-size="12" text-anchor="start" fill="#1f2430">OrderId (logical, same transaction)</text>
+<path d="M155.125,472 V532" stroke="#1f2430" stroke-width="1.2"/>
+<path d="M148.125,480 H162.125 M148.125,485 H162.125" stroke="#1f2430" stroke-width="1.2" fill="none"/>
+<path d="M147.125,532 L155.125,520 L163.125,532 M155.125,532 V520" stroke="#1f2430" stroke-width="1.2" fill="none"/><circle cx="155.125" cy="514" r="5" fill="#ffffff" stroke="#1f2430" stroke-width="1.2"/>
+<rect x="169.1" y="495.0" width="187.6" height="14" fill="#ffffff"/>
+<text x="171.12" y="506.00" font-size="12" text-anchor="start" fill="#1f2430">OrderId (logical, same transaction)</text>
+<rect x="8" y="8" width="588" height="189" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<path d="M8.5,34 H595.5" stroke="#1f2430" stroke-width="1"/>
+<path d="M253.875,34 V196.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M226.625,34 V196.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M83.625,34 V196.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<rect x="8.5" y="8.5" width="587" height="25.5" rx="6" fill="#f4f4f2"/>
+<text x="302.00" y="26.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">outbox_events</text>
+<text x="16.00" y="47.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="47.00" font-size="12" text-anchor="start" fill="#1f2430">Id</text>
+<text x="240.25" y="47.00" font-size="12" text-anchor="middle" fill="#b4441c" font-family="Consolas, 'Courier New', monospace" font-weight="700">PK</text>
+<text x="257.88" y="47.00" font-size="12" text-anchor="start" fill="#4a5568">row id; the event MessageId is a separate</text>
+<text x="257.88" y="63.00" font-size="12" text-anchor="start" fill="#4a5568">value inside Payload</text>
+<path d="M8.5,71 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="84.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="84.00" font-size="12" text-anchor="start" fill="#1f2430">OrderId</text>
+<text x="257.88" y="84.00" font-size="12" text-anchor="start" fill="#4a5568">logical ref to orders.Id, no FK, not unique</text>
+<path d="M8.5,92 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="105.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="105.00" font-size="12" text-anchor="start" fill="#1f2430">EventType</text>
+<text x="257.88" y="105.00" font-size="12" text-anchor="start" fill="#4a5568">e.g. OrderPlaced</text>
+<path d="M8.5,113 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="126.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">jsonb</text>
+<text x="87.62" y="126.00" font-size="12" text-anchor="start" fill="#1f2430">Payload</text>
+<text x="257.88" y="126.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,134 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="147.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">boolean</text>
+<text x="87.62" y="147.00" font-size="12" text-anchor="start" fill="#1f2430">Published</text>
+<text x="257.88" y="147.00" font-size="12" text-anchor="start" fill="#4a5568">indexed; true only after publisher confirm</text>
+<path d="M8.5,155 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="168.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="168.00" font-size="12" text-anchor="start" fill="#1f2430">CreatedAt</text>
+<text x="257.88" y="168.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,176 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="189.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="189.00" font-size="12" text-anchor="start" fill="#1f2430">PublishedAt</text>
+<text x="257.88" y="189.00" font-size="12" text-anchor="start" fill="#4a5568">nullable</text>
+<rect x="8" y="257" width="588" height="215" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<path d="M8.5,283 H595.5" stroke="#1f2430" stroke-width="1"/>
+<path d="M253.875,283 V471.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M226.625,283 V471.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M83.625,283 V471.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<rect x="8.5" y="257.5" width="587" height="25.5" rx="6" fill="#f4f4f2"/>
+<text x="302.00" y="275.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">orders</text>
+<text x="16.00" y="296.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="296.00" font-size="12" text-anchor="start" fill="#1f2430">Id</text>
+<text x="240.25" y="296.00" font-size="12" text-anchor="middle" fill="#b4441c" font-family="Consolas, 'Courier New', monospace" font-weight="700">PK</text>
+<text x="257.88" y="296.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,304 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="317.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="317.00" font-size="12" text-anchor="start" fill="#1f2430">IdempotencyKey</text>
+<text x="240.25" y="317.00" font-size="12" text-anchor="middle" fill="#1f2430" font-family="Consolas, 'Courier New', monospace" font-weight="700">UK</text>
+<text x="257.88" y="317.00" font-size="12" text-anchor="start" fill="#4a5568">client Idempotency-Key header</text>
+<path d="M8.5,325 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="338.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="338.00" font-size="12" text-anchor="start" fill="#1f2430">ProductId</text>
+<text x="257.88" y="338.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,346 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="359.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">integer</text>
+<text x="87.62" y="359.00" font-size="12" text-anchor="start" fill="#1f2430">Quantity</text>
+<text x="257.88" y="359.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,367 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="380.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="380.00" font-size="12" text-anchor="start" fill="#1f2430">State</text>
+<text x="257.88" y="380.00" font-size="12" text-anchor="start" fill="#4a5568">enum stored as text</text>
+<path d="M8.5,388 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="401.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="401.00" font-size="12" text-anchor="start" fill="#1f2430">CorrelationId</text>
+<text x="257.88" y="401.00" font-size="12" text-anchor="start" fill="#4a5568">indexed, not unique</text>
+<path d="M8.5,409 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="422.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="422.00" font-size="12" text-anchor="start" fill="#1f2430">RequestAcceptedAt</text>
+<text x="257.88" y="422.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,430 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="443.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="443.00" font-size="12" text-anchor="start" fill="#1f2430">ConfirmedOrRejectedAt</text>
+<text x="257.88" y="443.00" font-size="12" text-anchor="start" fill="#4a5568">nullable</text>
+<path d="M8.5,451 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="464.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="464.00" font-size="12" text-anchor="start" fill="#1f2430">CompletedAt</text>
+<text x="257.88" y="464.00" font-size="12" text-anchor="start" fill="#4a5568">nullable</text>
+<rect x="8" y="532" width="588" height="210" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<path d="M8.5,558 H595.5" stroke="#1f2430" stroke-width="1"/>
+<path d="M253.875,558 V741.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M226.625,558 V741.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M83.625,558 V741.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<rect x="8.5" y="532.5" width="587" height="25.5" rx="6" fill="#f4f4f2"/>
+<text x="302.00" y="550.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">order_status_history</text>
+<text x="16.00" y="571.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="571.00" font-size="12" text-anchor="start" fill="#1f2430">Id</text>
+<text x="240.25" y="571.00" font-size="12" text-anchor="middle" fill="#b4441c" font-family="Consolas, 'Courier New', monospace" font-weight="700">PK</text>
+<text x="257.88" y="571.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,579 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="592.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">bigint</text>
+<text x="87.62" y="592.00" font-size="12" text-anchor="start" fill="#1f2430">Seq</text>
+<text x="257.88" y="592.00" font-size="12" text-anchor="start" fill="#4a5568">identity; insertion order, the read ordering</text>
+<text x="257.88" y="608.00" font-size="12" text-anchor="start" fill="#4a5568">key</text>
+<path d="M8.5,616 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="629.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="629.00" font-size="12" text-anchor="start" fill="#1f2430">OrderId</text>
+<text x="257.88" y="629.00" font-size="12" text-anchor="start" fill="#4a5568">logical ref to orders.Id, no FK, indexed</text>
+<path d="M8.5,637 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="650.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="650.00" font-size="12" text-anchor="start" fill="#1f2430">FromState</text>
+<text x="257.88" y="650.00" font-size="12" text-anchor="start" fill="#4a5568">nullable; null for the creation row</text>
+<path d="M8.5,658 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="671.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="671.00" font-size="12" text-anchor="start" fill="#1f2430">ToState</text>
+<text x="257.88" y="671.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,679 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="692.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="692.00" font-size="12" text-anchor="start" fill="#1f2430">MessageId</text>
+<text x="257.88" y="692.00" font-size="12" text-anchor="start" fill="#4a5568">nullable; the triggering event&#x27;s MessageId</text>
+<path d="M8.5,700 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="713.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="713.00" font-size="12" text-anchor="start" fill="#1f2430">At</text>
+<text x="257.88" y="713.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,721 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="734.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">boolean</text>
+<text x="87.62" y="734.00" font-size="12" text-anchor="start" fill="#1f2430">Implied</text>
+<text x="257.88" y="734.00" font-size="12" text-anchor="start" fill="#4a5568">true only for an implied Processing row</text>
+<rect x="8" y="770" width="588" height="110" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<path d="M8.5,796 H595.5" stroke="#1f2430" stroke-width="1"/>
+<path d="M253.875,796 V879.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M226.625,796 V879.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<path d="M83.625,796 V879.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<rect x="8.5" y="770.5" width="587" height="25.5" rx="6" fill="#f4f4f2"/>
+<text x="302.00" y="788.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">processed_messages</text>
+<text x="16.00" y="809.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="809.00" font-size="12" text-anchor="start" fill="#1f2430">Id</text>
+<text x="240.25" y="809.00" font-size="12" text-anchor="middle" fill="#b4441c" font-family="Consolas, 'Courier New', monospace" font-weight="700">PK</text>
+<text x="257.88" y="809.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,817 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="830.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">uuid</text>
+<text x="87.62" y="830.00" font-size="12" text-anchor="start" fill="#1f2430">MessageId</text>
+<text x="240.25" y="830.00" font-size="12" text-anchor="middle" fill="#1f2430" font-family="Consolas, 'Courier New', monospace" font-weight="700">UK</text>
+<text x="257.88" y="830.00" font-size="12" text-anchor="start" fill="#4a5568">Inbox: one row per consumed broker message</text>
+<path d="M8.5,838 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="851.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">text</text>
+<text x="87.62" y="851.00" font-size="12" text-anchor="start" fill="#1f2430">MessageType</text>
+<text x="257.88" y="851.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+<path d="M8.5,859 H595.5" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="16.00" y="872.00" font-size="12" text-anchor="start" fill="#4a5568" font-family="Consolas, 'Courier New', monospace">timestamp</text>
+<text x="87.62" y="872.00" font-size="12" text-anchor="start" fill="#1f2430">ProcessedAt</text>
+<text x="257.88" y="872.00" font-size="12" text-anchor="start" fill="#4a5568"></text>
+</svg>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Use cases for buyers, client applications and operators</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 532" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="use-cases-title use-cases-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="use-cases-title">Use cases for buyers, client applications and operators</title>
+<desc id="use-cases-desc">Three actors and the seven use cases of the flash-sale system.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="152" y="8" width="300" height="516" rx="8" fill="rgba(31,36,48,0.02)" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="30.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Flash-sale system</text>
+<line x1="67" y1="104" x2="174" y2="64" stroke="#4a5568" stroke-width="1"/>
+<line x1="537" y1="104" x2="430" y2="64" stroke="#4a5568" stroke-width="1"/>
+<line x1="67" y1="104" x2="174" y2="128" stroke="#4a5568" stroke-width="1"/>
+<line x1="537" y1="104" x2="430" y2="128" stroke="#4a5568" stroke-width="1"/>
+<line x1="67" y1="104" x2="174" y2="192" stroke="#4a5568" stroke-width="1"/>
+<line x1="537" y1="104" x2="430" y2="192" stroke="#4a5568" stroke-width="1"/>
+<line x1="67" y1="328" x2="174" y2="280" stroke="#4a5568" stroke-width="1"/>
+<line x1="67" y1="328" x2="174" y2="344" stroke="#4a5568" stroke-width="1"/>
+<line x1="67" y1="328" x2="174" y2="408" stroke="#4a5568" stroke-width="1"/>
+<line x1="67" y1="328" x2="174" y2="472" stroke="#4a5568" stroke-width="1"/>
+<ellipse cx="302" cy="64" rx="128" ry="24" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="68.00" font-size="12" text-anchor="middle" fill="#1f2430">Place order</text>
+<ellipse cx="302" cy="128" rx="128" ry="31" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="124.00" font-size="12" text-anchor="middle" fill="#1f2430">Retry order with the same</text>
+<text x="302.00" y="140.00" font-size="12" text-anchor="middle" fill="#1f2430" font-family="Consolas, 'Courier New', monospace">Idempotency-Key</text>
+<ellipse cx="302" cy="192" rx="128" ry="24" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="196.00" font-size="12" text-anchor="middle" fill="#1f2430">Check order status</text>
+<ellipse cx="302" cy="280" rx="128" ry="24" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="284.00" font-size="12" text-anchor="middle" fill="#1f2430">Seed and warm up stock</text>
+<ellipse cx="302" cy="344" rx="128" ry="24" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="348.00" font-size="12" text-anchor="middle" fill="#1f2430">Run an experiment</text>
+<ellipse cx="302" cy="408" rx="128" ry="24" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="412.00" font-size="12" text-anchor="middle" fill="#1f2430">Validate a run</text>
+<ellipse cx="302" cy="472" rx="128" ry="24" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="476.00" font-size="12" text-anchor="middle" fill="#1f2430">Monitor dashboards</text>
+<g stroke="#1f2430" stroke-width="1.4" fill="none"><circle cx="56" cy="98" r="6"/><path d="M56,104 V120 M45,110 H67 M47,132 L56,120 L65,132"/></g>
+<text x="56.00" y="148.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Buyer</text>
+<g stroke="#1f2430" stroke-width="1.4" fill="none"><circle cx="548" cy="98" r="6"/><path d="M548,104 V120 M537,110 H559 M539,132 L548,120 L557,132"/></g>
+<text x="548.00" y="148.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Load generator</text>
+<text x="548.00" y="164.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">or client</text>
+<g stroke="#1f2430" stroke-width="1.4" fill="none"><circle cx="56" cy="322" r="6"/><path d="M56,328 V344 M45,334 H67 M47,356 L56,344 L65,356"/></g>
+<text x="56.00" y="372.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Operator</text>
+</svg>
+</div>
+</body>
+</html>

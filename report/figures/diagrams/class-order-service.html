@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Service domain classes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="class-order-service-title class-order-service-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="class-order-service-title">Order Service domain classes</title>
+<desc id="class-order-service-desc">Classes Order, OrderState, OrderStatusHistory, OutboxEvent, ProcessedMessage, InvalidOrderStateTransitionException with their members and 4 relation(s).</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M262.0,468.0 L262.0,617.0 Q262.0,625.0 254.0,625.0 L158.1,625.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M342.0,468.0 L342.0,540.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<path d="M132.0,194.0 L132.0,359.0 Q132.0,367.0 140.0,367.0 L171.1,367.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<path d="M302.0,194.0 L302.0,266.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<rect x="222.0" y="479.0" width="32.0" height="14" fill="#ffffff"/>
+<text x="252.00" y="490.00" font-size="12" text-anchor="end" fill="#1f2430">State</text>
+<rect x="350.0" y="479.0" width="89.6" height="14" fill="#ffffff"/>
+<text x="352.00" y="490.00" font-size="12" text-anchor="start" fill="#1f2430">throws on illegal</text>
+<rect x="350.0" y="495.0" width="52.5" height="14" fill="#ffffff"/>
+<text x="352.00" y="506.00" font-size="12" text-anchor="start" fill="#1f2430">transition</text>
+<rect x="140.0" y="205.0" width="89.1" height="14" fill="#ffffff"/>
+<text x="142.00" y="216.00" font-size="12" text-anchor="start" fill="#1f2430">OrderId (logical,</text>
+<rect x="140.0" y="221.0" width="99.1" height="14" fill="#ffffff"/>
+<text x="142.00" y="232.00" font-size="12" text-anchor="start" fill="#1f2430">same transaction)</text>
+<rect x="310.0" y="223.0" width="187.6" height="14" fill="#ffffff"/>
+<text x="312.00" y="234.00" font-size="12" text-anchor="start" fill="#1f2430">OrderId (logical, same transaction)</text>
+<rect x="4.3" y="8" width="175.4" height="186" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="4.8" y="8.5" width="174.4" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M4.3,34 H179.7 M4.3,170 H179.7" stroke="#1f2430" stroke-width="1"/>
+<text x="92.00" y="23.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">OrderStatusHistory</text>
+<text x="14.30" y="49.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid Id</text>
+<text x="14.30" y="65.00" font-size="12" text-anchor="start" fill="#1f2430">+long Seq</text>
+<text x="14.30" y="81.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid OrderId</text>
+<text x="14.30" y="97.00" font-size="12" text-anchor="start" fill="#1f2430">+OrderState? FromState</text>
+<text x="14.30" y="113.00" font-size="12" text-anchor="start" fill="#1f2430">+OrderState ToState</text>
+<text x="14.30" y="129.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid? MessageId</text>
+<text x="14.30" y="145.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime At</text>
+<text x="14.30" y="161.00" font-size="12" text-anchor="start" fill="#1f2430">+bool Implied</text>
+<rect x="192.7" y="8" width="218.6" height="186" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="193.2" y="8.5" width="217.6" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M192.7,34 H411.3 M192.7,154 H411.3" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="23.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">OutboxEvent</text>
+<text x="202.70" y="49.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid Id</text>
+<text x="202.70" y="65.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid OrderId</text>
+<text x="202.70" y="81.00" font-size="12" text-anchor="start" fill="#1f2430">+string EventType</text>
+<text x="202.70" y="97.00" font-size="12" text-anchor="start" fill="#1f2430">+string Payload</text>
+<text x="202.70" y="113.00" font-size="12" text-anchor="start" fill="#1f2430">+bool Published</text>
+<text x="202.70" y="129.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime CreatedAt</text>
+<text x="202.70" y="145.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime? PublishedAt</text>
+<text x="202.70" y="169.00" font-size="12" text-anchor="start" fill="#1f2430">+ForOrderPlaced(Order order)</text>
+<path d="M202.7,171.5 H364.7" stroke="#1f2430" stroke-width="0.9"/>
+<text x="202.70" y="185.00" font-size="12" text-anchor="start" fill="#1f2430">+MarkPublished()</text>
+<rect x="425.9" y="8" width="168.2" height="122" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="426.4" y="8.5" width="167.2" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M425.9,34 H594.1 M425.9,106 H594.1" stroke="#1f2430" stroke-width="1"/>
+<text x="510.00" y="23.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">ProcessedMessage</text>
+<text x="435.90" y="49.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid Id</text>
+<text x="435.90" y="65.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid MessageId</text>
+<text x="435.90" y="81.00" font-size="12" text-anchor="start" fill="#1f2430">+string MessageType</text>
+<text x="435.90" y="97.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime ProcessedAt</text>
+<rect x="171.1" y="266" width="261.8" height="202" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="171.6" y="266.5" width="260.8" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M171.1,292 H432.9 M171.1,444 H432.9" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="281.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Order</text>
+<text x="181.10" y="307.00" font-size="12" text-anchor="start" fill="#1f2430">+Guid Id</text>
+<text x="181.10" y="323.00" font-size="12" text-anchor="start" fill="#1f2430">+string IdempotencyKey</text>
+<text x="181.10" y="339.00" font-size="12" text-anchor="start" fill="#1f2430">+string ProductId</text>
+<text x="181.10" y="355.00" font-size="12" text-anchor="start" fill="#1f2430">+int Quantity</text>
+<text x="181.10" y="371.00" font-size="12" text-anchor="start" fill="#1f2430">+OrderState State</text>
+<text x="181.10" y="387.00" font-size="12" text-anchor="start" fill="#1f2430">+string CorrelationId</text>
+<text x="181.10" y="403.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime RequestAcceptedAt</text>
+<text x="181.10" y="419.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime? ConfirmedOrRejectedAt</text>
+<text x="181.10" y="435.00" font-size="12" text-anchor="start" fill="#1f2430">+DateTime? CompletedAt</text>
+<text x="181.10" y="459.00" font-size="12" text-anchor="start" fill="#1f2430">+TransitionTo(OrderState newState)</text>
+<rect x="25.9" y="540" width="132.2" height="170" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="26.4" y="540.5" width="131.2" height="41.5" rx="6" fill="#f4f4f2"/>
+<path d="M25.9,582 H158.1 M25.9,686 H158.1" stroke="#1f2430" stroke-width="1"/>
+<text x="92.00" y="555.00" font-size="11" text-anchor="middle" fill="#4a5568">«enumeration»</text>
+<text x="92.00" y="571.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">OrderState</text>
+<text x="35.90" y="597.00" font-size="12" text-anchor="start" fill="#1f2430">PendingStock</text>
+<text x="35.90" y="613.00" font-size="12" text-anchor="start" fill="#1f2430">Confirmed</text>
+<text x="35.90" y="629.00" font-size="12" text-anchor="start" fill="#1f2430">Rejected</text>
+<text x="35.90" y="645.00" font-size="12" text-anchor="start" fill="#1f2430">Processing</text>
+<text x="35.90" y="661.00" font-size="12" text-anchor="start" fill="#1f2430">Completed</text>
+<text x="35.90" y="677.00" font-size="12" text-anchor="start" fill="#1f2430">ProcessingFailed</text>
+<rect x="299.2" y="540" width="297.6" height="74" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<rect x="299.7" y="540.5" width="296.6" height="25.5" rx="6" fill="#f4f4f2"/>
+<path d="M299.2,566 H596.8 M299.2,590 H596.8" stroke="#1f2430" stroke-width="1"/>
+<text x="448.00" y="555.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">InvalidOrderStateTransitionException</text>
+</svg>
+</div>
+</body>
+</html>
