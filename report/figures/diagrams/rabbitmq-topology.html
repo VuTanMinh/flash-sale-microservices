@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="diagram-container">
-<svg viewBox="0 0 604 664" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rabbitmq-topology-title rabbitmq-topology-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<svg viewBox="0 0 604 696" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rabbitmq-topology-title rabbitmq-topology-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
 <title id="rabbitmq-topology-title">RabbitMQ exchanges, queues and dead-lettering</title>
 <desc id="rabbitmq-topology-desc">Three publishers, the direct exchange, six main queues, the dead-letter exchange and three DLQ groups.</desc>
 <defs>
@@ -43,13 +43,15 @@
 <path d="M586.0,276 H595" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
 <path d="M18.0,352 H9" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
 <path d="M586.0,352 H595" stroke="#4a5568" stroke-width="1" stroke-dasharray="5,4" fill="none"/>
-<path d="M9.0,200.0 L9.0,456.0 Q9.0,464.0 17.0,464.0 L116.0,464.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<path d="M595.0,200.0 L595.0,456.0 Q595.0,464.0 587.0,464.0 L488.0,464.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<path d="M302.0,480.0 L302.0,520.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path d="M278.0,480.0 L278.0,492.0 Q278.0,500.0 270.0,500.0 L108.0,500.0 Q100.0,500.0 100.0,508.0 L100.0,536.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path d="M326.0,480.0 L326.0,492.0 Q326.0,500.0 334.0,500.0 L496.0,500.0 Q504.0,500.0 504.0,508.0 L504.0,536.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M9.0,200.0 L9.0,488.0 Q9.0,496.0 17.0,496.0 L116.0,496.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M595.0,200.0 L595.0,488.0 Q595.0,496.0 587.0,496.0 L488.0,496.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M302.0,512.0 L302.0,552.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M278.0,512.0 L278.0,524.0 Q278.0,532.0 270.0,532.0 L108.0,532.0 Q100.0,532.0 100.0,540.0 L100.0,568.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M326.0,512.0 L326.0,524.0 Q326.0,532.0 334.0,532.0 L496.0,532.0 Q504.0,532.0 504.0,540.0 L504.0,568.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
 <text x="148.0" y="404.0" font-size="12" fill="#1f2430"><tspan>Main queue names match their keys except where shown.</tspan></text>
 <text x="144.8" y="420.0" font-size="12" fill="#1f2430"><tspan>Load-shedding design: </tspan><tspan font-family="Consolas, 'Courier New', monospace">max-length</tspan><tspan> with </tspan><tspan font-family="Consolas, 'Courier New', monospace">reject-publish</tspan><tspan>.</tspan></text>
+<text x="137.3" y="436.0" font-size="12" fill="#1f2430"><tspan>Order Service retry queues </tspan><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessed.retry.</tspan><tspan>1–3 and</tspan></text>
+<text x="52.2" y="452.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessingStarted.retry.</tspan><tspan>1–3 (2, 4 and 8 s) return each message to its main queue.</tspan></text>
 <rect x="16.0" y="4.0" width="160.0" height="44.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
 <text x="59.1" y="22.0" font-size="12" fill="#1f2430"><tspan>Order Service</tspan></text>
 <text x="50.8" y="38.0" font-size="12" fill="#1f2430"><tspan>Outbox publisher</tspan></text>
@@ -81,25 +83,25 @@
 <rect x="330.0" y="322.0" width="256.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
 <text x="411.6" y="348.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessed</tspan></text>
 <text x="421.1" y="364.0" font-size="12" fill="#1f2430"><tspan>Order Service</tspan></text>
-<rect x="116.0" y="448.0" width="372.0" height="32.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
-<text x="183.8" y="468.0" font-size="12" fill="#1f2430"><tspan>Direct dead-letter exchange </tspan><tspan font-family="Consolas, 'Courier New', monospace">flashsale.dlx</tspan></text>
-<rect x="8.0" y="536.0" width="184.0" height="72.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
-<text x="39.8" y="568.0" font-size="12" fill="#1f2430"><tspan>Inventory Service DLQ</tspan></text>
-<text x="50.3" y="584.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderPlaced.dlq</tspan></text>
-<rect x="194.0" y="520.0" width="216.0" height="104.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
-<text x="248.1" y="544.0" font-size="12" fill="#1f2430"><tspan>Order Service DLQs</tspan></text>
-<text x="245.7" y="560.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved.dlq</tspan></text>
-<text x="245.7" y="576.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockRejected.dlq</tspan></text>
-<text x="215.9" y="592.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessingStarted.dlq</tspan></text>
-<text x="242.4" y="608.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessed.dlq</tspan></text>
-<rect x="412.0" y="536.0" width="184.0" height="72.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
-<text x="447.4" y="560.0" font-size="12" fill="#1f2430"><tspan>Process Worker DLQ</tspan></text>
-<text x="457.6" y="576.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">ProcessWorker.</tspan></text>
-<text x="447.7" y="592.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved.dlq</tspan></text>
-<line x1="8" y1="648.0" x2="36" y2="648.0" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
-<text x="44.00" y="652.00" font-size="11" text-anchor="start" fill="#4a5568">publish or route</text>
-<line x1="143.75" y1="648.0" x2="171.75" y2="648.0" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<text x="179.75" y="652.00" font-size="11" text-anchor="start" fill="#4a5568">dead-lettering</text>
+<rect x="116.0" y="480.0" width="372.0" height="32.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="183.8" y="500.0" font-size="12" fill="#1f2430"><tspan>Direct dead-letter exchange </tspan><tspan font-family="Consolas, 'Courier New', monospace">flashsale.dlx</tspan></text>
+<rect x="8.0" y="568.0" width="184.0" height="72.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="39.8" y="600.0" font-size="12" fill="#1f2430"><tspan>Inventory Service DLQ</tspan></text>
+<text x="50.3" y="616.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderPlaced.dlq</tspan></text>
+<rect x="194.0" y="552.0" width="216.0" height="104.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="248.1" y="576.0" font-size="12" fill="#1f2430"><tspan>Order Service DLQs</tspan></text>
+<text x="245.7" y="592.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved.dlq</tspan></text>
+<text x="245.7" y="608.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockRejected.dlq</tspan></text>
+<text x="215.9" y="624.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessingStarted.dlq</tspan></text>
+<text x="242.4" y="640.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">OrderProcessed.dlq</tspan></text>
+<rect x="412.0" y="568.0" width="184.0" height="72.0" rx="6" fill="rgba(31,36,48,0.05)" stroke="#4a5568" stroke-width="1"/>
+<text x="447.4" y="592.0" font-size="12" fill="#1f2430"><tspan>Process Worker DLQ</tspan></text>
+<text x="457.6" y="608.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">ProcessWorker.</tspan></text>
+<text x="447.7" y="624.0" font-size="12" fill="#1f2430"><tspan font-family="Consolas, 'Courier New', monospace">StockReserved.dlq</tspan></text>
+<line x1="8" y1="680.0" x2="36" y2="680.0" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="44.00" y="684.00" font-size="11" text-anchor="start" fill="#4a5568">publish or route</text>
+<line x1="143.75" y1="680.0" x2="171.75" y2="680.0" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="179.75" y="684.00" font-size="11" text-anchor="start" fill="#4a5568">dead-lettering</text>
 </svg>
 </div>
 </body>

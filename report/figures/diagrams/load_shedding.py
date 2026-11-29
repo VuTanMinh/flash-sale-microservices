@@ -35,6 +35,8 @@ def build():
         ds.append(add(D.diamond(B, y, 236, 62, list(q))))
         rs.append(add(D.plain(A, y, 136, 20 + D.LINE * len(rl), rl, kind)))
     w = add(D.cylinder(C, rows[3] - 46, 150, 'PostgreSQL:', ['order + Outbox row,', 'one transaction'], ['postgresql']))
+    # D1 (review E): the unfinished-order check is skipped when its limit is 0, as in the official runs
+    labels.append(D.label(B + 126, rows[2] - 4, ['skipped when the limit is 0,', 'as in the official runs'], anchor='start', fill=S.MUTED))
     wires.append(D.wire([(B, n[3]), (B, ds[0][1])]))
     for k in range(4):
         y = rows[k]

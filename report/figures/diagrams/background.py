@@ -74,22 +74,26 @@ def rabbit():
     note_y = 404
     labels.append(D.rich(T, note_y, [('Main queue names match their keys except where shown.', 0)])[0])
     labels.append(D.rich(T, note_y + 16, [('Load-shedding design: ', 0), ('max-length', M), (' with ', 0), ('reject-publish', M), ('.', 0)])[0])
-    dlx = add(D.rbox(T, 464, 372, 32, [[('Direct dead-letter exchange ', 0), ('flashsale.dlx', M)]], 'store'))
+    # D2 (review E): the delayed retry queues of Order Service, bound to flashsale.dlx
+    labels.append(D.rich(T, note_y + 32, [('Order Service retry queues ', 0), ('OrderProcessed.retry.', M), ('1–3 and', 0)])[0])
+    labels.append(D.rich(T, note_y + 48, [('OrderProcessingStarted.retry.', M), ('1–3 (2, 4 and 8 s) return each message to its main queue.', 0)])[0])
+    SH = 32
+    dlx = add(D.rbox(T, 464 + SH, 372, 32, [[('Direct dead-letter exchange ', 0), ('flashsale.dlx', M)]], 'store'))
     # dead-letter paths (dashed) from each queue's outer side to a rail, down to the DLX
     for b, y in zip(boxes, levels):
         if b[0] > T:
             wires.append(f'<path d="M{b[2]},{y} H595" stroke="{S.MUTED}" stroke-width="1" stroke-dasharray="5,4" fill="none"/>')
         else:
             wires.append(f'<path d="M{b[0]},{y} H9" stroke="{S.MUTED}" stroke-width="1" stroke-dasharray="5,4" fill="none"/>')
-    wires.append(D.wire([(9, levels[0]), (9, 464), (dlx[0], 464)], dashed=True))
-    wires.append(D.wire([(595, levels[1]), (595, 464), (dlx[2], 464)], dashed=True))
-    d1 = add(D.rbox(100, 572, 184, 72, [[('Inventory Service DLQ', 0)], [('OrderPlaced.dlq', M)]], 'store'))
-    d2 = add(D.rbox(T, 572, 216, 104, [[('Order Service DLQs', 0)], [('StockReserved.dlq', M)], [('StockRejected.dlq', M)],
+    wires.append(D.wire([(9, levels[0]), (9, 464 + SH), (dlx[0], 464 + SH)], dashed=True))
+    wires.append(D.wire([(595, levels[1]), (595, 464 + SH), (dlx[2], 464 + SH)], dashed=True))
+    d1 = add(D.rbox(100, 572 + SH, 184, 72, [[('Inventory Service DLQ', 0)], [('OrderPlaced.dlq', M)]], 'store'))
+    d2 = add(D.rbox(T, 572 + SH, 216, 104, [[('Order Service DLQs', 0)], [('StockReserved.dlq', M)], [('StockRejected.dlq', M)],
                                           [('OrderProcessingStarted.dlq', M)], [('OrderProcessed.dlq', M)]], 'store'))
-    d3 = add(D.rbox(504, 572, 184, 72, [[('Process Worker DLQ', 0)], [('ProcessWorker.', M)], [('StockReserved.dlq', M)]], 'store'))
+    d3 = add(D.rbox(504, 572 + SH, 184, 72, [[('Process Worker DLQ', 0)], [('ProcessWorker.', M)], [('StockReserved.dlq', M)]], 'store'))
     wires.append(D.wire([(T, dlx[3]), (T, d2[1])]))
-    wires.append(D.wire([(T - 24, dlx[3]), (T - 24, 500), (100, 500), (100, d1[1])]))
-    wires.append(D.wire([(T + 24, dlx[3]), (T + 24, 500), (504, 500), (504, d3[1])]))
+    wires.append(D.wire([(T - 24, dlx[3]), (T - 24, 500 + SH), (100, 500 + SH), (100, d1[1])]))
+    wires.append(D.wire([(T + 24, dlx[3]), (T + 24, 500 + SH), (504, 500 + SH), (504, d3[1])]))
     leg, _ = D.legend([('call', 'publish or route'), ('msg', 'dead-lettering')], 8, d2[3] + 28)
     return '\n'.join(wires + labels + nodes + [leg]), 604, d2[3] + 40
 

@@ -56,7 +56,7 @@ def build():
     wires.append(D.wire([(B - 28, mq[1]), (B - 28, worker[3])], dashed=True))
     labels.append(D.label(B - 38, (worker[3] + mq[1]) / 2 - 4, ['StockReserved'], anchor='end'))
     wires.append(D.wire([(B + 28, worker[3]), (B + 28, mq[1])], dashed=True))
-    labels.append(D.label(B + 38, (worker[3] + mq[1]) / 2 - 12, ['ProcessingStarted,', 'OrderProcessed'], anchor='start'))
+    labels.append(D.label(B + 38, (worker[3] + mq[1]) / 2 - 12, ['OrderProcessingStarted,', 'OrderProcessed'], anchor='start'))
 
     # monitoring in the same Compose stack: Prometheus scrapes the three .NET services,
     # Grafana's dashboards query Prometheus
