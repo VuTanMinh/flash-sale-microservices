@@ -1921,7 +1921,7 @@ order with its \texttt{OrderPlaced} Outbox row in one transaction, and answers
 the required queue exists, publishes the event with a routed confirmation and
 marks the row published. Figure~\ref{fig:seq-happy-2} continues from step 10.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-happy-path-2.pdf}
   \caption{Successful order sequence, part 2: stock reservation.}
@@ -1934,7 +1934,7 @@ its Inbox, reserves one unit with \texttt{reserve.lua}, stores the
 acknowledges the message. The Inventory Outbox publisher then publishes
 \texttt{StockReserved} to both of its queues.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-happy-path-3.pdf}
   \caption{Successful order sequence, part 3: confirmation and processing.}
@@ -1947,7 +1947,7 @@ the two \texttt{StockReserved} queues: Order Service moves the order to
 \texttt{OrderProcessingStarted}, waits its fixed processing delay and
 publishes \texttt{OrderProcessed}.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-happy-path-4.pdf}
   \caption{Successful order sequence, part 4: completion and status polling.}
@@ -1964,7 +1964,7 @@ lead to \texttt{StockRejected} and the terminal state \texttt{Rejected}.
 Only orders with a successful reservation go to the Process Worker. The
 rejection path is drawn in three parts.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-rejection-1.pdf}
   \caption{Order rejection sequence, part 1: submission.}
@@ -1975,7 +1975,7 @@ Figure~\ref{fig:seq-reject} covers steps 1 to 3, which are the same as on the
 happy path; the Order Outbox publisher then sends \texttt{OrderPlaced} exactly
 as in Figure~\ref{fig:seq-happy}.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-rejection-2.pdf}
   \caption{Order rejection sequence, part 2: the stock decision.}
@@ -1987,7 +1987,7 @@ Figure~\ref{fig:seq-reject-2} covers steps 4 to 13. The Lua script returns
 Service stores the \texttt{StockRejected} Outbox row with its Inbox row, and
 the Inventory Outbox publisher publishes \texttt{StockRejected}.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-rejection-3.pdf}
   \caption{Order rejection sequence, part 3: rejection and status polling.}
@@ -1998,7 +1998,7 @@ Figure~\ref{fig:seq-reject-3} covers steps 14 to 18: Order Service moves the
 order from \texttt{PendingStock} to \texttt{Rejected}, and the client's status
 poll returns \texttt{Rejected}.
 
-\begin{figure}[tbp]
+\begin{figure}[tb]
   \centering
   \includegraphics{figures/diagrams/seq-planned-processing.pdf}
   \caption{Processing transitions in the six-state order model.}
@@ -7473,7 +7473,7 @@ In Figure~\ref{fig:fail-c0-race}, TP-B01 (\texttt{C0NaiveDemo.cs}) starts five a
 the stock, waits 50\,ms and decrements without a condition, so all five sell
 the single unit and the stock ends at $-4$. The diagram shows two attempts.
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-cross-store.pdf}
   \caption{PostgreSQL write failure after Redis stock reservation.}
@@ -7485,7 +7485,7 @@ The message remains unacknowledged.
 The retry or replay gets \texttt{DUPLICATE} from \texttt{reserve.lua}, writes
 the result once and leaves exactly one unit deducted.
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-crash-before-ack.pdf}
   \caption{Consumer crash after commit and before acknowledgement.}
@@ -7500,7 +7500,7 @@ and acknowledging the message as already processed, so it applies once.
 The Process Worker has no database and republishes on redelivery. Order
 Service's Inbox absorbs that duplicate (Figure~\ref{fig:fail-worker-killed}).
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-broker-down-a.pdf}\par
   {\small (a) Steps 1 to 3: the order is accepted}\par\smallskip
@@ -7516,7 +7516,7 @@ The order is accepted and its
 event waits in the Outbox. Once the broker is back and confirms the publish,
 the row is marked published and the event is delivered once.
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-publish-before-mark.pdf}
   \caption{Crash after broker confirmation and before Outbox marking.}
@@ -7531,7 +7531,7 @@ The Outbox row is sent again with the same
 recreates this state by stopping the service and setting the row back to
 unsent. The test injects no crash at the point shown.
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-duplicates.pdf}
   \caption{Duplicate and out-of-order message delivery.}
@@ -7543,7 +7543,7 @@ The Inbox's unique index ensures that eight concurrent copies
 of one message apply once. A completion that arrives before the stock
 result is requeued with a delay and applied once later.
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-retry-dlq.pdf}
   \caption{Failed writes, bounded retries and dead-letter replay.}
@@ -7557,7 +7557,7 @@ applies once. If the fault outlasts four attempts, the message goes to that
 service's dead-letter queue and applies once when replayed after the fix.
 A poison message is dead-lettered after one attempt.
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-reconciliation.pdf}
   \caption{Reconciliation of a lost stock result.}
@@ -7570,7 +7570,7 @@ makes Inventory re-send its stored result without a second deduction.
 After three re-triggers without progress, the order stays
 \texttt{PendingStock}, and the reconciliation job raises one alert.
 
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
   \includegraphics{figures/diagrams/seq-fail-worker-killed.pdf}
   \caption{Process Worker termination during order processing.}
