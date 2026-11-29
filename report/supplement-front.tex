@@ -1,4 +1,11 @@
 % Front of the supplement (read by report.tex only when supplement.tex is built).
+% Citation numbers come from report.aux, so a reference prints the same number as in the report.
+\makeatletter
+\begingroup
+\def\@writefile#1#2{}\def\newlabel#1#2{}\def\HyPL@Entry#1{}\def\bibcite#1#2{\global\@namedef{b@#1}{#2}}
+\InputIfFileExists{report.aux}{}{}
+\endgroup
+\makeatother
 \begin{titlepage}
   \centering
   {\fontsize{14}{17}\selectfont VIETNAM GENERAL CONFEDERATION OF LABOUR\\
@@ -16,8 +23,9 @@
 
 \chapter*{About this supplement}
 This supplement ships in the source package with the report. It holds the
-verification detail, pilot, review, freeze, command and evidence records
-that the report refers to as Supplement~S1 to~S6. References to sections,
+verification detail, pilot, review, freeze, command and evidence records,
+the failure scenario diagrams and further evaluation detail that the
+report refers to as Supplement~S1 to~S8. References to sections,
 tables and figures without an ``S'' point to the report.
 
 \tableofcontents
