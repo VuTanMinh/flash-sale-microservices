@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactional Outbox and Inbox</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 432" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="outbox-inbox-title outbox-inbox-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="outbox-inbox-title">Transactional Outbox and Inbox</title>
+<desc id="outbox-inbox-desc">A producer writes its business row and an outbox row in one transaction; a relay publishes the stored event and marks it published after the broker confirms; the consumer writes an Inbox row with the message id and its business change in one transaction and acknowledges after the commit.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="210" y="8" width="184" height="136" rx="8" fill="rgba(31,36,48,0.02)" stroke="#4a5568" stroke-width="1" stroke-dasharray="4,3"/><rect x="249.8" y="15.0" width="104.5" height="14" fill="#ffffff"/>
+<text x="302.00" y="26.00" font-size="11" text-anchor="middle" fill="#5a6478">Producer&#x27;s database</text>
+<rect x="8" y="204" width="160" height="136" rx="8" fill="rgba(31,36,48,0.02)" stroke="#4a5568" stroke-width="1" stroke-dasharray="4,3"/><rect x="32.7" y="211.0" width="110.6" height="14" fill="#ffffff"/>
+<text x="88.00" y="222.00" font-size="11" text-anchor="middle" fill="#5a6478">Consumer&#x27;s database</text>
+<path d="M146.0,80.0 L210.0,80.0" fill="none" stroke="#b4441c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<path d="M382.0,102.0 L458.0,102.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M528.0,136.0 L528.0,236.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M458.0,266.0 L372.0,266.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M372.0,302.0 L458.0,302.0" fill="none" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M232.0,276.0 L168.0,276.0" fill="none" stroke="#b4441c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="166.1" y="59.0" width="23.9" height="14" fill="#ffffff"/>
+<text x="178.00" y="70.00" font-size="12" text-anchor="middle" fill="#b4441c">one</text>
+<rect x="146.8" y="91.0" width="62.5" height="14" fill="#ffffff"/>
+<text x="178.00" y="102.00" font-size="12" text-anchor="middle" fill="#b4441c">transaction</text>
+<rect x="414.8" y="81.0" width="22.5" height="14" fill="#ffffff"/>
+<text x="426.00" y="92.00" font-size="12" text-anchor="middle" fill="#1f2430">poll</text>
+<rect x="390.2" y="163.0" width="129.8" height="14" fill="#ffffff"/>
+<text x="518.00" y="174.00" font-size="12" text-anchor="end" fill="#1f2430">publish; after the broker</text>
+<rect x="412.8" y="179.0" width="107.2" height="14" fill="#ffffff"/>
+<text x="518.00" y="190.00" font-size="12" text-anchor="end" fill="#1f2430">confirms, the row is</text>
+<rect x="421.8" y="195.0" width="98.2" height="14" fill="#ffffff"/>
+<text x="518.00" y="206.00" font-size="12" text-anchor="end" fill="#1f2430">marked published</text>
+<rect x="395.4" y="245.0" width="39.1" height="14" fill="#ffffff"/>
+<text x="415.00" y="256.00" font-size="12" text-anchor="middle" fill="#1f2430">deliver</text>
+<rect x="390.0" y="311.0" width="50.0" height="14" fill="#ffffff"/>
+<text x="415.00" y="322.00" font-size="12" text-anchor="middle" fill="#1f2430">ack after</text>
+<rect x="393.7" y="327.0" width="42.6" height="14" fill="#ffffff"/>
+<text x="415.00" y="338.00" font-size="12" text-anchor="middle" fill="#1f2430">commit</text>
+<rect x="188.1" y="255.0" width="23.9" height="14" fill="#ffffff"/>
+<text x="200.00" y="266.00" font-size="12" text-anchor="middle" fill="#b4441c">one</text>
+<rect x="168.8" y="287.0" width="62.5" height="14" fill="#ffffff"/>
+<text x="200.00" y="298.00" font-size="12" text-anchor="middle" fill="#b4441c">transaction</text>
+<rect x="10.0" y="357.0" width="414.9" height="14" fill="#ffffff"/>
+<text x="12.00" y="368.00" font-size="12" text-anchor="start" fill="#4a5568">A message id already in the Inbox is acknowledged without a second change;</text>
+<rect x="10.0" y="373.0" width="378.6" height="14" fill="#ffffff"/>
+<text x="12.00" y="384.00" font-size="12" text-anchor="start" fill="#4a5568">the unique Inbox key also stops two copies delivered at the same time.</text>
+<rect x="6.0" y="40.0" width="140.0" height="96.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="76.00" y="87.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Producer service</text>
+<text x="76.00" y="103.00" font-size="12" text-anchor="middle" fill="#1f2430">handles the request</text>
+<rect x="222.0" y="43.0" width="160.0" height="30.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="62.00" font-size="12" text-anchor="middle" fill="#1f2430">business row</text>
+<rect x="222.0" y="87.0" width="160.0" height="30.0" rx="6" fill="rgba(180,68,28,0.08)" stroke="#b4441c" stroke-width="1"/>
+<text x="302.00" y="106.00" font-size="12" text-anchor="middle" fill="#1f2430">outbox row (the event)</text>
+<rect x="458.0" y="40.0" width="140.0" height="96.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="528.00" y="79.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Outbox relay</text>
+<text x="528.00" y="95.00" font-size="12" text-anchor="middle" fill="#1f2430">reads unpublished</text>
+<text x="528.00" y="111.00" font-size="12" text-anchor="middle" fill="#1f2430">rows, publishes</text>
+<rect x="458.0" y="236.0" width="140.0" height="96.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="528.00" y="275.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Message broker</text>
+<text x="528.00" y="291.00" font-size="12" text-anchor="middle" fill="#1f2430">delivers at least</text>
+<text x="528.00" y="307.00" font-size="12" text-anchor="middle" fill="#1f2430">once</text>
+<rect x="232.0" y="236.0" width="140.0" height="96.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="302.00" y="275.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Consumer service</text>
+<text x="302.00" y="291.00" font-size="12" text-anchor="middle" fill="#1f2430">checks the Inbox</text>
+<text x="302.00" y="307.00" font-size="12" text-anchor="middle" fill="#1f2430">first</text>
+<rect x="12.0" y="239.0" width="152.0" height="30.0" rx="6" fill="rgba(180,68,28,0.08)" stroke="#b4441c" stroke-width="1"/>
+<text x="88.00" y="258.00" font-size="12" text-anchor="middle" fill="#1f2430">Inbox row (message id)</text>
+<rect x="12.0" y="283.0" width="152.0" height="30.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="88.00" y="302.00" font-size="12" text-anchor="middle" fill="#1f2430">business change</text>
+<line x1="8" y1="416" x2="36" y2="416" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="44.00" y="420.00" font-size="11" text-anchor="start" fill="#4a5568">call or database write</text>
+<line x1="171.875" y1="416" x2="199.875" y2="416" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="207.88" y="420.00" font-size="11" text-anchor="start" fill="#4a5568">message through the broker</text>
+<line x1="369.125" y1="416" x2="397.125" y2="416" stroke="#b4441c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="405.12" y="420.00" font-size="11" text-anchor="start" fill="#4a5568">one local transaction</text>
+</svg>
+</div>
+</body>
+</html>

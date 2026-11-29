@@ -16,7 +16,7 @@ def build():
         nodes.append(svg)
         return box
 
-    client = add(D.node(A, 8, W, 'Client / JMeter', [], ['apachejmeter'], kind='external'))
+    client = add(D.node(A, 8, W, 'Clients', ['demonstration page,', 'JMeter'], ['react', 'apachejmeter'], kind='external'))
     worker = add(D.node(B, 8, W + 8, 'Process Worker', ['deterministic delay,', 'success only'], ['dotnet']))
     redis = add(D.cylinder(C, 4, W, 'Redis', ['stock + reserved set', '(Lua, atomic)'], ['redis', 'lua']))
     nginx = add(D.node(A, 172, W, 'Nginx gateway', ['rate limit (429)'], ['nginx']))
@@ -58,10 +58,23 @@ def build():
     wires.append(D.wire([(B + 28, worker[3]), (B + 28, mq[1])], dashed=True))
     labels.append(D.label(B + 38, (worker[3] + mq[1]) / 2 - 12, ['ProcessingStarted,', 'OrderProcessed'], anchor='start'))
 
+    # monitoring in the same Compose stack: Prometheus scrapes the three .NET services,
+    # Grafana's dashboards query Prometheus
+    mon_top = zy1 + 48
+    prom = add(D.node(190, mon_top, 164, 'Prometheus', ['scrapes /metrics of the', 'three .NET services', 'every 5 s'], ['prometheus']))
+    graf = add(D.node(432, mon_top, 148, 'Grafana', ['dashboards that', 'query Prometheus'], ['grafana'], h=prom[3] - prom[1]))
+    my0, my1 = mon_top - 36, prom[3] + 12
+    zone += (f'<rect x="{zx0}" y="{my0}" width="{zx1 - zx0}" height="{my1 - my0}" rx="8" fill="rgba(31,36,48,0.02)" '
+             f'stroke="{S.MUTED}" stroke-width="1" stroke-dasharray="4,3"/>'
+             + D.label((zx0 + zx1) / 2, my0 + 18, ['Monitoring, in the same Compose stack'], size=S.TAG, fill=S.SOFT))
+    ymid = (prom[1] + prom[3]) / 2
+    wires.append(D.wire([(graf[0], ymid), (prom[2], ymid)]))
+    labels.append(D.label((prom[2] + graf[0]) / 2, ymid - 8, ['queries']))
+
     leg, lx = D.legend([('call', 'call: HTTP request or database / Redis command'),
-                        ('msg', 'message through RabbitMQ (asynchronous)')], 8, zy1 + 36)
+                        ('msg', 'message through RabbitMQ (asynchronous)')], 8, my1 + 36)
     body = '\n'.join([zone] + wires + labels + nodes + [leg])
-    return body, 604, zy1 + 48
+    return body, 604, my1 + 48
 
 
 if __name__ == '__main__':
@@ -69,6 +82,7 @@ if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'system-architecture.html')
     open(out, 'w', encoding='utf8').write(S.page(
         'system-architecture', 'System architecture and event flow',
-        'Client, Nginx, Order Service, RabbitMQ, Inventory Service, Process Worker, Redis and one PostgreSQL '
-        'instance with two schemas, with HTTP and database calls and broker messages.', w, h, body))
+        'Clients (demonstration page and JMeter), Nginx, Order Service, RabbitMQ, Inventory Service, Process Worker, '
+        'Redis, one PostgreSQL instance with two schemas, and Prometheus and Grafana for monitoring, with HTTP and '
+        'database calls and broker messages.', w, h, body))
     print(out, w, h)

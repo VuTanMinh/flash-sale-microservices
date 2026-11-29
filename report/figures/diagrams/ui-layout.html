@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Layout of the demonstration page</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ui-layout-title ui-layout-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="ui-layout-title">Layout of the demonstration page</title>
+<desc id="ui-layout-desc">The flash-sale screen: title and clock, the mode switch, the simulation controls, the product card on the left, the panel behind the Buy button on the right, and the next drops below.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="8" y="8" width="588" height="432" rx="8" fill="none" stroke="#1f2430" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="343.7" height="40.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="191.84" y="44.00" font-size="12" text-anchor="middle" fill="#1f2430">Flash Sale title and sale clock</text>
+<rect x="375.7" y="20.0" width="208.3" height="40.0" rx="6" fill="rgba(180,68,28,0.08)" stroke="#b4441c" stroke-width="1"/>
+<text x="479.84" y="44.00" font-size="12" text-anchor="middle" fill="#1f2430">Mode: Live API | Simulation</text>
+<rect x="20.0" y="72.0" width="564.0" height="48.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="302.00" y="92.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Simulation controls (Simulation mode only)</text>
+<text x="302.00" y="108.00" font-size="12" text-anchor="middle" fill="#1f2430">scenario, Worker concurrency, Start the sale, Reset</text>
+<rect x="20.0" y="132.0" width="229.0" height="64.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="134.50" y="168.00" font-size="12" text-anchor="middle" fill="#1f2430">Product photo</text>
+<rect x="20.0" y="204.0" width="229.0" height="48.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="134.50" y="224.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Name, price, stock bar</text>
+<text x="134.50" y="240.00" font-size="12" text-anchor="middle" fill="#1f2430">&quot;Only N left&quot;, &quot;N sold&quot;</text>
+<rect x="20.0" y="260.0" width="229.0" height="48.0" rx="6" fill="rgba(180,68,28,0.08)" stroke="#b4441c" stroke-width="1"/>
+<text x="134.50" y="280.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Buy button</text>
+<text x="134.50" y="296.00" font-size="12" text-anchor="middle" fill="#1f2430">locks after the first press</text>
+<rect x="20.0" y="316.0" width="229.0" height="64.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="134.50" y="336.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Refusal notice</text>
+<text x="134.50" y="352.00" font-size="12" text-anchor="middle" fill="#1f2430">429 or 503, then a retry</text>
+<text x="134.50" y="368.00" font-size="12" text-anchor="middle" fill="#1f2430">with the same key</text>
+<rect x="261.0" y="132.0" width="323.0" height="30.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="422.50" y="151.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Behind the Buy button: status badge</text>
+<rect x="261.0" y="170.0" width="323.0" height="48.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="422.50" y="190.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Five counters</text>
+<text x="422.50" y="206.00" font-size="12" text-anchor="middle" fill="#1f2430">Live API: this order&#x27;s times; Simulation: totals</text>
+<rect x="261.0" y="226.0" width="323.0" height="80.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="422.50" y="246.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Order path, five stages</text>
+<text x="422.50" y="262.00" font-size="12" text-anchor="middle" fill="#1f2430">Nginx gateway, Order Service + Outbox,</text>
+<text x="422.50" y="278.00" font-size="12" text-anchor="middle" fill="#1f2430">RabbitMQ, Inventory Service + Redis Lua,</text>
+<text x="422.50" y="294.00" font-size="12" text-anchor="middle" fill="#1f2430">Process Worker</text>
+<rect x="261.0" y="314.0" width="323.0" height="48.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="422.50" y="334.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Event log</text>
+<text x="422.50" y="350.00" font-size="12" text-anchor="middle" fill="#1f2430">the requests sent and the key moments</text>
+<rect x="20.0" y="392.0" width="564.0" height="36.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="302.00" y="414.00" font-size="12" text-anchor="middle" fill="#1f2430">Next drops (preview only, not for sale)</text>
+</svg>
+</div>
+</body>
+</html>
