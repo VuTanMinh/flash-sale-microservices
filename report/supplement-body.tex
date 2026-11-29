@@ -14,9 +14,12 @@ Figure~\ref{fig:verification-overview} summarises the runtime verifiers'
 latest results; the counts are read from the saved logs by the chart script,
 not typed in. Each verifier starts its own throwaway broker and Redis against
 a throwaway verification database, and all of them were run again on the
-final code after the review fixes. Each was checked, when it was built, with a
-negative control that must make it fail, and every fix in
-Appendix~\ref{sec:review-fixes} has one too.
+final code after the review fixes. Fourteen of them also have a committed
+negative control, a run against a deliberately broken build in which they must
+fail: failure handling, workflow, runtime accounts, Process Worker,
+extraction, load shedding, delivery ordering, delivery, processing state,
+message timestamps, reconciliation, run collector, metrics and validator. The
+review fixes and how each was checked are in Appendix~\ref{sec:review-fixes}.
 
 A GitHub Actions workflow builds the solution and runs the three
 unit-test projects on every push, with a PostgreSQL service container for the
@@ -408,7 +411,7 @@ plan, locally and on EC2.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.95cm}rrrrr}
+\begin{tabular}{>{\raggedright\arraybackslash}m{3.95cm}rrrrr}
 \toprule
 \rowcolor{gray!15} \textbf{TP-L04 RUN (PRE-PILOT)} & \textbf{LOCAL} & \textbf{LOCAL} & \textbf{LOCAL} & \textbf{EC2} & \textbf{EC2} \\
 \rowcolor{gray!15}  & \textbf{(BEFORE)} & \textbf{(+ PREFETCH)} & \textbf{(+ IN-FLIGHT)} & \textbf{(BEFORE)} & \textbf{(AFTER)} \\
@@ -787,8 +790,12 @@ median and range across its three runs.
 \label{sec:review-fixes}
 
 An external review graded the work up to the deployment strictly. Every finding below was
-confirmed in the code or the saved data before it was fixed, and each fix has
-a test that fails when the fix is removed.
+confirmed in the code or the saved data before it was fixed, and it was checked
+after the fix. Three of the code fixes have a committed run that fails with the
+fix removed: the unit tests without the concurrency token, the reconciliation
+verifier with the old scan of \texttt{PendingStock} only, and the extraction
+checks with the previous extractor. The backlog and throughput fixes were
+measured before and after, and the wording corrections are changes to the text.
 
 \textbf{State regression.} The start and completion consumers use
 separate database contexts, so a late ``processing started'' event could
@@ -916,7 +923,7 @@ experiment. Section~\ref{sec:locked} explains how they were chosen.
 \begin{table}[H]
 \centering
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.36\textwidth}>{\raggedright\arraybackslash}m{0.58\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{ITEM} & \textbf{VALUE} \\
 \midrule
@@ -1028,7 +1035,7 @@ that support the claims in the experiment chapters.
 \begin{table}[H]
 \centering
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\textwidth}l>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.32\textwidth}l>{\raggedright\arraybackslash}m{0.39\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{CLAIM} & \textbf{CASE} & \textbf{EVIDENCE} \\
 \midrule
@@ -1303,7 +1310,7 @@ the destroy time where the evidence records it.
 \begin{table}[H]
 \centering
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{6.6cm}r@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.9cm}>{\raggedright\arraybackslash}m{6.6cm}r@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SESSION} & \textbf{SERVERS UP} & \textbf{ESTIMATE (USD)} \\
 \midrule
@@ -1418,7 +1425,7 @@ across three runs.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-reliability.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-reliability.tex}}}
 \caption{Retries, duplicates, dead letters and reconciliation.}
 \label{tab:results-reliability}
 \end{table}
@@ -1434,7 +1441,7 @@ the median and range across three runs.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-resources.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrr}{\input{figures/layout/tab-resources.tex}}}
 \caption{Backend CPU, memory, database connections and Redis latency.}
 \label{tab:results-resources}
 \end{table}
@@ -1450,7 +1457,7 @@ time per command. Each cell gives the median and range across three runs.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-supplementary.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrrrrrr}{\input{figures/layout/tab-supplementary.tex}}}
 \caption{Throughput, stock and latency in the supplementary runs.}
 \label{tab:results-supp}
 \end{sidewaystable}

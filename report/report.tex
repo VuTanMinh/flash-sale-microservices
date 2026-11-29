@@ -75,10 +75,10 @@
 % 16 pt bold as the chapter titles; the class default would be about 32 pt.
 \def\@makeschapterhead#1{%
   \vspace*{0\p@}%
-  {\parindent\z@ \centering \normalfont \bfseries
+  {\parindent\z@ \raggedright \normalfont \bfseries
     \fontsize{16}{20}\selectfont
     \interlinepenalty\@M
-    \MakeUppercase{#1}\par\nobreak
+    #1\par\nobreak
     \vskip 22\p@
   }}
 \renewcommand{\section}{\@startsection{section}{1}{\z@}%
@@ -133,6 +133,10 @@ the test plan.]}}
 % the report's sections, tables and figures come from report.aux.
 \ifdefined\buildsupplement\usepackage{xr}\externaldocument{report}\fi
 
+\makeatletter
+% Column alignment of a generated table set in the report, not in its generator: the next tabular only
+\newcommand{\withtabspec}[2]{{\let\wts@tabular\tabular\def\tabular##1{\let\tabular\wts@tabular\wts@tabular{#1}}#2}}
+\makeatother
 \begin{document}
 \hypersetup{pageanchor=false}
 
@@ -203,8 +207,8 @@ Authors\\
 \upshape Vũ Tấn Minh\qquad Vũ Đình Kiệt
 \end{minipage}
 
-\clearpage
-\phantomsection
+\chapter*{Certification}
+\addcontentsline{toc}{chapter}{Certification}
 \noindent
 This IT project was carried out at Ton Duc Thang University.\\[0.5em]
 Advisor: \makebox[0.62\textwidth]{\dotfill}\\[0.6em]
@@ -227,8 +231,8 @@ Advisor: \makebox[0.62\textwidth]{\dotfill}\\[0.6em]
   \dotfill
 \end{minipage}
 
-\chapter*{Declaration of Authorship}
-\addcontentsline{toc}{chapter}{Declaration of Authorship}
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
 
 We hereby declare that this IT project was carried out by us under the guidance and supervision of MSc.~Mai Văn Mạnh; and that the work and the results contained in it are original and have not been submitted anywhere for any previous purposes. The data and figures presented in this IT project are for analysis, comments, and evaluations from various resources by our own work and have been duly acknowledged in the reference part.
 
@@ -244,41 +248,46 @@ In addition, other comments, reviews and data used by other authors, and organiz
   \vietnamesetext{Vũ Tấn Minh} \hspace{4em} \vietnamesetext{Vũ Đình Kiệt}
 \end{flushright}
 
-\chapter*{\projecttitleen\\[2pt]Abstract}
+\chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 % The guideline limits the abstract to one A4 page.
 \vspace*{-24pt}
 
-This project designs an event-driven microservices system for flash-sale
-order processing and evaluates its performance against a synchronous design
-on a single PostgreSQL database. It asks whether, and under what conditions,
-the added cost of event-driven microservices (more services, a broker, more
-failure cases) is repaid. The problem is how to process a burst of orders
-for a small stock without selling the same unit twice, without losing an
-accepted order, and while staying in control under overload.
+Online retail platforms often hold flash sales, short events in which a
+small, fixed stock is offered and many buyers place orders within seconds.
+This project presents the
+design, implementation and performance evaluation of an event-driven
+microservices system for flash-sale order processing, and compares it with a
+synchronous design on a single PostgreSQL database. The work asks whether, and
+under what conditions, the added cost of
+event-driven microservices is repaid. The problem it addresses is how to process a burst of
+orders without selling the same unit twice, without losing an accepted
+order, and while staying in control under overload.
 
-Its Order Service, Inventory Service and Process Worker, written in .NET
-with the ABP framework, accept an order, reserve stock and complete or
-reject the order, exchanging events through RabbitMQ. The Transactional
-Outbox pattern stores each accepted order with its outgoing event in
-PostgreSQL, one Redis Lua script reserves stock atomically, and idempotency
-keys make a retried request harmless. With load shedding, an Nginx rate
-limit, Order Service admission control and bounded RabbitMQ queues refuse
-excess work early. The designs ran in Docker on an AWS EC2 server created
-with Terraform, loaded by Apache JMeter from a separate machine and
-monitored with Prometheus and Grafana; GitHub Actions builds and tests every
-push and pull request.
+The system accepts an order, reserves stock and carries it to
+completion or rejection. Its Order Service, Inventory Service and Process
+Worker, written in .NET with the ABP framework, exchange events through
+RabbitMQ. The Transactional Outbox stores each accepted order with
+its outgoing event in PostgreSQL, one Redis Lua script reserves stock
+atomically, and idempotency keys make a retried request harmless. With load
+shedding, an Nginx rate limit, Order Service admission control and bounded
+RabbitMQ queues refuse excess work. The designs ran in Docker on an
+AWS EC2 server created with Terraform, were loaded by Apache JMeter from a
+separate machine and monitored with Prometheus and Grafana; GitHub Actions
+builds and tests every push and pull request.
 
 In 66 official runs, the synchronous baseline and three event-driven designs
-(plain, load shedding, and 1, 2 or 4 Inventory replicas) passed
-every correctness check: no unit was oversold and no accepted order was
-lost. On the two-core server the synchronous design answered faster and
-completed more orders per second. The event-driven design without load
-shedding accepted every request it received but used about twice the CPU
-per order;
-load shedding kept it stable under overload, and replicas on the same server
-added no capacity. The study contributes a reference implementation with 119
-unit tests, a reproducible procedure and a measured comparison: on one small host the synchronous design is preferable. The
+(plain, load shedding, and 1, 2 or 4 replicas) passed every
+correctness check: no unit was oversold and no accepted order was lost. On
+the two-core server the synchronous design answered faster and completed
+more orders per second. The event-driven design without load shedding
+accepted every request it received but used about twice the CPU per order;
+load shedding kept it stable under overload, and replicas on one server added no
+capacity.
+
+This work contributes a reference implementation with 119 unit
+tests, a reproducible evaluation procedure and a measured comparison: on one
+small host the synchronous design is preferable. The
 event-driven design decouples acceptance from processing: it keeps accepting
 orders while Inventory Service or the Worker is slow or down and completes
 them later, as the failure tests verified. It is expected to be preferable
@@ -297,7 +306,9 @@ separate hosts, conditions not tested here.
 \chapter{Introduction}
 \label{sec:introduction}
 
-This chapter sets out the problem of selling limited stock under concurrent
+Behind every online shop is a system that accepts orders and keeps track of
+the stock they draw on. This chapter
+sets out the problem of selling limited stock under concurrent
 demand, the objectives and research questions, and the scope and method of the
 comparison. It closes with the practical significance of the study and a guide
 to the report.
@@ -351,6 +362,7 @@ in Section~\ref{sec:rq}; the project documentation records the agreed scope,
 and the experiment protocol records the controls.
 
 \section{Project Objectives}
+\label{sec:objectives}
 
 The objectives link the implementation of a flash-sale backend to the
 evidence needed to judge it. They cover the designs to be built and the
@@ -449,8 +461,9 @@ Inventory Service with its Lua reservation, the Inbox, retries, dead-letter
 queues and reconciliation, the Process Worker and observability, and finally
 load shedding. Every feature has test cases in the test plan
 (Appendix~\ref{app:test-plan}). A case counts as passed only when its saved
-evidence shows it, and each runtime verifier was also run against a
-deliberately broken copy (a negative control) to show that it can fail.
+evidence shows it, and 25 of the 42 verifiers were also run against a
+deliberately broken build or an older chapter (a negative control) to show
+that they can fail.
 
 The experiments then ran on AWS EC2 in three steps: a pilot to calibrate the
 settings, a code and matrix freeze, and 66 official runs. Each official run
@@ -505,7 +518,9 @@ code, the saved run data and the documentation are in the project repository,
 \chapter{Literature Review}
 \label{sec:background}
 
-This chapter reviews the works that inform the flash-sale design, explains the
+A flash-sale backend builds on established work on reliable messaging, data
+consistency across services and overload control. This chapter reviews the
+works that inform the flash-sale design, explains the
 technology choices, and describes the principles used to define and compare
 the experimental configurations.
 
@@ -618,6 +633,40 @@ measures a flash-sale workload, so they support the design choices, not the
 numbers. Published descriptions of production flash-sale systems were not
 reviewed for this study.
 
+Table~\ref{tab:related-works} sets the ten works side by side under the same
+headings, from the name and authors of each work to what this project takes
+from it or adds.
+
+\begin{sidewaystable}
+\centering
+\footnotesize
+\caption{The related works compared under the same headings.}
+\label{tab:related-works}
+\setstretch{1.0}\fontsize{10.83}{12}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.4cm}>{\raggedright\arraybackslash}m{2.5cm}>{\raggedright\arraybackslash}m{4.3cm}>{\centering\arraybackslash}m{3.1cm}>{\raggedright\arraybackslash}m{3.5cm}>{\raggedright\arraybackslash}m{3.7cm}>{\raggedright\arraybackslash}m{3.7cm}@{}}
+\toprule
+\rowcolor{gray!15} \textbf{WORK} & \textbf{AUTHORS} & \textbf{MAIN FEATURES} & \textbf{TECHNOLOGIES} & \textbf{STRENGTHS} & \textbf{WEAKNESSES} & \textbf{WHAT THIS PROJECT TAKES OR ADDS} \\
+\midrule
+\emph{Enterprise Integration Patterns}~\cite{hohpe-eip,eip-idempotent,eip-dead-letter} & G.~Hohpe, B.~Woolf & Idempotent Receiver, Dead Letter Channel and other messaging patterns & Technology-neutral (pattern catalogue) & Isolates poison messages and handles redelivery & Leaves inventory atomicity to the application & Idempotent consumers and a dead-letter queue per service \\
+\emph{Microservices Patterns}~\cite{richardson-patterns,richardson-outbox,richardson-idempotent} & C.~Richardson & Transactional Outbox and Idempotent Consumer patterns & Technology-neutral (pattern descriptions) & Order and event commit together; no change is repeated & Needs a relay; state and stock rules stay with the application & The Outbox in both producers and the Inbox in each consumer \\
+\emph{Designing Data-Intensive Applications}~\cite{kleppmann-ddia} & M.~Kleppmann & One effect per message needs deduplication or an idempotent receiver & Technology-neutral (book) & Explains why broker delivery alone is not enough & Keys and transaction boundaries are left to the service & The message id stored in the business transaction \\
+\emph{Sagas}~\cite{garcia-molina-sagas} & H.~Garcia-Molina, K.~Salem & Local transactions, each with a compensating step & Technology-neutral (paper) & Handles a step that fails after earlier commits & Needs explicit compensation rules & Not adopted: the Worker always succeeds \\
+\emph{Life Beyond Distributed Transactions}~\cite{helland-beyond} & P.~Helland & One entity per transaction; other entities reached by idempotent messages & Technology-neutral (paper) & Each service keeps its own state with local writes & Cross-service correctness rests on messages and state rules & Local transactions linked by events, deterministic message ids \\
+\emph{Data Management in Microservices}~\cite{laigner-microservices} & R.~Laigner et~al. & Survey: literature, open-source systems, over 120 practitioners & Technology-neutral (survey) & Shows why cross-service invariants must be stated & Describes the problem, not an algorithm or a capacity & The Outbox, the Inbox and a schema per service \\
+\emph{Handling Overload}~\cite{sre-overload} & A.~Forero Cuervo & Refuse excess work early and cheaply; clients limit their retries & Technology-neutral (book chapter) & Early refusal can keep capacity for admitted orders & Needs a threshold chosen for the workload and host & 429 and 503 with \texttt{Retry-After} \\
+\emph{SEDA}~\cite{welsh-seda} & M.~Welsh, D.~Culler, E.~Brewer & Stages joined by queues, with admission control on each queue & Technology-neutral (paper) & Degrades gracefully; queue growth is visible & More workers on a shared resource add no capacity & Bounded queues, a gateway rate limit, admission control \\
+\emph{The Tail at Scale}~\cite{dean-tail} & J.~Dean, L.~A.~Barroso & The latency tail, not the mean, decides how a large system feels & Technology-neutral (article) & Separates slow orders from typical ones & Invariants and capacity need separate checks & p95 and p99 latency reporting \\
+\emph{Open Versus Closed}~\cite{schroeder-open-closed} & B.~Schroeder et~al. & Closed-loop and open load behave differently; a closed loop can hide overload & Technology-neutral (paper) & An arrival-rate target suits independent buyers & The generator can fall behind, so the achieved rate is needed & Open-model runs with the achieved rate reported \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{sidewaystable}
+
+Every row ends with a mechanism this project takes or a reason it does not, and
+the measurement of what those mechanisms cost on one host is what the project
+adds to them.
+
 \section{Relevant Technologies}
 \label{sec:technology}
 
@@ -650,11 +699,12 @@ ABP RabbitMQ event bus (\texttt{Volo.Abp.\allowbreak EventBus.\allowbreak Rabbit
 is unused. The implementation sections explain that integration~\cite{rmq-dotnet}.
 
 For example, Inventory Service's \texttt{Program.cs} selects Autofac,
-adds \texttt{InventoryServiceModule} to the host and initializes it at startup.
+adds \texttt{InventoryServiceModule} to the host and initialises it at startup.
 \texttt{InventoryServiceModule.cs} declares the ABP PostgreSQL module as a
 dependency, registers \texttt{InventoryServiceDbContext} and selects Npgsql.
 
 \subsection{PostgreSQL 16}
+\label{sec:tech-postgresql}
 
 PostgreSQL 16 is the relational database for durable orders, Outbox and Inbox
 records. The project uses schema-per-service for the business tables, with a
@@ -664,7 +714,7 @@ physical database.
 PostgreSQL uses multiversion concurrency control (MVCC) to determine which
 row versions are visible to a statement. At the default Read Committed
 isolation level, each statement sees a snapshot of committed data as of its
-start. Concurrent updates to the same inventory row still serialize through
+start. Concurrent updates to the same inventory row still serialise through
 row-level locking. A waiting update rechecks its condition against the updated
 row once the first transaction commits, so a conditional decrement can refuse
 a reservation when the last unit has just been taken~\cite{pg-isolation,pg-locking}.
@@ -868,6 +918,37 @@ This section summarises the established ideas the design builds on and names
 the source of each one. The later chapters describe how this project applies
 them.
 
+\subsection{The microservice architectural style}
+\label{sec:bg-microservices}
+
+An architectural style decides how a system is divided into parts and how the
+parts communicate. In the microservice style, an application is built as a set
+of small services, each responsible for one part of the business and each
+owning its own data; other services reach that data only through the owning
+service's interface or through the events it publishes~\cite{richardson-patterns}.
+Helland's rule of updating one entity per transaction and reaching other
+entities by messages states the same idea at the level of
+transactions~\cite{helland-beyond}. Because services share no tables, each can
+be changed, built and deployed on its own.
+
+The style has costs. Work that once ran in one process now crosses several
+services and a message broker, so there are more parts to build, deploy and
+monitor, and new failure cases appear: a service can fail after another has
+committed its part, and a message can arrive again after it has already been
+acted on. Constraints that one database could enforce, such as keeping the
+stock and the orders consistent, must now be kept across services by the
+application, which Laigner et al.\ report as a main difficulty in
+practice~\cite{laigner-microservices}.
+
+The event-driven designs of this project follow the style. Order Service and
+Inventory Service each own a PostgreSQL schema and a database account, the
+Process Worker keeps no database, and the three services exchange only events
+through RabbitMQ (Section~\ref{sec:architecture}). Each service is built into
+its own container image and runs as its own container on the EC2 host
+(Section~\ref{sec:ec2-deployment}). The patterns in the following subsections
+answer the costs listed above, and the evaluation measures what they cost on
+one host.
+
 \subsection{Flash-sale contention on one inventory record}
 \label{sec:bg-contention}
 
@@ -955,6 +1036,21 @@ business change commit in one transaction, a redelivery after a crash cannot
 apply the change twice. In this project the processed-message table is called
 the Inbox; Sections~\ref{sec:outbox} and~\ref{sec:week9} describe both sides.
 
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{figures/diagrams/outbox-inbox.pdf}
+  \caption{The Transactional Outbox and the Inbox.}
+  \label{fig:outbox-inbox}
+\end{figure}
+
+Figure~\ref{fig:outbox-inbox} draws both patterns. On the producer side, the
+business row and the outbox row are written in one local transaction, and the
+relay reads the unpublished rows, publishes them and marks a row as published
+only after the broker confirms it. On the consumer side, the Inbox row with the
+message id and the business change are written in one transaction, and the
+delivery is acknowledged only after that commit, so a message whose id is
+already in the Inbox changes nothing a second time.
+
 \subsection{Overload control}
 \label{sec:bg-overload}
 
@@ -980,6 +1076,8 @@ latencies and the variation between runs, as the brief asks.
 
 The load-shedding and replica designs apply these controls, and the evaluation
 uses the recorded latency percentiles to compare their effect under load.
+Figure~\ref{fig:load-shedding-layers} in Section~\ref{sec:load-shedding} shows
+where the three layers sit in this system.
 
 \subsection{Generating load: open and closed models}
 \label{sec:bg-load}
@@ -995,6 +1093,32 @@ not wait for each other, so the official runs used JMeter's open-loop mode to
 target an arrival rate~\cite{jmeter-components}. The report gives the rate
 achieved (Section~\ref{sec:locked}).
 
+\subsection{The development model}
+\label{sec:bg-devmodel}
+
+A development model fixes the order in which a system is built and the rule
+that decides when a step is finished. This project followed an incremental
+model: the system grew in weekly steps along the 15-week roadmap in the brief,
+and every step added one capability to a base that already worked and had been
+verified. The roadmap fixes the scope, the inventory invariants, the order state
+machine and the experiment protocol in the first week and builds the naive and
+synchronous baselines in the third. Weeks 5 to 12 add the Order Service, the
+Outbox, the Inventory Service, the Inbox, the recovery controls, the Process
+Worker and load shedding. The code is locked after the pilot in week 13, and
+the last week allows no new functions.
+
+Each step had written acceptance criteria before its code. The test plan gives
+every case its inputs and its expected outcome; a case whose script did not
+exist yet was entered as planned, and its script was written in the week that
+built the feature. A case counted as passed only when its evidence file was
+committed and showed the pass. For 25 of the 42 verifier scripts, the repository also
+holds a run against a deliberately broken build or, for the report verifiers,
+an older version of the chapter: a negative control, in which the check must
+fail. The failure-report verifier also has a self-test that must report
+exactly one intended failure. Such a run shows that a check can fail rather
+than that it was skipped.
+Chapter~\ref{sec:implementation} describes how the model was applied.
+
 \subsection{The Five Designs Compared}
 \label{sec:bg-configs}
 
@@ -1008,7 +1132,7 @@ use the codes in Table~\ref{tab:design-codes}.
 \caption{The five designs and the codes used in tables and figures.}
 \label{tab:design-codes}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.55\linewidth}@{}}
+\begin{tabular}{@{}cl>{\raggedright\arraybackslash}m{0.55\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{CODE} & \textbf{DESIGN} & \textbf{WHAT IT ADDS} \\
 \midrule
@@ -1045,7 +1169,8 @@ to measure the cost and behaviour of messaging, admission and replication.
 \chapter{Requirements Analysis}
 \label{sec:requirements}
 
-This chapter identifies the users of the system and their needs, sets out the
+Before a system can be designed, its users and the behaviour they need from
+it have to be stated precisely. This chapter identifies the users of the system and their needs, sets out the
 functional and non-functional requirements, and explains the use cases. The
 requirements follow the teacher's brief. The chapter closes by linking each
 requirement to its design and the evidence reported for it, including the
@@ -1101,45 +1226,45 @@ The functional requirements cover order processing, messaging, recovery and
 admission. They describe the behaviour needed to accept and track buyers'
 orders, preserve stock and support the operator's control of the sale.
 
-\begin{enumerate}
-  \item \textbf{FR-1 Order intake.} Accept and persist an order for one product
+\begin{enumerate}[leftmargin=3.6em]
+  \item[\textbf{FR-1}] \textbf{Order intake.} Accept and persist an order for one product
     and return its order ID as soon as the request is accepted, in state
     \texttt{PendingStock}, without waiting for inventory.
-  \item \textbf{FR-2 Status polling.} Let the client poll an order's current
+  \item[\textbf{FR-2}] \textbf{Status polling.} Let the client poll an order's current
     state until the order reaches a terminal state or the client stops polling.
-  \item \textbf{FR-3 Atomic reservation.} Check and reserve inventory atomically
+  \item[\textbf{FR-3}] \textbf{Atomic reservation.} Check and reserve inventory atomically
     using Redis Lua in the three event-driven designs and a conditional atomic
     update in PostgreSQL for the synchronous baseline, so concurrent requests
     can never reserve more than the available stock.
-  \item \textbf{FR-4 Status from reservation result.} Move the order to
+  \item[\textbf{FR-4}] \textbf{Status from reservation result.} Move the order to
     \texttt{Confirmed} or \texttt{Rejected} from the \texttt{StockReserved} or
     \texttt{StockRejected} event.
-  \item \textbf{FR-5 Downstream processing.} A Process Worker consumes
+  \item[\textbf{FR-5}] \textbf{Downstream processing.} A Process Worker consumes
     \texttt{StockReserved}, simulates downstream work with a deterministic
     delay and a successful result, and uses the order ID as its idempotency key.
-  \item \textbf{FR-6 Messaging.} Publish and consume events through RabbitMQ,
+  \item[\textbf{FR-6}] \textbf{Messaging.} Publish and consume events through RabbitMQ,
     with publisher confirms.
-  \item \textbf{FR-7 Transactional Outbox.} Every database-backed producer writes its business
+  \item[\textbf{FR-7}] \textbf{Transactional Outbox.} Every database-backed producer writes its business
     change and its outgoing event in one local transaction; a publisher retries
     until the broker confirms.
-  \item \textbf{FR-8 Inbox.} Database-backed consumers record each message ID
+  \item[\textbf{FR-8}] \textbf{Inbox.} Database-backed consumers record each message ID
     under a unique constraint in the same transaction as their business change.
     The Process Worker derives stable message IDs for its events so Order Service
     can deduplicate them.
-  \item \textbf{FR-9 Retry and DLQ.} Retry transient failures a bounded number
+  \item[\textbf{FR-9}] \textbf{Retry and DLQ.} Retry transient failures a bounded number
     of times; move poison or exhausted messages to a dead-letter queue.
-  \item \textbf{FR-10 Reconciliation.} A periodic job finds orders stuck in a
+  \item[\textbf{FR-10}] \textbf{Reconciliation.} A periodic job finds orders stuck in a
     non-terminal state too long. It is a safety net, not a replacement for the
     Outbox, retry or DLQ.
-  \item \textbf{FR-11 Warm-up gate.} Load inventory into Redis before the sale
+  \item[\textbf{FR-11}] \textbf{Warm-up gate.} Load inventory into Redis before the sale
     and open the sale only after warm-up is complete and confirmed.
-  \item \textbf{FR-12 Stage timestamps and history.} Record the state and a
+  \item[\textbf{FR-12}] \textbf{Stage timestamps and history.} Record the state and a
     timestamp at each processing stage, including a state-transition history.
-  \item \textbf{FR-13 Client and message deduplication.} Return the existing
+  \item[\textbf{FR-13}] \textbf{Client and message deduplication.} Return the existing
     order for the same Idempotency-Key and request body, and reject a different
     body using the same key. Handle duplicate or invalid events without
     repeating a state transition.
-  \item \textbf{FR-14 Load shedding.} When configured Nginx or Order Service
+  \item[\textbf{FR-14}] \textbf{Load shedding.} When configured Nginx or Order Service
     admission limits are reached, refuse new work with an HTTP status
     before an order is created. For accepted orders, the Outbox keeps the event for
     retry if a full RabbitMQ queue delays publication. This requirement is evaluated in the
@@ -1167,7 +1292,9 @@ concurrent load and what the operator needs to measure and reproduce.
     configuration. The initial target is about 2,000 reservation attempts per
     second on the chosen hardware; this is an experimental target, not a
     hardware-independent guarantee. API throughput and business-completion
-    throughput are reported separately.
+    throughput are reported separately. The brief sets no response-time
+    target, so response times are reported as p50, p95 and p99 without a
+    pass mark.
   \item \textbf{Resilience.} Under overload, reject part of the load in a
     controlled way instead of accepting without limit. After load drops, the
     backlog must drain and the system must return to a stable state without a
@@ -1179,6 +1306,12 @@ concurrent load and what the operator needs to measure and reproduce.
   \item \textbf{Liveness.} Every accepted order reaches a terminal state or is
     surfaced by reconciliation; order counts by state must reconcile with the
     number of accepted requests.
+  \item \textbf{Security.} Expose only the order routes and a health check at
+    the gateway and answer 404 for every other path. Give each database-backed
+    service its own database account that can use only its own schema. Pass
+    every request value to the database as a parameter, never inside SQL text,
+    and accept and return JSON only. Store no personal or payment data.
+    Authentication and authorization are outside the scope set by the brief.
   \item \textbf{Replication scope.} Compare 1, 2 and 4 Inventory consumer
     replicas on the same EC2 host; do not claim multi-node scalability from
     these runs.
@@ -1287,7 +1420,7 @@ fourteen functional requirements of Section~\ref{sec:functional-req}.
 \caption{Design and verification references for the functional requirements.}
 \label{tab:req-trace}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.25\linewidth}>{\raggedright\arraybackslash}m{0.26\linewidth}>{\raggedright\arraybackslash}m{0.43\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{REQUIREMENT} & \textbf{DESIGNED IN} & \textbf{VERIFIED BY} \\
 \midrule
@@ -1319,7 +1452,7 @@ requirements of Section~\ref{sec:nonfunctional-req}.
 \caption{Design and verification references for the non-functional requirements.}
 \label{tab:req-trace-nfr}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.25\linewidth}>{\raggedright\arraybackslash}m{0.26\linewidth}>{\raggedright\arraybackslash}m{0.43\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{REQUIREMENT} & \textbf{DESIGNED IN} & \textbf{VERIFIED BY} \\
 \midrule
@@ -1330,6 +1463,7 @@ Observability & Section~\ref{sec:week11} & Order tracing and metric export check
 Liveness & Sections~\ref{sec:order-state-machine}, \ref{sec:reconciliation} & Stalled-order tests and order accounting, Sections~\ref{sec:reconciliation}, \ref{sec:validation} \\
 Replication Scope & Chapter~\ref{sec:design}, Section~\ref{sec:ec2-deployment} & Same-host replica comparison, Section~\ref{sec:results-replicas} \\
 Reproducibility & Sections~\ref{sec:c0-c1}, \ref{sec:inventory} & Reset and seed checks and repeated runs, Sections~\ref{sec:c0-c1}, \ref{sec:results-official} \\
+Security & Section~\ref{sec:security} & Runtime-account isolation check, Section~\ref{sec:devenv}; gateway route and port checks, Section~\ref{sec:ec2-deployment} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1343,7 +1477,9 @@ experimental checks within their reported workload and deployment scope.
 \chapter{System Design}
 \label{sec:design}
 
-This chapter describes the architecture, the relational and Redis data design,
+The requirements of Chapter~\ref{sec:requirements} determine how the system
+is divided into services and how those services exchange data. This chapter
+describes the architecture, the relational and Redis data design,
 and the demonstration interface. It then defines the API and event contracts,
 the order lifecycle and the interactions between services, followed by the
 security boundaries and the design for overload, replication and recovery.
@@ -1410,15 +1546,24 @@ as the legend shows. Both schemas live in one PostgreSQL~16.14 instance, in the
 database \texttt{flashsale}, which the dashed box around them shows; each
 service reaches only its own schema with its own database user.
 
+The clients at the top left are the demonstration page of
+Section~\ref{sec:demo-ui} and JMeter, which use the same order API through the
+gateway. Below the database, Prometheus scrapes the metrics endpoint of the
+three .NET services every 5 seconds in the same Compose stack, and Grafana's
+dashboards query Prometheus (Section~\ref{sec:week11}).
+
 Each block shows the logo of its technology above its name. The logos identify .NET
-services, PostgreSQL, RabbitMQ, Redis with Lua, Nginx and JMeter. The logos
+services, PostgreSQL, RabbitMQ, Redis with Lua, Nginx, JMeter, React,
+Prometheus and Grafana. The logos
 in this report's diagrams are from Simple Icons (CC0) and belong to their
 owners.
 
 \section{Database Design}
 
 PostgreSQL stores the relational records and provides the local transactions
-that commit a business change together with its Outbox event. Redis stores
+that commit a business change together with its Outbox event. A relational
+database was chosen because an ACID transaction must span the business write
+and its Outbox or Inbox row (Section~\ref{sec:tech-postgresql}). Redis stores
 the live stock and reservation keys used by the asynchronous path, so Lua
 can check and reserve stock atomically. The following diagrams show the
 relational records and the classes that use them.
@@ -1501,7 +1646,7 @@ machine, and the unique indexes below carry the idempotency guarantees.
 \footnotesize
 \caption{Columns, keys and constraints of the \texttt{order\_service} tables.}
 \label{tab:schema-order}
-\begin{tabular}{@{}lllll@{}}
+\begin{tabular}{@{}llccl@{}}
 \toprule
 \rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
 \midrule
@@ -1545,7 +1690,7 @@ processed\_messages & Id & uuid & no & PK \\
 \footnotesize
 \caption{Columns and constraints of the Inventory and baseline tables.}
 \label{tab:schema-other}
-\begin{tabular}{@{}lllll@{}}
+\begin{tabular}{@{}llccl@{}}
 \toprule
 \rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
 \midrule
@@ -1658,6 +1803,21 @@ uses exactly the API that JMeter uses.
 
 \begin{figure}[tbp]
   \centering
+  \includegraphics{figures/diagrams/ui-layout.pdf}
+  \caption{Layout of the demonstration page.}
+  \label{fig:ui-layout}
+\end{figure}
+
+Figure~\ref{fig:ui-layout} sketches the layout of the page's flash-sale screen,
+drawn from the page as built. The title row holds the sale clock and the switch
+between the Live API and Simulation modes, and the Simulation controls below it
+choose the scenario and the Worker concurrency. The product card on the left
+holds the Buy button and the notice that reports a refusal and the retry, and
+the panel on the right shows the counters, the five stages of the order's path
+and the event log.
+
+\begin{figure}[tbp]
+  \centering
   \includegraphics[width=0.85\textwidth]{figures/ui/02-live-panel.png}
   \caption{Live API view of a completed order.}
   \label{fig:ui-live}
@@ -1754,7 +1914,7 @@ Table~\ref{tab:api-contract} lists the documented responses of each endpoint.
 \caption{HTTP responses of the order endpoints.}
 \label{tab:api-contract}
 \footnotesize
-\begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}m{7.2cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{ENDPOINT} & \textbf{STATUS} & \textbf{MEANING} \\
 \midrule
@@ -1775,6 +1935,32 @@ rejected before order creation when admission capacity is exhausted (503),
 as checked by the load-shedding verifier. The remaining paths in the export
 are ABP module scaffolding (identity, account, permissions, multi-tenancy).
 These endpoints are outside the project scope and play no part in the order workflow.
+
+Requests and responses are JSON. A client creates an order with a body that
+names the product and a quantity of one and sends its key in the
+\texttt{Idempotency-Key} header. The example uses the field names and types of
+the committed contract export (\texttt{docs/api-contract-v1.json}); the values
+in angle brackets stand for the generated id and the UTC times.
+
+\begin{figure}[H]
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+POST /api/orders          Idempotency-Key: <client key>
+{ "productId": "flash-product-1", "quantity": 1 }
+
+201 Created
+{ "id": "<uuid>", "productId": "flash-product-1", "quantity": 1,
+  "state": "PendingStock", "requestAcceptedAt": "<UTC time>",
+  "confirmedOrRejectedAt": null, "completedAt": null,
+  "history": [ { "from": null, "to": "PendingStock", "at": "<UTC time>", "implied": false } ] }
+\end{Verbatim}
+\end{figure}
+
+The answer to \texttt{GET /api/orders/\{id\}} has the same fields. The
+\texttt{state} is one of the six states of Section~\ref{sec:order-state-machine};
+\texttt{confirmedOrRejectedAt} and \texttt{completedAt} stay empty until the
+order reaches those stages; \texttt{history} lists every transition with its
+time, and \texttt{implied} marks a \texttt{Processing} step that was recorded
+together with the completion.
 
 \section{Event Contract}
 As an order progresses, services use events to report order placement,
@@ -1797,7 +1983,7 @@ written in the same transaction that creates the order in
 \label{tab:event-contract}
 \footnotesize
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.7cm}>{\raggedright\arraybackslash}m{3.1cm}>{\raggedright\arraybackslash}m{3.0cm}>{\raggedright\arraybackslash}m{3.8cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{EVENT} & \textbf{PUBLISHER} & \textbf{CONSUMERS} & \textbf{TRANSITION} \\
 \midrule
@@ -2030,6 +2216,7 @@ written.
 \endgroup
 
 \section{Security Design}
+\label{sec:security}
 
 The security design establishes which operations a client can reach and
 which data each service can access. It begins with the gateway routes and
@@ -2200,7 +2387,7 @@ code but has no saved verification yet; it is not a claim that it works.
 \caption{Failures the design handles and where each is verified.}
 \label{tab:supported-failures}
 \footnotesize\setstretch{1.1}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.5cm}>{\raggedright\arraybackslash}m{7.7cm}>{\raggedright\arraybackslash}m{3.9cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{FAILURE} & \textbf{HANDLING} & \textbf{VERIFICATION} \\
 \midrule
@@ -2238,11 +2425,22 @@ failures.
 \chapter{Development and Testing}
 \label{sec:implementation}
 
-This chapter describes the local environment, the toolchain and repository
+With the design fixed, the next step is to build the services and to verify
+that each part behaves as designed. This chapter describes the local
+environment, the toolchain and repository
 layout, then follows the implementation from the baseline configurations
 through the event-driven services, recovery controls, observability and EC2
 deployment. The final section describes problems found during development and
 how they were resolved.
+
+The work followed the incremental model of Section~\ref{sec:bg-devmodel}. Each
+week's step was built on the code of the previous one and kept in a git
+repository on GitHub, where a GitHub Actions workflow restored and built the
+solution and ran the unit tests of Order Service, Inventory Service and the
+Process Worker on every push and pull request
+(Section~\ref{sec:automated-testing}). A step was counted as done only when
+the evidence of its test plan cases had been committed to the repository, and
+the sections below report that evidence with each part.
 
 The implementation sections describe what was built and give the verification evidence. The longer
 verification detail is in Supplement~S1, and
@@ -2270,7 +2468,7 @@ Table~\ref{tab:compose-services} lists the containers, their pinned images and t
 \caption{Local Compose services, their images and host ports.}
 \label{tab:compose-services}
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{2.6cm}>{\raggedright\arraybackslash}m{5.6cm}>{\raggedright\arraybackslash}m{5.2cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SERVICE} & \textbf{IMAGE} & \textbf{HOST PORTS} \\
 \midrule
@@ -2484,7 +2682,7 @@ Table~\ref{tab:c1-concurrency} gives the result of each scenario.
 \footnotesize
 \setlength{\tabcolsep}{3.4pt}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}lrrrrrl@{}}
+\begin{tabular}{@{}lrrrrrc@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SCENARIO} & \textbf{REQUESTS} & \textbf{CONFIRMED} & \textbf{REJECTED} & \textbf{FINAL STOCK} & \textbf{HTTP 200} & \textbf{VERDICT} \\
 \midrule
@@ -2572,7 +2770,7 @@ Table~\ref{tab:order-api} summarises them.
 \caption{Responses of the asynchronous order API.}
 \label{tab:order-api}
 \footnotesize
-\begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{7.4cm}@{}}
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}m{7.4cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{REQUEST} & \textbf{STATUS} & \textbf{MEANING} \\
 \midrule
@@ -2677,7 +2875,7 @@ Table~\ref{tab:order-tests} lists them.
 \caption{Expected behaviours checked by the Order Service tests.}
 \label{tab:order-tests}
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.6cm}l@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{7.6cm}c@{}}
 \toprule
 \rowcolor{gray!15} \textbf{WHAT IT SHOWS} & \textbf{STATUS} \\
 \midrule
@@ -2823,7 +3021,7 @@ Table~\ref{tab:outbox-scenarios} compares the result of each scenario with and w
 \caption{Publication failure scenarios with the fix and with the old code.}
 \label{tab:outbox-scenarios}
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{4.2cm}>{\raggedright\arraybackslash}m{5.6cm}>{\raggedright\arraybackslash}m{3.4cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SCENARIO} & \textbf{OBSERVED WITH THE FIX} & \textbf{OLD CODE} \\
 \midrule
@@ -2881,7 +3079,7 @@ Table~\ref{tab:redis-keys} lists the keys.
 \caption{Redis keys used by the reservation.}
 \label{tab:redis-keys}
 \footnotesize
-\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{6.8cm}@{}}
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}m{6.8cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{KEY} & \textbf{TYPE} & \textbf{MEANING} \\
 \midrule
@@ -2970,7 +3168,7 @@ Table~\ref{tab:inventory-invariants} gives the counts for both workloads.
 \label{tab:inventory-invariants}
 \footnotesize
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}rrrr@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{6.2cm}rrrr@{}}
 \toprule
 \rowcolor{gray!15} \textbf{WORKLOAD} & \textbf{REQUESTS} & \textbf{RESERVED} & \textbf{DUPLICATE} & \textbf{REJECTED} \\
 \midrule
@@ -3178,7 +3376,7 @@ failure branches in the frozen code.
 \centering
 \footnotesize
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\centering\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\begin{tabular}{@{}>{\centering\arraybackslash}m{1.3cm}>{\raggedright\arraybackslash}m{4.8cm}>{\raggedright\arraybackslash}m{4.5cm}>{\raggedright\arraybackslash}m{3.1cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{STEPS} & \textbf{WHAT HAPPENS} & \textbf{IF IT FAILS} & \textbf{VERIFICATION} \\
 \midrule
@@ -3265,7 +3463,7 @@ transaction where applicable, and when it acknowledges messages.
 \centering
 \footnotesize
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.7cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.4cm}>{\raggedright\arraybackslash}m{2.2cm}>{\raggedright\arraybackslash}m{4.3cm}>{\raggedright\arraybackslash}m{3.7cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{CONSUMER} & \textbf{INBOX} & \textbf{ONE LOCAL TRANSACTION} & \textbf{ACKNOWLEDGED} \\
 \midrule
@@ -3710,7 +3908,7 @@ its result never re-sent, and the script exited 1.
 \paragraph{Confirmed and Processing (after the review).} Reconciliation first
 watched \texttt{PendingStock} only, so an order whose Process Worker copy of
 \texttt{StockReserved}, start event or completion was lost stayed
-\texttt{Confirmed} or \texttt{Processing} for ever. It now also selects those
+\texttt{Confirmed} or \texttt{Processing} forever. It now also selects those
 orders once their confirmation is older than
 \texttt{Processing\allowbreak Stuck\allowbreak Timeout\allowbreak Seconds} (300\,s by default, never shorter than
 the \texttt{PendingStock} timeout, because the Worker's queue legitimately
@@ -3739,7 +3937,7 @@ marked Verified cites a test case that has not passed.
 \footnotesize
 \caption{Failure modes, how each is handled, and the evidence behind it.}
 \label{tab:failure-modes}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.05cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
+\begin{tabular}{@{}>{\centering\arraybackslash}m{0.6cm}>{\raggedright\arraybackslash}m{3.7cm}>{\raggedright\arraybackslash}m{4.05cm}>{\centering\arraybackslash}m{1.45cm}>{\raggedright\arraybackslash}m{2.25cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{\#} & \textbf{FAILURE} & \textbf{HANDLING} & \textbf{STATUS} & \textbf{EVIDENCE} \\
 \midrule
@@ -3763,7 +3961,7 @@ F11 & Exhausted message & That service's DLQ only; replayed unchanged, applied o
 \footnotesize
 \caption{Failure modes, continued from Table~\ref{tab:failure-modes}.}
 \label{tab:failure-modes-2}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.05cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
+\begin{tabular}{@{}>{\centering\arraybackslash}m{0.6cm}>{\raggedright\arraybackslash}m{3.7cm}>{\raggedright\arraybackslash}m{4.05cm}>{\centering\arraybackslash}m{1.45cm}>{\raggedright\arraybackslash}m{2.25cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{\#} & \textbf{FAILURE} & \textbf{HANDLING} & \textbf{STATUS} & \textbf{EVIDENCE} \\
 \midrule
@@ -4006,7 +4204,7 @@ summarised by the extraction. Prometheus names in the table omit the
 \footnotesize
 \caption{Sources and collection status of the required metrics.}
 \label{tab:metric-definitions}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}m{3.4cm}>{\raggedright\arraybackslash}m{5.6cm}>{\centering\arraybackslash}m{3.6cm}}
 \toprule
 \rowcolor{gray!15} \textbf{METRIC} & \textbf{SOURCE} & \textbf{STATUS} \\
 \midrule
@@ -4157,7 +4355,7 @@ definitions.
 \footnotesize
 \caption{Timestamp columns for each stage of order processing.}
 \label{tab:timestamp-schema}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}m{2.1cm}>{\raggedright\arraybackslash}m{4.9cm}>{\raggedright\arraybackslash}m{5.6cm}}
 \toprule
 \rowcolor{gray!15} \textbf{STAGE} & \textbf{COLUMN} & \textbf{MOMENT RECORDED} \\
 \midrule
@@ -4248,7 +4446,7 @@ and retries the publish.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\begin{tabular}{p{0.19\textwidth}p{0.25\textwidth}>{\centering\arraybackslash}p{0.17\textwidth}p{0.27\textwidth}}
+\begin{tabular}{m{0.19\textwidth}m{0.25\textwidth}>{\centering\arraybackslash}m{0.17\textwidth}m{0.27\textwidth}}
 \toprule
 \rowcolor{gray!15} \textbf{LAYER} & \textbf{WHAT IS REFUSED} & \textbf{CLIENT SEES} & \textbf{COUNTED IN} \\
 \midrule
@@ -4445,7 +4643,10 @@ events remain eligible for retry (Section~\ref{sec:outbox}).
 \chapter{Deployment and Evaluation}
 \label{sec:evaluation}
 
-This chapter begins with the testing strategy and its scenarios, followed
+A design for flash-sale order processing is judged by how it behaves under
+load, and the event-driven designs are judged against the synchronous
+baseline on the same server. This chapter begins with the testing
+strategy and its scenarios, followed
 by automated testing. It then describes performance testing from pilot
 calibration to the official runs and presents the measured results. The
 next section covers supplementary and post-freeze experiments. The
@@ -4462,8 +4663,9 @@ the basis for interpreting the load measurements.
 The test suite covers 119 unit tests across the Order Service, Inventory
 Service and Process Worker projects, including checks against PostgreSQL and
 Redis (Supplement~S1). Runtime verifiers exercise the
-services together and use negative controls to show that a missing safeguard
-or broken behaviour causes a check to fail. The correctness validator checks
+services together, and 25 of the 42 verifier scripts also have a committed
+negative control, a run in which a removed safeguard or broken behaviour makes
+a check fail. The correctness validator checks
 stock invariants and order accounting after a run. System-level JMeter tests
 exercise the API and measure acceptance, completion and recovery under load.
 
@@ -4482,7 +4684,7 @@ failure and overload scenarios as sequence diagrams.
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\textwidth}>{\raggedright\arraybackslash}m{0.28\textwidth}>{\raggedright\arraybackslash}m{0.33\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SITUATION} & \textbf{WHAT THE TEST DOES} & \textbf{WHAT MUST HOLD} \\
 \midrule
@@ -4502,7 +4704,7 @@ Sold out & Stock results for orders after the stock reached 0, redelivered and r
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.105\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\textwidth}>{\raggedright\arraybackslash}m{0.28\textwidth}>{\raggedright\arraybackslash}m{0.33\textwidth}>{\raggedright\arraybackslash}m{0.105\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SITUATION} & \textbf{WHAT THE TEST DOES} & \textbf{WHAT MUST HOLD} & \textbf{FIGURE} \\
 \midrule
@@ -4523,7 +4725,7 @@ Sell-out under load on EC2 & 2,000 units at 200 orders/s on C1, C2 and C3, 3 rep
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.105\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\textwidth}>{\raggedright\arraybackslash}m{0.28\textwidth}>{\raggedright\arraybackslash}m{0.33\textwidth}>{\raggedright\arraybackslash}m{0.105\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SITUATION} & \textbf{WHAT THE TEST DOES} & \textbf{WHAT MUST HOLD} & \textbf{FIGURE} \\
 \midrule
@@ -4549,6 +4751,7 @@ Queue full at the Worker (post-freeze fix) & Frozen and fixed Worker, 9 overload
 \end{table}
 
 \section{Automated Testing}
+\label{sec:automated-testing}
 GitHub Actions runs the CI workflow on pushes and pull requests. One job
 restores and builds the solution in Release mode and runs the Order Service
 and Inventory Service test projects. It also runs the Process Worker test
@@ -4619,7 +4822,7 @@ verifier checks every value against its source file (Supplement~S4).
 \footnotesize
 \caption{Values locked after the pilot and the EC2 confirmation.}
 \label{tab:locked}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.42\linewidth}>{\raggedright\arraybackslash}m{0.48\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SETTING} & \textbf{VALUE} \\
 \midrule
@@ -4656,7 +4859,7 @@ Each coverage profile ran once, as recorded in the workload-profile verification
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\linewidth}>{\raggedright\arraybackslash}m{0.25\linewidth}>{\raggedright\arraybackslash}m{0.30\linewidth}>{\raggedright\arraybackslash}m{0.20\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{PROFILE} & \textbf{LOAD} & \textbf{RESULT} & \textbf{CORRECTNESS} \\
 \midrule
@@ -4830,7 +5033,7 @@ official matrix (Section~\ref{sec:c0-c1}).
 \begin{table}[H]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-correctness.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{>{\raggedright\arraybackslash}m{6.6cm}cccc}{\input{figures/layout/tab-correctness.tex}}}
 \caption{Correctness checks across the 66 official runs.}
 \label{tab:results-correctness}
 \end{table}
@@ -4872,7 +5075,7 @@ indicate a load-generator fault. The JMeter host itself had spare capacity
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-api.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-api.tex}}}
 \caption{Client latency of accepted order submissions (ms).}
 \label{tab:results-api-latency}
 \end{table}
@@ -4897,7 +5100,7 @@ and is worked off after the load ends.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-decision.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-decision.tex}}}
 \caption{Stock-decision and completion latency per order (s).}
 \label{tab:results-decision-latency}
 \end{table}
@@ -4956,7 +5159,7 @@ reported rate is one-third to one-quarter of the rate calculated without that wa
 \begin{sidewaystable}
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/official/tab-throughput.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrrr}{\input{figures/official/tab-throughput.tex}}}
 \caption{Submission, completion and overload rejection by cell.}
 \label{tab:results-throughput}
 \end{sidewaystable}
@@ -5046,7 +5249,7 @@ Supplement~S1; the controls are described in Section~\ref{sec:load-shedding}).
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-recovery.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrrl}{\input{figures/layout/tab-recovery.tex}}}
 \caption{Backlog and recovery at 200 and 400 submissions/s.}
 \label{tab:results-recovery}
 \end{table}
@@ -5068,7 +5271,7 @@ the load.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-overload.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-overload.tex}}}
 \caption{Backlog and drain by cell for the three event-driven designs.}
 \label{tab:results-overload}
 \end{table}
@@ -5125,7 +5328,7 @@ the synchronous baseline 46\,\%.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-cpu.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrr}{\input{figures/layout/tab-cpu.tex}}}
 \caption{CPU use by component during load (\% of host).}
 \label{tab:results-cpu}
 \end{table}
@@ -5239,7 +5442,7 @@ A/B results.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-backpressure.tex}}
+\adjustbox{max width=\linewidth}{\withtabspec{ccrrrrrrr}{\input{figures/layout/tab-backpressure.tex}}}
 \caption{Frozen and fixed Process Worker under back-pressure.}
 \label{tab:results-bp}
 \end{sidewaystable}
@@ -5515,8 +5718,8 @@ infrastructure takes about half the host, not which part of it.
 
 The test plan links each verification case to its command and saved evidence.
 When a defect was fixed, the related test or verifier checked the expected
-behaviour, and negative controls exercised the path with the fix or safeguard
-removed. The External Review appendix records the findings, changes and
+behaviour, and where a negative control exists it exercised the path with the
+fix or safeguard removed (Section~\ref{sec:bg-devmodel}). The External Review appendix records the findings, changes and
 checks, and the repository history records fixes such as the Inventory
 stored-result check and the Worker back-pressure change
 (Appendix~\ref{app:test-plan} and Supplement~S3).
@@ -5524,7 +5727,8 @@ stored-result check and the Worker back-pressure change
 \chapter{Conclusion}
 \label{sec:conclusion}
 
-This chapter brings together the achieved results and the strengths and
+The study set out to find whether, and under what conditions, the
+event-driven design repays its added cost. This chapter brings together the achieved results and the strengths and
 limits of the comparison. It ends with directions for further evaluation
 and development identified by the study.
 
@@ -5540,6 +5744,37 @@ Both architectures were deployed on AWS EC2 with Terraform and measured with JMe
 a separate host, in 66 validated runs of a frozen matrix.
 
 The main findings apply to the tested hardware and workload.
+
+Measured against the five objectives of Section~\ref{sec:objectives}, the
+event-driven system and both baselines were built and deployed (first
+objective), and the designs were compared in 66 official runs under the same
+workload (second, Section~\ref{sec:results-official}). Every valid design kept
+the inventory invariants in every run (third,
+Table~\ref{tab:results-correctness}). Acceptance and completion were measured
+separately, with latency percentiles, throughput, rejection, queues, resources,
+retries and dead letters (fourth, Section~\ref{sec:results-overview}), and in
+every event-driven run each accepted order reached a terminal state, some of
+them through reconciliation (fifth, check~5 of
+Table~\ref{tab:results-correctness}).
+
+The four research questions of Section~\ref{sec:rq} have these answers. RQ1
+asked whether each valid implementation preserves the inventory invariants
+under concurrent requests for scarce stock: it does, under load and in the
+separate scarce-stock and duplicate-message tests
+(Table~\ref{tab:results-correctness}). RQ2 asked how the synchronous
+PostgreSQL baseline and the event-driven design compare in request latency,
+completion latency, throughput and complexity: on this host the synchronous
+baseline answered faster and completed more orders a second, while the
+event-driven design used about twice the CPU per order and has more parts to
+run (Sections~\ref{sec:design-rationale} and~\ref{sec:dis-c1-wins}). RQ3 asked
+whether, under overload, the design with load shedding rejects excess work
+predictably and recovers after the load falls: it refused excess work early
+and cleared 99\,\% of the backlog within a minute, but dead-lettered orders
+made the full drain wait for reconciliation (Section~\ref{sec:dis-overload}).
+RQ4 asked how 1, 2 and 4 Inventory Service replicas on one EC2 host affect
+throughput, queue drain time and shared-resource contention: they added
+contention but no capacity (Section~\ref{sec:results-replicas}). The
+paragraphs below give the figures behind each answer.
 
 The synchronous PostgreSQL baseline and the event-driven designs
 preserved every inventory invariant under load and in the separate
@@ -5608,7 +5843,7 @@ does not evaluate cluster failover, infrastructure node loss, or multi-region
 network effects.
 
 The Process Worker uses a deterministic delay and returns a successful result; the
-study does not characterize real downstream failure rates or compensation.
+study does not characterise real downstream failure rates or compensation.
 
 Replica experiments use processes or containers on one EC2 host. Shared CPU,
 memory, and I/O contention limit how far their results can be generalized.
@@ -5945,7 +6180,7 @@ counts the cases by area.
 \begin{table}[H]
 \centering
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}lrr@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.42\textwidth}lrr@{}}
 \toprule
 \rowcolor{gray!15} \textbf{AREA} & \textbf{CASES} & \textbf{PASS} & \textbf{NOT RUN} \\
 \midrule
@@ -5989,7 +6224,7 @@ fixed in Week 9 (TP-M02).
 \footnotesize
 \caption{Order Service test cases and their results.}
 \label{tab:trace-order}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\linewidth}l@{}}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}m{0.68\linewidth}c@{}}
 \toprule
 \rowcolor{gray!15} \textbf{CASE} & \textbf{CHECKS} & \textbf{RESULT} \\
 \midrule
@@ -6018,7 +6253,7 @@ that hop is exercised by TP-L01 and TP-L04.
 \caption{Test cases behind the supported failure model.}
 \label{tab:trace-failure-model}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.32\linewidth}>{\raggedright\arraybackslash}m{0.34\linewidth}>{\raggedright\arraybackslash}m{0.28\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{FAILURE} & \textbf{CHECK NAMED IN THE TEXT} & \textbf{TEST CASES} \\
 \midrule
@@ -6058,7 +6293,7 @@ of Table~\ref{tab:failure-modes} to its test cases.
 \caption{Test cases behind the failure-mode table.}
 \label{tab:trace-failure-modes}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}l>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}m{0.34\linewidth}>{\raggedright\arraybackslash}m{0.26\linewidth}c>{\raggedright\arraybackslash}m{0.2\linewidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{ID} & \textbf{SCENARIO} & \textbf{CHECK NAMED IN THE TEXT} & \textbf{STATUS} & \textbf{TEST CASES} \\
 \midrule
