@@ -1,78 +1,69 @@
 % C3 load-shedding layers (build: pdflatex load-shedding-layers.tex -> load-shedding-layers.pdf)
+% Boxes sit on a grid; every arrow is horizontal or vertical and every label sits beside its
+% arrow; every logo sits inside its box, centred above the name, at one size.
 \documentclass[tikz,border=4pt,11pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usetikzlibrary{shapes.geometric,positioning,fit,arrows.meta,backgrounds}
+\usetikzlibrary{shapes.geometric,positioning,fit,arrows.meta,backgrounds,calc}
 \input{tech-logos.tex}
-% \badge{node}{logo}: a logo sticker on the nodes top-left corner (\badgeR: top-right).
-\newcommand{\badge}[3][0.42]{\node[inner sep=0] at ([xshift=-1.6mm,yshift=1.6mm]#2.north west) {\techbadge[#1]{#3}};}
-\newcommand{\badgeR}[3][0.42]{\node[inner sep=0] at ([xshift=1.6mm,yshift=1.6mm]#2.north east) {\techbadge[#1]{#3}};}
+\newcommand{\logo}[1]{\techlogo[0.6]{#1}\\[3pt]}
 \begin{document}
-\sffamily
+\sffamily\small
 \begin{tikzpicture}[
   >={Stealth[length=2.2mm]},
   box/.style={draw=violet!70, fill=violet!8, rounded corners=2pt, align=center,
-              minimum height=9mm, minimum width=30mm, inner sep=3pt},
+              minimum height=10mm, minimum width=30mm, inner sep=5.5pt},
   ok/.style={box, draw=green!50!black, fill=green!10},
   no/.style={box, draw=red!60!black, fill=red!8},
   layer/.style={box, draw=olive!80!black, fill=yellow!15, line width=0.8pt},
-  dec/.style={draw=violet!70, fill=violet!8, diamond, aspect=4.4, align=center, inner sep=0pt},
-  db/.style={cylinder, shape border rotate=90, aspect=0.2, draw=violet!70,
-             fill=violet!8, align=center, minimum width=30mm, minimum height=16mm},
+  dec/.style={draw=violet!70, fill=violet!8, diamond, aspect=2.6, align=center, inner sep=3pt},
+  db/.style={cylinder, shape border rotate=90, aspect=0.18, draw=violet!70,
+             fill=violet!8, align=center, minimum width=34mm, minimum height=24mm, inner sep=2pt},
   flow/.style={->, thick},
-  lbl/.style={font=\small, fill=white, inner sep=1.5pt}
+  lbl/.style={inner sep=0pt, align=center}
 ]
+% columns: refusals x=0, decisions x=6.1, store x=11.6, broker x=13.2
 % entry and layer 1
-\node[box, rounded corners=8pt] (c) at (5.6,0) {Client / JMeter};
-\node[layer] (n) at (5.6,-1.8) {\textbf{Layer 1: gateway}\\Nginx limit\_req per client IP\\ORDER\_RATE / ORDER\_BURST};
-\node[no] (r429) at (12.6,-1.8) {429 Too Many Requests};
-\draw[flow] (c) -- node[lbl, right=2pt] {POST /api/orders} (n);
-\draw[flow] (n) -- node[lbl, above=1pt] {over the rate} (r429);
-% layer 2
-\node[dec] (i) at (5.6,-4.5) {Idempotency lookup:\\key known?};
-\node[ok] (replay) at (-1.4,-4.5) {200 original order\\(admission never refuses it)};
-\node[dec] (b) at (5.6,-6.8) {Outbox backlog below\\MaxOutboxBacklog?};
-\node[no] (r503b) at (-1.4,-6.8) {503 + Retry-After\\reason=backlog};
-\node[dec] (f) at (5.6,-9.1) {Unfinished orders below\\MaxInFlightOrders?};
-\node[no] (r503f) at (-1.4,-9.1) {503 + Retry-After\\reason=inflight};
-\node[dec] (g) at (5.6,-11.3) {Concurrency\\slot free?};
-\node[no] (r503c) at (-1.4,-11.3) {503 + Retry-After\\reason=concurrency};
-\node[db] (w) at (11.6,-11.3) {PostgreSQL: order +\\Outbox row,\\one transaction};
+\node[box, rounded corners=6pt] (c) at (6.1,0) {\logo{apachejmeter}Client / JMeter};
+\node[layer] (n) at (6.1,-3.0) {\logo{nginx}\textbf{Layer 1: gateway}\\Nginx limit\_req per client IP\\ORDER\_RATE / ORDER\_BURST};
+\node[no] (r429) at (12.4,-3.0) {429 Too Many Requests};
+\draw[flow] (c) -- node[lbl, right=4pt] {POST /api/orders} (n);
+\draw[flow] (n) -- node[lbl, above=4pt] {over the\\rate} (r429);
+% layer 2: the admission checks in their order
+\node[dec] (i) at (6.1,-6.6) {Idempotency lookup:\\key known?};
+\node[ok] (replay) at (0,-6.6) {200 original order\\(admission never\\refuses it)};
+\node[dec] (b) at (6.1,-9.5) {Outbox backlog below\\MaxOutboxBacklog?};
+\node[no] (r503b) at (0,-9.5) {503 + Retry-After\\reason=backlog};
+\node[dec] (f) at (6.1,-12.4) {Unfinished orders below\\MaxInFlightOrders?};
+\node[no] (r503f) at (0,-12.4) {503 + Retry-After\\reason=inflight};
+\node[dec] (g) at (6.1,-15.3) {Concurrency\\slot free?};
+\node[no] (r503c) at (0,-15.3) {503 + Retry-After\\reason=concurrency};
+\node[db] (w) at (11.6,-15.3) {\logo{postgresql}PostgreSQL: order +\\Outbox row,\\one transaction};
 \draw[flow] (n) -- (i);
-\draw[flow] (i) -- node[lbl, above=1pt] {yes} (replay);
-\draw[flow] (i) -- node[lbl, right=2pt] {no} (b);
-\draw[flow] (b) -- node[lbl, above=1pt] {no} (r503b);
-\draw[flow] (b) -- node[lbl, right=2pt] {yes} (f);
-\draw[flow] (f) -- node[lbl, above=1pt] {no} (r503f);
-\draw[flow] (f) -- node[lbl, right=2pt] {yes} (g);
-\draw[flow] (g) -- node[lbl, above=1pt] {no} (r503c);
-\draw[flow] (g) -- node[lbl, above=1pt] {yes} (w);
-\node[font=\bfseries, anchor=north west] (l2lbl) at (-3.8,-3.0) {Layer 2: Order Service admission};
+\draw[flow] (i) -- node[lbl, above=4pt] {yes} (replay);
+\draw[flow] (i) -- node[lbl, right=4pt] {no} (b);
+\draw[flow] (b) -- node[lbl, above=4pt] {no} (r503b);
+\draw[flow] (b) -- node[lbl, right=4pt] {yes} (f);
+\draw[flow] (f) -- node[lbl, above=4pt] {no} (r503f);
+\draw[flow] (f) -- node[lbl, right=4pt] {yes} (g);
+\draw[flow] (g) -- node[lbl, above=4pt] {no} (r503c);
+\draw[flow] (g) -- node[lbl, above=4pt] {yes} (w);
+\node[anchor=north west, inner sep=0] (l2lbl) at (-2.1,-4.9) {\techlogo[0.6]{dotnet}\ \ \textbf{Layer 2: Order Service admission}};
 \begin{scope}[on background layer]
   \node[draw=olive!80!black, fill=yellow!8, rounded corners=3pt, line width=0.8pt,
-        fit=(l2lbl)(replay)(r503c)(w), inner sep=3mm] (l2) {};
+        fit=(l2lbl)(replay)(r503c)(w), inner xsep=3mm, inner ysep=3mm] (l2) {};
 \end{scope}
-\node[ok] (created) at (5.6,-13.8) {201 Created};
-\draw[flow] (w) to[out=-120,in=0] (created);
-% publication and layer 3 (below layer 2, read right to left on the bottom row)
-\node[box] (p) at (11.6,-13.8) {Outbox publisher\\mandatory + confirms};
-\node[layer] (q) at (11.6,-16.3) {\textbf{Layer 3: bounded queues}\\RabbitMQ main queues\\max-length, reject-publish};
-\node[box] (inv) at (5.6,-16.3) {Inventory Service\\Redis Lua reservation};
-\node[box] (wk) at (-1.4,-16.3) {Process Worker};
-\draw[flow] (w) -- (p);
-\draw[flow] ([xshift=-8mm]p.south) -- ([xshift=-8mm]q.north);
-\draw[flow, dashed, red!60!black] ([xshift=8mm]q.north) -- node[lbl, right=2pt, align=left] {queue full: nack,\\Outbox retries later} ([xshift=8mm]p.south);
+% after the commit: the answer, publication and layer 3
+\node[ok] (created) at (6.1,-18.7) {201 Created};
+\node[box] (p) at (13.2,-18.7) {\logo{dotnet}Outbox publisher\\mandatory + confirms};
+\node[layer] (q) at (13.2,-22.1) {\logo{rabbitmq}\textbf{Layer 3: bounded queues}\\RabbitMQ main queues\\max-length, reject-publish};
+\node[box] (inv) at (6.1,-22.1) {\techlogo[0.6]{redis}\ \techlogo[0.6]{lua}\\[3pt]Inventory Service\\Redis Lua reservation};
+\node[box] (wk) at (0,-22.1) {\logo{dotnet}Process Worker};
+\draw[flow] ([xshift=-7mm]w.south) |- (created.east);
+\draw[flow] ([xshift=9mm]w.south) -- ([xshift=9mm]w.south |- p.north);
+\draw[flow] ([xshift=8mm]p.south) -- ([xshift=8mm]q.north);
+\draw[flow, dashed, red!60!black] ([xshift=-8mm]q.north) -- node[lbl, left=4pt] {queue full: nack,\\Outbox retries later} ([xshift=-8mm]p.south);
 \draw[flow] (q) -- (inv);
 \draw[flow] (inv) -- (wk);
-% technology logos
-\badge{c}{apachejmeter}
-\badge{n}{nginx}
-\badgeR{l2}{dotnet}
-\badge{w}{postgresql}
-\badge{p}{dotnet}
-\badge{q}{rabbitmq}
-\badge{inv}{redis}
-\badgeR{inv}{lua}
-\badge{wk}{dotnet}
 \end{tikzpicture}
 \end{document}

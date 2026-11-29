@@ -1,71 +1,60 @@
 % System architecture and event flow (build: pdflatex system-architecture.tex -> system-architecture.pdf)
+% Boxes sit on a grid; every arrow is horizontal or vertical; every logo sits inside its box,
+% centred above the name, at one size.
 \documentclass[tikz,border=4pt,11pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usetikzlibrary{shapes.geometric,positioning,fit,arrows.meta,backgrounds}
+\usetikzlibrary{shapes.geometric,positioning,fit,arrows.meta,backgrounds,calc}
 \input{tech-logos.tex}
-% \badge{node}{logo}: a logo sticker on the nodes top-left corner (\badgeR: top-right).
-\newcommand{\badge}[3][0.42]{\node[inner sep=0] at ([xshift=-1.6mm,yshift=1.6mm]#2.north west) {\techbadge[#1]{#3}};}
-\newcommand{\badgeR}[3][0.42]{\node[inner sep=0] at ([xshift=1.6mm,yshift=1.6mm]#2.north east) {\techbadge[#1]{#3}};}
-\newcommand{\badgeBL}[3][0.42]{\node[inner sep=0] at ([xshift=-1.6mm,yshift=-1.6mm]#2.south west) {\techbadge[#1]{#3}};}
+\newcommand{\logo}[1]{\techlogo[0.6]{#1}\\[3pt]}
 \begin{document}
-\sffamily
+\sffamily\small
 \begin{tikzpicture}[
   >={Stealth[length=2.2mm]},
   svc/.style={draw=violet!70, fill=violet!8, rounded corners=2pt, align=center,
-              minimum height=12mm, minimum width=32mm, inner sep=3pt},
-  ext/.style={svc, draw=gray!70, fill=gray!10, rounded corners=8pt},
-  db/.style={cylinder, shape border rotate=90, aspect=0.2, draw=olive!80!black,
-             fill=yellow!12, align=center, minimum width=30mm, minimum height=13mm},
-  mq/.style={svc, draw=orange!80!black, fill=orange!10},
+              minimum width=33mm, minimum height=19mm, inner sep=3pt},
+  ext/.style={svc, draw=gray!70, fill=gray!10, rounded corners=6pt},
+  gw/.style={svc, draw=olive!80!black, fill=yellow!15},
+  mq/.style={svc, draw=orange!80!black, fill=orange!10, minimum width=32mm},
+  db/.style={cylinder, shape border rotate=90, aspect=0.18, draw=olive!80!black,
+             fill=yellow!12, align=center, minimum width=41mm, minimum height=21mm, inner sep=2pt},
   call/.style={->, thick},
   msg/.style={->, thick, dashed},
-  ev/.style={font=\small, fill=white, inner sep=1.5pt}
+  ev/.style={inner sep=0pt, align=center}
 ]
-% clients, gateway and services
-\node[ext] (client) at (0,0) {Client / JMeter};
-\node[svc, draw=olive!80!black, fill=yellow!15] (nginx) at (0,-2.2) {Nginx gateway\\rate limit (429)};
-\node[svc] (order) at (0,-4.8) {\textbf{Order Service}\\API, admission (503),\\Outbox publisher,\\reconciliation};
-\node[mq, minimum width=40mm, minimum height=16mm] (mq) at (6.6,-4.8) {\textbf{RabbitMQ}\\exchange + bounded queues\\retry queues, DLQs};
-\node[svc] (worker) at (6.6,-1.4) {\textbf{Process Worker}\\deterministic delay,\\success only};
-\node[svc] (inv) at (13.2,-4.8) {\textbf{Inventory Service}\\Inbox, Lua reservation,\\Outbox publisher};
-\node[db] (redis) at (13.2,-1.4) {Redis\\stock + reserved set\\(Lua, atomic)};
+% column x: 0, 6.45, 12.9 cm; row y: 0, -3.4, -7.0, -11.4 cm
+\node[ext] (client) at (0,0) {\logo{apachejmeter}Client / JMeter};
+\node[svc] (worker) at (6.45,0) {\logo{dotnet}\textbf{Process Worker}\\deterministic delay,\\success only};
+\node[db] (redis) at (12.9,0) {\techlogo[0.6]{redis}\ \techlogo[0.6]{lua}\\[3pt]Redis\\stock + reserved set\\(Lua, atomic)};
+\node[gw] (nginx) at (0,-3.4) {\logo{nginx}\textbf{Nginx gateway}\\rate limit (429)};
+\node[svc, minimum height=25mm] (order) at (0,-7.0) {\logo{dotnet}\textbf{Order Service}\\API, admission (503),\\Outbox publisher,\\reconciliation};
+\node[mq, minimum height=25mm] (mq) at (6.45,-7.0) {\logo{rabbitmq}\textbf{RabbitMQ}\\exchange +\\bounded queues,\\retry queues, DLQs};
+\node[svc, minimum height=25mm] (inv) at (12.9,-7.0) {\logo{dotnet}\textbf{Inventory Service}\\Inbox, Lua reservation,\\Outbox publisher};
 % one PostgreSQL instance, one schema per service
-\node[db] (pgo) at (3.9,-8.6) {schema order\_service\\orders, Outbox, Inbox,\\status history};
-\node[db] (pgi) at (9.3,-8.6) {schema inventory\_service\\results Outbox, Inbox};
+\node[db] (pgo) at (3.2,-11.4) {\logo{postgresql}schema order\_service\\orders, Outbox, Inbox,\\status history};
+\node[db] (pgi) at (9.7,-11.4) {\logo{postgresql}schema inventory\_service\\results Outbox, Inbox};
 \begin{scope}[on background layer]
-  \node[draw=olive!80!black, dashed, rounded corners=3pt, inner sep=4mm, inner ysep=3mm, fit=(pgo)(pgi), yshift=2.5mm,
-        label={[font=\small\bfseries, anchor=north, yshift=-0.5mm]north:PostgreSQL 16.14, one instance (database flashsale)}] (pg) {};
+  \node[draw=olive!80!black, dashed, rounded corners=3pt, inner xsep=5mm, inner ysep=3mm, fit=(pgo)(pgi)] (pgbox) {};
 \end{scope}
+\node[font=\small\bfseries, anchor=south, inner sep=0, yshift=1.5mm] at (pgbox.north) {PostgreSQL 16.14, one instance (database flashsale)};
 
 % synchronous calls (solid)
-\draw[call] (client) -- node[ev, right=2pt] {POST /api/orders, GET status} (nginx);
+\draw[call] (client) -- node[ev, right=4pt] {POST /api/orders,\\GET status} (nginx);
 \draw[call] (nginx) -- (order);
-\draw[call] (order.south) |- node[ev, pos=0.25, left=2pt] {one transaction} (pgo.west);
+\draw[call] (order.south) |- node[ev, pos=0.3, left=4pt] {one\\transaction} (pgo.west);
 \draw[call] (inv) -- (redis);
 \draw[call] (inv.south) |- (pgi.east);
-% broker messages (dashed)
-\draw[msg] (order.20) -- node[ev, above=1pt, pos=0.38] {OrderPlaced} (mq.160);
-\draw[msg] (mq.20) -- node[ev, above=1pt, pos=0.72] {OrderPlaced} (inv.160);
-\draw[msg] (inv.200) -- node[ev, below=1pt] {StockReserved / StockRejected} (mq.340);
-\draw[msg] (mq.200) -- node[ev, below=1pt, align=center] {stock results,\\Worker events} (order.340);
-\draw[msg] ([xshift=-8mm]mq.north) -- node[ev, left=2pt] {StockReserved} ([xshift=-8mm]worker.south);
-\draw[msg] ([xshift=8mm]worker.south) -- node[ev, right=2pt, align=left] {ProcessingStarted,\\OrderProcessed} ([xshift=8mm]mq.north);
+% broker messages (dashed), each pair drawn as two parallel lines
+\draw[msg] ([yshift=4mm]order.east) -- node[ev, above=4pt] {OrderPlaced} ([yshift=4mm]mq.west);
+\draw[msg] ([yshift=-4mm]mq.west) -- node[ev, below=4pt] {stock results,\\Worker events} ([yshift=-4mm]order.east);
+\draw[msg] ([yshift=4mm]mq.east) -- node[ev, above=4pt] {OrderPlaced} ([yshift=4mm]inv.west);
+\draw[msg] ([yshift=-4mm]inv.west) -- node[ev, below=4pt] {StockReserved /\\StockRejected} ([yshift=-4mm]mq.east);
+\draw[msg] ([xshift=-8mm]mq.north) -- node[ev, left=4pt] {StockReserved} ([xshift=-8mm]worker.south);
+\draw[msg] ([xshift=8mm]worker.south) -- node[ev, right=4pt] {ProcessingStarted,\\OrderProcessed} ([xshift=8mm]mq.north);
 
-% legend
-\node[draw=gray!60, rounded corners=2pt, align=left, font=\small, inner sep=4pt, anchor=north] (legend) at ([yshift=-3mm]pg.south) {%
+% legend, outside the drawing
+\node[draw=gray!60, rounded corners=2pt, align=left, inner sep=4pt, anchor=north] at ([yshift=-4mm]pgbox.south) {%
   \tikz[baseline=-0.6ex]\draw[->, thick] (0,0) -- (0.9,0); \ call: HTTP request or database / Redis command\\[2pt]
   \tikz[baseline=-0.6ex]\draw[->, thick, dashed] (0,0) -- (0.9,0); \ message through RabbitMQ (asynchronous)};
-
-% technology logos
-\badge{client}{apachejmeter}
-\badge{nginx}{nginx}
-\badge{order}{dotnet}
-\badgeR{mq}{rabbitmq}
-\badgeR{inv}{dotnet}
-\badge{redis}{redis}
-\badgeR{redis}{lua}
-\badge{pg}{postgresql}
-\badge{worker}{dotnet}
 \end{tikzpicture}
 \end{document}
