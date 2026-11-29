@@ -1,0 +1,29 @@
+% Front of the supplement (read by report.tex only when supplement.tex is built).
+\begin{titlepage}
+  \centering
+  {\fontsize{14}{17}\selectfont VIETNAM GENERAL CONFEDERATION OF LABOUR\\
+  \textbf{TON DUC THANG UNIVERSITY}\\
+  \textbf{FACULTY OF INFORMATION TECHNOLOGY}\par}
+  \vspace{3cm}
+  {\fontsize{20}{25}\selectfont\bfseries \MakeUppercase{\projecttitleen}\par}
+  \vspace{1.2cm}
+  {\fontsize{18}{22}\selectfont\bfseries SUPPLEMENT TO THE \projectlabel{} REPORT\par}
+  \vspace{1.2cm}
+  {\fontsize{14}{17}\selectfont VŨ TẤN MINH -- 523V0012\\ VŨ ĐÌNH KIỆT -- 523V0011\par}
+  \vfill
+  {\fontsize{14}{17}\selectfont\bfseries HO CHI MINH CITY, YEAR 2026\par}
+\end{titlepage}
+
+\chapter*{About this supplement}
+This supplement ships in the source package with the report. It holds the
+verification detail, pilot, review, freeze, command and evidence records
+that the report refers to as Supplement~S1 to~S6. References to sections,
+tables and figures without an ``S'' point to the report.
+
+\tableofcontents
+\clearpage
+\renewcommand{\chaptername}{Part}
+\renewcommand{\thechapter}{S\arabic{chapter}}
+\setcounter{chapter}{0}
+\input{supplement-body}
+\end{document}

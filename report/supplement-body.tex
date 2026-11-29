@@ -1,0 +1,1069 @@
+% Supplement to the report: the appendices that ship in the source package.
+% The text is moved verbatim from report.tex; build with: latexmk -pdf supplement.tex (after report.tex).
+\chapter{Implementation Verification Detail}
+\label{app:verification}
+
+This appendix holds the verification detail that the Development and Testing chapter
+summarises: the verifier overview, the evidence, findings and negative
+control of the main workflow, the Process Worker and observability verifiers,
+and the first overload run.
+
+\section{Verification Summary}
+
+Figure~\ref{fig:verification-overview} summarises the runtime verifiers'
+latest results; the counts are read from the saved logs by the chart script,
+not typed in. Each verifier starts its own throwaway broker and Redis against
+a throwaway verification database, and all of them were run again on the
+final code after the review fixes. Each was checked, when it was built, with a
+negative control that must make it fail, and every fix in
+Appendix~\ref{sec:review-fixes} has one too.
+
+A GitHub Actions workflow builds the solution and runs the three
+unit-test projects on every push, with a PostgreSQL service container for the
+race tests and a Redis service container for the Inventory tests that use a
+real Redis. The runtime verifiers are not part of it: they are Windows
+PowerShell scripts that start their own containers and were run by hand.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/verification-overview.png}
+  \caption{Latest check counts by runtime verifier.}
+  \label{fig:verification-overview}
+\end{figure}
+
+The chart gives the number of checks in each runtime verifier's latest run.
+The latest verifier runs had no failures. The chart omits the 119 unit tests:
+104 for Order Service, including 6 PostgreSQL race tests, 8 for Inventory
+Service, including 5 against a real Redis, and 7 for the Process Worker. The
+chart's test-case IDs refer to the test plan, where each PASS links to a
+saved log.
+
+
+\section{The main workflow: evidence}\label{app:ver-workflow}
+
+This section records the evidence behind the main workflow of
+Section~\ref{sec:workflow}. It lists what the code check found in the earlier
+diagrams and how each difference was resolved, followed by the results of the
+workflow verifier.
+
+\paragraph{What the code check found.} The earlier diagrams did not match
+the code in five places.
+
+\begin{itemize}
+  \item They drew Nginx in front of Order Service, but at that point Nginx forwarded nothing; it has fronted Order Service since Week~12.
+  \item They drew a plain publish and confirm, without the required-queue
+    check and the \texttt{mandatory} flag added in Week 6.
+  \item They left out the Inbox steps.
+  \item They left out the Week 7 warm-up gate (\texttt{NOT\_OPEN}).
+  \item They drew the two consumers of \texttt{StockReserved} one after
+    the other, although they run concurrently.
+\end{itemize}
+
+This section had the same problem. It described a handler that nacked with
+requeue and ``no DLQ yet''. Both points have been out of date since the
+Week 10 retry and DLQ code. The diagrams and the text are now rewritten from
+the code.
+
+\paragraph{The concurrent fork.} The two \texttt{StockReserved} consumers
+are independent. If \texttt{OrderProcessed} reaches Order Service before
+step 22 commits, the order is still \texttt{PendingStock}. The transition to
+\texttt{Completed} is not yet legal. Until Week 9 the message was then
+dead-lettered. Now Order Service writes nothing for it, republishes it onto a
+delayed retry queue (2, 4, then 8\,s) and applies it once the order is
+\texttt{Confirmed} (TP-M02).
+
+\sloppy\paragraph{Evidence} (TP-W04, fresh clone).
+The 2 October 2026 fresh-clone run passed its 35 static checks. The following examples
+show how it compares the diagrams with the code or configuration.
+
+\begin{itemize}
+  \item Each event's drawn required queues must equal the
+    \texttt{Required\allowbreak Subscriber\allowbreak Queues} setting.
+  \item The drawn processing delay must equal the configured one.
+  \item The report's diagram files must be identical to
+    the diagrams in the document.
+\end{itemize}
+
+The previous diagrams fail 20 of these checks. Changing one setting, such as
+the publish flag, the worker delay or a required queue, fails exactly one
+check.
+
+The live part ran Order Service, Inventory Service and the Process Worker on
+throwaway RabbitMQ and Redis instances, with three orders.
+
+\textbf{A reserved order.} A client replay of the same key returned
+\texttt{200} with the same order. The order reached \texttt{Completed}.
+Its rows appeared in the drawn order: the Order Outbox row, then
+Inventory's Inbox and Outbox rows, then \texttt{Confirmed} with its Inbox
+row, then \texttt{Completed} with the Inbox row whose
+\texttt{MessageId} is the order id. Redis deducted one unit.
+
+\textbf{A sold-out order.} \texttt{REJECTED}, then
+\texttt{Rejected}. Nothing was deducted, and the Process Worker never
+saw it.
+
+\textbf{An order for a product that was never warmed up.}
+\texttt{NOT\_OPEN}, then \texttt{Rejected}. No Redis key was created.
+
+At the end, every queue and every DLQ was empty (27 of 27 live checks). Only
+orderings that cause and effect guarantee are compared, because a publisher
+marks a row published only after the confirm returns. Reconstructing the
+same path from the three services' logs by \texttt{CorrelationId} is the
+Week 11 trace (TP-P03).
+
+\paragraph{Negative control.} To rule out a false pass, the same live run
+was repeated with one deliberate break: the Process Worker was configured to
+require a queue that does not exist before publishing \texttt{OrderProcessed}.
+The verifier then failed 6 checks, all on the broken steps. The order stayed
+\texttt{Confirmed}, the completion step and its logs were missing, and the
+message was in \texttt{ProcessWorker.StockReserved.dlq}.
+
+
+\section{Process Worker and observability: verification}\label{app:ver-worker}
+
+This section collects the verification of the Process Worker and of the
+logging and metrics described in Section~\ref{sec:week11}: the unit tests of
+the order state machine, the Worker's behaviour under replay and restart, and
+the checks of the exported measurements.
+
+\paragraph{Verification (TP-P02).} The unit tests (90 at that point) cover the following cases.
+\begin{itemize}
+  \item the transition table;
+  \item every 5-event sequence over the three Worker-facing events, 150 in
+    total, each ending \texttt{Completed} with the four-step history;
+  \item the clamped, kept and missing start times;
+  \item the \texttt{Seq} order.
+\end{itemize}
+The processing verifier runs all three services and covers the following cases.
+\begin{itemize}
+  \item normal orders by either legal path;
+  \item a deterministic direct path, with the derived start id;
+  \item duplicates, which change nothing;
+  \item the late start event, which gives an implied row clamped to the
+    confirmation time, then a no-op;
+  \item 10 orders on the implied path, all in \texttt{Seq} order;
+  \item Worker events while \texttt{PendingStock}, which are requeued and
+    then applied;
+  \item no \texttt{ProcessingFailed} anywhere;
+  \item a poison start event, which goes to its DLQ.
+\end{itemize}
+The fresh-clone run passed all 41 checks. A negative control that writes the
+implied row as not implied fails two checks, and the script exits 1.
+
+\paragraph{A restart defect found and fixed.} The code check found that a
+\emph{graceful} shutdown of the Worker (Ctrl+C, or SIGTERM from
+\texttt{docker stop}) dead-lettered accepted work. Stopping the host cancels
+the processing delay. The cancellation was caught as a failed attempt, the
+retry wait then threw again, and the message was nacked to the DLQ. Every
+queued message failed the same way because the broker had already pushed all
+of them to the Worker. A throwaway prototype with 10 queued orders
+dead-lettered 9 of them on one Ctrl+C. Now a cancellation caused by
+shutdown is not a failed attempt. The message is left unacknowledged, so
+the closing channel returns it to the queue, and one Information line names
+the order. Real failures still take the 1/2/4\,s ladder to the DLQ.
+
+\paragraph{Verification (TP-P01).} The Worker verifier runs all three services
+on a throwaway broker and Redis. It covers seven cases from the Process
+Worker documentation.
+
+\textbf{Deterministic success.} With a 500\,ms delay, 5 orders
+complete. Each Worker duration is at least 500\,ms; the measured values
+were 523--609\,ms. Each applied completion has
+\texttt{MessageId = OrderId}.
+
+\textbf{Replay with the same identity, a duplicate with a new
+\texttt{MessageId}, and 5 concurrent copies.} The Worker repeats the
+work, and its attempt counter rises by the number of copies. Order
+Service still has one completion Inbox row, an unchanged
+\texttt{CompletedAt}, and no dead letter. Attempts and applied results
+are counted separately.
+
+\textbf{Graceful restart (a real Ctrl+C) and a crash.} Each restart
+happens with 5 orders in flight. The DLQ stays empty and the Worker logs
+no DLQ routing or error. After the restart, all 5 orders complete with
+one applied completion each.
+
+\textbf{Reordering.} A completion that arrives while the order is
+still \texttt{PendingStock} is requeued, not dead-lettered. It is applied
+exactly once after the stock result, with
+\texttt{ConfirmedOrRejectedAt} $\le$ \texttt{CompletedAt}. A late stock
+result after completion is a no-op.
+
+The fresh-clone run passed all 51 checks. With the shutdown fix reverted,
+the Worker logged 5 DLQ routings and 5 errors during shutdown, and the
+script exited 1. The dead-letter count alone was unreliable because the
+reverted Worker's rejections sometimes reached the broker after the channel
+had closed and those messages were requeued anyway. The check therefore also
+considers the Worker's actions.
+
+\paragraph{A test defect found and fixed.} A later fresh-clone run failed the
+graceful-restart case although the Worker was correct. The cause was
+Windows: a script started from Git Bash or a background task runs with
+Ctrl+C ignored, and the Worker inherited that. The test's Ctrl+C call then
+succeeded, but no Ctrl+C reached the Worker. The same run also exposed a flaw
+in the shutdown check. It searched the whole log file for the Worker's
+shutdown line and passed on a line from an earlier run. Now the script turns
+Ctrl+C back
+on before it starts the Worker. It proves delivery from the Worker's own
+``Application is shutting down'' line, and it reads only the log lines
+written after the Ctrl+C. Started from Git Bash, the fixed script passed all
+51 checks twice, and then again from a fresh clone on a fresh database.
+Without the Ctrl+C fix, it fails the delivery check, the exit check and the
+shutdown-line check, and exits 1.
+
+\paragraph{Verification (TP-P03).} The order trace script places
+three orders, each with its own \texttt{X-Correlation-Id}.
+\begin{itemize}
+  \item one that completes;
+  \item one that Inventory rejects;
+  \item one that completes after a recovered fault, with Order Service's
+    Inbox \texttt{INSERT} grant revoked for about 3\,s.
+\end{itemize}
+For each order it searches the three JSON logs for that one id and checks the following.
+\begin{itemize}
+  \item every expected hop is present, each line tagged with its service;
+  \item the \texttt{MessageId}s link up: the id in each Outbox row is the id
+    the next consumer logs;
+  \item every stage timestamp is present and ordered (acceptance $\le$
+    publication, and acceptance $\le$ decision $\le$ applied $\le$
+    completion);
+  \item the history, read by \texttt{Seq}, and the API's polling response
+    agree.
+\end{itemize}
+The completed order from the fresh-clone run reads (ids shortened):
+
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+OrderService     16:33:12.38  Executing endpoint 'OrdersController.CreateOrderAsync'
+InventoryService 16:33:14.81  Received OrderPlaced 6eeb0972-... for order 32fe1f82-...
+InventoryService 16:33:15.19  OrderPlaced 32fe1f82-... for product tr-163219 -> Reserved
+OrderService     16:33:16.49  Received StockReserved 631ba675-... for order 32fe1f82-...
+OrderService     16:33:16.60  Order 32fe1f82-... -> Confirmed
+ProcessWorker    16:33:16.84  Received StockReserved 631ba675-... for order 32fe1f82-...; starting downstream processing
+OrderService     16:33:16.96  Received OrderProcessingStarted 24eaf83a-... for order 32fe1f82-...
+OrderService     16:33:16.98  Order 32fe1f82-... -> Processing
+OrderService     16:33:17.28  Received OrderProcessed 32fe1f82-... for order 32fe1f82-...
+ProcessWorker    16:33:17.30  Order 32fe1f82-... processed in 434ms; published OrderProcessed
+OrderService     16:33:17.30  Order 32fe1f82-... -> Completed
+\end{Verbatim}
+
+Order Service and the Worker log the same \texttt{StockReserved}
+id (\texttt{631ba675}), because the exchange copies one message to both
+queues.
+
+The \texttt{OrderProcessed} id is the order id, which is the
+idempotency design above.
+
+Order Service logs receiving \texttt{OrderProcessed} 20\,ms before
+the Worker logs publishing it. The difference comes from when the two
+events are logged. The Worker writes its line after the broker's confirm
+returns, but the broker delivers the message as soon as it routes it. For
+the same reason, an
+Outbox row is marked published only after the confirm. In the fault
+trace, taken while \texttt{PublishedAt} still held the confirm time, the
+\texttt{OrderPlaced} row's \texttt{PublishedAt} came 1.1\,ms after
+Inventory's decision. It now holds the send time
+(Appendix~\ref{sec:review-fixes}). The script prints such a case as an anomaly
+and does not count it as a failure, as specified in the metric dictionary.
+
+In the fault trace, both of the Worker's events arrived while the order was
+still \texttt{PendingStock}. They were requeued, and the order ended
+\texttt{Completed} with the full four-step history once the grant came back.
+The fresh-clone run passed all 28 checks. A negative control that drops the
+\texttt{MessageId} from the Worker's \texttt{Received} line fails four checks:
+the missing Worker hop and the broken \texttt{MessageId} link, in both the
+success trace and the fault trace. The script exits 1.
+
+\paragraph{Verification (TP-P04).} The metrics verifier reads
+each service's \texttt{/metrics} before and after eight cases. It checks that
+each case moved the expected series by the expected amount.
+\begin{itemize}
+  \item three normal orders: accepted, completed, reserved and Worker
+    attempts each $+3$;
+  \item a stock rejection: both rejection counters $+1$;
+  \item a duplicate \texttt{StockReserved}: duplicates $+1$, and the
+    confirmed count unchanged;
+  \item a transient Inbox fault: retries $\ge 1$, no new dead letter, and the
+    order completes;
+  \item a poison message: \texttt{dead\_lettered\{invalid\}} $+1$;
+  \item an early completion: requeued-early $\ge 1$;
+  \item a paused broker: the Outbox gauges rise while it is paused and return
+    to 0 afterwards;
+  \item a Worker replay: attempts $+1$, but still one completion Inbox row.
+\end{itemize}
+It then checks that each service exports every metric the dictionary lists
+for it (13, 8 and 7), and that no label value is an id. The fresh-clone run
+passed all 17 checks. A negative control that stops counting
+duplicate stock results fails case C (duplicates $+0$), and the script
+exits 1.
+
+\section{Overload, drain and recovery before the pilot}\label{app:ver-overload}
+
+Before the pilot, the load-shedding design was tested end to end under
+overload, with every limit switched on. This section describes the scenario,
+the results of the local and EC2 runs, and what remained open at the time of
+the review.
+
+\paragraph{Scenario.} Test case TP-L04 drives the full C3 stack through Nginx
+with a three-phase JMeter plan for overload and recovery: 30\,s at 3 orders/s
+(baseline), 60\,s at 60 orders/s (overload), and 60\,s back at 3 orders/s
+(recovery). Every limit is on: Nginx at 20 requests/s with a burst of 1,
+admission at 8 concurrent new orders and an Outbox backlog of 20, and a
+queue bound of 5. These values are local and pre-pilot; the Week~13 pilot
+fixes the official ones. The baseline rate is deliberately below the
+throughput of the slowest stage. The Process Worker spends a fixed 200\,ms per
+order and ran at about 3.7 orders/s in this test. In an earlier run at 5
+orders/s, the Worker's in-flight backlog kept growing during ``recovery'',
+which prevented that phase from showing a return to a stable state.
+
+\paragraph{What is measured.} The Week~11 collector samples the queues, the
+Outbox and the services during the run, and the extraction script turns them
+into numbers. The \emph{backlog drain after overload} is the time from the end
+of the overload phase until all queued work (both services' unpublished Outbox
+rows and the main queues' ready and unacknowledged messages) is back at its
+baseline level, while recovery load continues. The \emph{final drain} is the
+time from the last submission until the queues and Outboxes are empty and no
+pending orders remain. The \emph{recovery time} runs from the start of the recovery
+phase to the first 10\,s window whose requests are back in range: no refusals,
+no errors, p95 at most 1\,s, and at least one accepted order per second. The
+review after Week~12 tightened both the backlog and the recovery definition;
+the earlier ones missed the Worker's backlog and could count a phase that
+refused everything as recovered.
+
+\paragraph{Preliminary observations from local and EC2 runs.}
+Table~\ref{tab:overload-local-ec2} compares three local runs and two EC2 runs.
+The first local run passed every check in use at the time. The 2,390
+refusals logged by Nginx and the 832 counted by the admission metric matched
+JMeter exactly, all 773 accepted orders completed with one unit of stock each,
+and no service restarted. Its 3.9\,s backlog drain, however, missed the
+Process Worker's backlog. In the second run, every consumer set a prefetch and
+the measurement counted all queued work. Order Service accepted about 13
+orders/s during the overload, while the Worker finished about 3.7/s. Orders
+took about 40\,s from acceptance to completion, and the backlog took 105\,s to
+clear, failing the 60\,s target. Orders stayed in \texttt{PendingStock} for
+about 32\,s because the Worker's bounded queue also delayed Inventory's result
+to Order Service. With the in-flight bound at the
+database baseline plus 30 (third run), Order Service refuses what the Worker
+cannot finish (Figure~\ref{fig:overload-timeline}): 548 orders were accepted,
+each completed in about 6\,s (p95 6.8\,s), the backlog cleared in 6.9\,s, and
+all 45 checks passed. The raw JTL, samples and summary are saved with the
+load-shedding verification log. With the in-flight check removed from the
+code, its case fails and the backlog drain is 105\,s again, as recorded in
+the negative control log.
+In every run the refusals matched JMeter, the Nginx log and the admission
+metric exactly, no sampled refused key left an order, and every accepted order
+completed with exactly one unit of stock. With every limit switched off, 3,747
+orders got in and the backlog had not drained when the case gave up, so the
+test detects missing limits.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/overload-timeline-before.png}\\[4pt]
+  \includegraphics[width=\textwidth]{figures/overload-timeline.png}
+  \caption{Local overload responses and queues before and after fixes.}
+  \label{fig:overload-timeline}
+\end{figure}
+
+The chart shows the local TP-L04 runs before the review fixes at the top
+and after the fixes at the bottom. Bars show requests per second by outcome
+(accepted, admission 503 or gateway 429). Lines show the Order Outbox
+backlog and the Process Worker's queue, including ready and unacknowledged
+messages, on different scales. Before the fixes, the Worker's queue grew to
+about 250 and drained only after the load stopped. After the fixes, it
+stays below 20 and the run settles within seconds. The plotting script used
+the overload-run records from before and after the fixes.
+
+\paragraph{Repeat on the EC2 deployment (preliminary, one run, earlier
+code).} The same plan and limits ran on the EC2 stack deployed with the
+Week~12 Terraform and Compose files, with JMeter on its own
+\texttt{c7i-flex.large} host and the backend on an \texttt{m7i-flex.large}.
+Of 4,029 order submissions, Nginx refused 2,411 with 429 and the admission
+limits 720 with 503; both counts matched JMeter exactly, and ten sampled
+refused keys of each kind had no order row. All 898 accepted orders
+completed, stock fell from 10,000 to 9,102 and the validator passed C3.
+Everything had drained 48\,s after the last submission, the recovery phase had
+no errors (p95 19\,ms), and no container restarted. Every admission refusal
+came from the Outbox-backlog bound, including a few during the slow phases.
+The Week~13 pilot must therefore set that threshold along with the others.
+This run's numbers describe only the code from before the review. The raw JTL
+and samples were not copied back before the stack was destroyed. Without them,
+the run cannot be re-measured with the new definitions.
+
+After the review, the same plan ran again on EC2 with the updated code
+(\texttt{main-test-bug-fix}, in-flight bound 30 on a fresh
+database), and every raw file was copied back over SSM with its sha256
+checked. The EC2 overload-run records show that of 4,069 order
+submissions, Nginx refused 2,445 with 429 and admission 1,042 with 503 (30
+backlog, 1,012 in-flight); both counts matched JMeter exactly, and \emph{every}
+one of the 3,487 refused keys, not a sample, was checked: none has an order
+row. All 582 accepted orders completed with exactly 582 units taken, the
+validator passed C3, no container restarted, the backlog after the overload
+drained in 6.2\,s, the final drain took 6.5\,s and recovery 6\,s. The same
+session confirmed the three EC2 fixes of the review's second pass: the
+Worker's metrics endpoint answers, Prometheus scrapes all three services, and the queue
+policy and collector work through \texttt{docker exec} without the management
+port. Table~\ref{tab:overload-local-ec2} compares the runs of the same overload
+plan, locally and on EC2.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.95cm}rrrrr}
+\toprule
+\rowcolor{gray!15} \textbf{TP-L04 RUN (PRE-PILOT)} & \textbf{LOCAL} & \textbf{LOCAL} & \textbf{LOCAL} & \textbf{EC2} & \textbf{EC2} \\
+\rowcolor{gray!15}  & \textbf{(BEFORE)} & \textbf{(+ PREFETCH)} & \textbf{(+ IN-FLIGHT)} & \textbf{(BEFORE)} & \textbf{(AFTER)} \\
+\midrule
+Order submissions (3 phases) & 3,995 & 4,027 & 4,084 & 4,029 & 4,069 \\
+Refused by Nginx (429) & 2,390 & 2,403 & 2,464 & 2,411 & 2,445 \\
+Refused by admission (503) & 832 & 816 & 1,072 & 720 & 1,042 \\
+Accepted and completed & 773 & 808 & 548 & 898 & 582 \\
+Lost orders / extra stock & 0 / 0 & 0 / 0 & 0 / 0 & 0 / 0 & 0 / 0 \\
+Accepted to Completed p50/p95 & 38 / 64\,s & 40 / 66\,s & 6.1 / 6.8\,s & -- & 5.5 / 6.1\,s \\
+Backlog drain after overload & 3.9\,s\textsuperscript{a} & 105\,s & 6.9\,s & 2.4\,s\textsuperscript{a} & 6.2\,s \\
+Final drain after last request & 59\,s & 55\,s & 7.1\,s & 48\,s & 6.5\,s \\
+Recovery time & 7\,s & 5\,s & 7\,s & -- & 6\,s\textsuperscript{b} \\
+Recovery-phase p95 latency & 63\,ms & 55\,ms & 34\,ms & 19\,ms & 19\,ms \\
+Service restarts & 0 & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Local and EC2 results for the same overload plan.}
+\label{tab:overload-local-ec2}
+\end{table}
+
+Each column is one run. The counts agree with JMeter, the Nginx log and the
+admission metric in every run. Marker~\textsuperscript{a} denotes the earlier,
+narrower backlog measure, which missed messages already delivered to the
+Worker and cannot be compared with the other three values. The first local
+run was re-extracted with the current extractor. The raw files from the
+first EC2 run were unavailable. Marker~\textsuperscript{b} denotes the
+second-pass definition, which uses the p95 of accepted responses only and
+requires no 1\,s gap in the window.
+
+
+\chapter{Pilot and Calibration on EC2}
+\label{app:pilot}
+
+The pilot ran on the official deployment before the values were locked; the
+Deployment and Evaluation chapter summarises it (Section~\ref{sec:pilot-summary}).
+This appendix gives the details: how the pilot ran, why two designs drained
+slowly and how that was fixed, the EC2 confirmation of the fix, the pilot
+results and the comparison of the two host pairs.
+
+\section{Pilot on EC2}
+\label{sec:pilot}
+
+The pilot ran on the declared deployment (Section~\ref{sec:ec2-deployment}): one
+\texttt{m7i-flex.large} backend (2 vCPU) and a separate \texttt{c7i-flex.large}
+JMeter host in \texttt{ap-southeast-2}. The matrix runner script
+(\texttt{run-matrix.ps1}) ran over SSM Run Command, with \texttt{workload.jmx}
+in open-loop mode, 60\,s of steady load on one hot product and 100,000 units of
+stock. Before any number counted, the deployment guide's live check for the
+first session passed (Section~\ref{sec:ec2-deployment}): three runs,
+all five Prometheus targets up, numeric service metrics, and only port 80
+reachable from the JMeter host. Every run in the pilot passed the correctness
+validator, and no container restarted, as recorded in the pilot log.
+
+Table~\ref{tab:pilot-errors} lists every run with its error counters. Dead
+letters are counted once per message. The first report counted each one twice,
+because the Process Worker increments two metric families for one dead letter;
+\texttt{extract-run-metrics.ps1} now reads one family.
+Retries, dead letters, duplicates and reconciliations are part of internal
+recovery. Every accepted order finished and every validator passed.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Run outcomes and recovery counters from the EC2 pilot.}
+\label{tab:pilot-errors}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\rowcolor{gray!15} \textbf{RUN} & \textbf{REQ./s} & \textbf{ACH./s} & \textbf{ACCEPTED} & \textbf{DRAIN (s)} & \textbf{RETRIES} & \textbf{DL} & \textbf{DUPL.} & \textbf{RECONCIL.} \\
+\midrule
+C1 & 100 & 100.5 & 6,024 & 0 & 0 & 0 & 0 & 0 \\
+C1 & 200 & 186.9 & 11,246 & 0 & 0 & 0 & 0 & 0 \\
+C1 & 400 & 180.4 & 11,017 & 0 & 0 & 0 & 0 & 0 \\
+C2 & 100 & 94.9 & 5,693 & 110 & 0 & 0 & 9,168 & 2,851 \\
+C2 & 200 & 157.0 & 9,457 & 166 & 0 & 0 & 3,258 & 2,015 \\
+C2 & 400 & 177.9 & 10,843 & 674 & 0 & 0 & 28,363 & 9,383 \\
+C3 & 100 & 94.0 & 5,592 & 360 & 629 & 28 & 10,067 & 2,210 \\
+C3 & 200 & 177.4 & 6,270 & 326 & 666 & 52 & 17,401 & 4,624 \\
+C3 & 400 & 306.6 & 4,432 & 137 & 344 & 0 & 12,042 & 3,008 \\
+C4, 1 replica & 100 & 99.9 & 5,976 & 149 & 564 & 38 & 13,788 & 3,271 \\
+C4, 1 replica & 200 & 179.6 & 7,140 & 164 & 771 & 20 & 11,209 & 2,298 \\
+C4, 1 replica & 400 & 302.0 & 4,242 & 91 & 367 & 0 & 7,115 & 1,269 \\
+C4, 2 replicas & 100 & 98.4 & 5,901 & 335 & 494 & 29 & 16,231 & 3,900 \\
+C4, 2 replicas & 200 & 175.7 & 7,327 & 366 & 660 & 33 & 22,447 & 5,981 \\
+C4, 2 replicas & 400 & 293.4 & 4,257 & 133 & 67 & 0 & 11,115 & 2,836 \\
+C4, 4 replicas & 100 & 96.3 & 5,765 & 348 & 581 & 49 & 16,638 & 3,927 \\
+C4, 4 replicas & 200 & 176.9 & 6,503 & 357 & 673 & 78 & 19,097 & 4,505 \\
+C4, 4 replicas & 400 & 295.0 & 4,284 & 113 & 280 & 11 & 10,716 & 2,322 \\
+\midrule
+C3, Outbox limit 500 & 200 & 160.9 & 1,084 & 9 & 28 & 0 & 1,117 & 580 \\
+C3, Outbox limit 2000 & 200 & 147.0 & 2,960 & 67 & 281 & 1 & 5,414 & 1,118 \\
+C3, Outbox limit 5000 & 200 & 137.5 & 4,649 & 356 & 395 & 5 & 6,846 & 1,341 \\
+C3, Outbox limit 2000 & 400 & 170.0 & 2,043 & 32 & 39 & 0 & 2,605 & 508 \\
+C2, Worker concurrency 8 & 200 & 114.7 & 6,908 & 167 & 0 & 0 & 1,772 & 1,603 \\
+\midrule
+C2 & 25 & 25.4 & 1,519 & 0 & 0 & 0 & 173 & 0 \\
+C2 & 50 & 50.7 & 3,031 & 0 & 0 & 0 & 305 & 0 \\
+C4, 2 replicas & 50 & 49.6 & 2,974 & 303 & 351 & 6 & 2,053 & 26 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Each row is one run with 60\,s of load. Drain is the time after the load
+until no order or Outbox row is unfinished. DL counts dead-lettered
+messages. The pilot log and the per-run summaries in the pilot bundles
+supply the values.
+
+In the 200 and 400/s pilot runs, Order Service used 93--144\,\% of one core
+(Table~\ref{tab:pilot-resource}). JMeter averaged 13--17\,\% CPU in the five
+tuning runs where it was sampled. The C3 run reached 306.6/s because early
+refusals are cheap. The queued path finished work far more slowly than the API
+accepted it: C2 kept up at 50/s with no backlog, but at 100/s an order took more
+than a minute to complete. And the C3/C4 settings drained more slowly than C2,
+with dead letters and thousands of reconciliations, while extra Inventory
+replicas did not help.
+
+
+\section{Why C3 and C4 drained slowly, and the fix}
+\label{sec:slowdown}
+
+A local diagnosis isolated one variable at a time on a scratch Compose stack
+pinned to two CPU cores, 60\,s per run, two repeats per point and 90 runs in
+three sets, as recorded in the slowdown diagnosis log.
+Each comparison used runs from one set because local and EC2 rates differ.
+The diagnosis identified three causes that compound under load.
+
+\paragraph{Order Service applied results one message at a time.} None of Order
+Service's three consumers set the RabbitMQ client's dispatch concurrency, and
+its default is 1, so stock results were applied serially however many Inventory
+replicas fed them. At 100/s the time from the stock decision to the order
+update was 59--62\,s with one handler, 8--14\,s with four and 2\,s with sixteen.
+Extra Inventory replicas only moved the queue downstream to this step.
+
+\paragraph{The bound and the Worker's retry ladder made dead letters.} When
+Order Service's queues filled to the C3 bound, RabbitMQ refused the Process
+Worker's publish (\texttt{reject-publish}). The Worker retried four times over
+about 7\,s and then dead-lettered the message. The dead letters' headers say
+\texttt{rejected}, and the Worker log matched them one for one (72 of 72 in the
+recorded run). C2 has no bound and had none. No order was lost: reconciliation
+finished each one later.
+
+\paragraph{Reconciliation added load to a backlog.} Reconciliation republished
+every order waiting longer than 30\,s, with no per-pass limit, which added work
+to the queues that were already behind. With it switched off, C2 duplicates at
+100/s fell from 12,320 to 84 in one run.
+
+Below capacity none of this mattered: at 25/s every configuration drained in
+2--3\,s with no dead letters.
+
+\paragraph{The fix.} Order Service and Inventory gained a consumer concurrency
+setting (default 1, unchanged behaviour), and all five consumers now serialise
+their acknowledgements and requeue publishes, because the client does not allow
+concurrent use of one channel for those operations. The consumer verifiers pass
+at concurrency 1 and 4, and the unit tests give the same result as before,
+as recorded in the consumer concurrency summary.
+Locally, Order Service concurrency 4 with
+reconciliation at 120\,s drained the all-limits C4 run in 98\,s in both repeats,
+with no dead letters and no reconciliation, against 363 and 245\,s without the
+fix.
+
+
+\section{EC2 confirmation of the fix}
+\label{sec:confirmation}
+
+Table~\ref{tab:confirmation} compares the original and revised settings on
+EC2, with two repeats per cell. Both settings used the consumer concurrency fix. Every run passed the
+validator, and each run read its settings back from the running containers.
+The EC2 confirmation summary records these checks.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{EC2 confirmation of the original and revised settings.}
+\label{tab:confirmation}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\rowcolor{gray!15} \textbf{SETTING} & \textbf{RUN} & \textbf{DRAIN (s)} & \textbf{E2E P95 (s)} & \textbf{RETRIES} & \textbf{DL} & \textbf{DUPLICATES} & \textbf{RECONCIL.} \\
+\midrule
+Current & C2, 50/s & 0 / 0 & 11.6 / 7.6 & 0 / 0 & 0 / 0 & 25 / 279 & 0 / 0 \\
+Current & C2, 100/s & 85 / 57 & 74.5 / 77.1 & 0 / 0 & 0 / 0 & 7,531 / 4,382 & 2,497 / 1,440 \\
+Current & C4, 50/s & 0 / 0 & 18.9 / 20.8 & 0 / 0 & 0 / 0 & 53 / 56 & 0 / 0 \\
+Current & C4, 100/s & 111 / 312 & 99.7 / 92.6 & 528 / 416 & 22 / 22 & 12,203 / 13,803 & 2,854 / 3,479 \\
+\midrule
+Fixed & C2, 50/s & 0 / 0 & 5.3 / 5.3 & 0 / 0 & 0 / 0 & 181 / 130 & 0 / 0 \\
+Fixed & C2, 100/s & 24 / 17 & 46.4 / 43.1 & 0 / 0 & 0 / 0 & 123 / 12 & 0 / 0 \\
+Fixed & C4, 50/s & 0 / 0 & 10.8 / 15.0 & 0 / 0 & 0 / 0 & 41 / 26 & 0 / 0 \\
+Fixed & C4, 100/s & 44 / 292 & 56.6 / 58.4 & 337 / 357 & 0 / 2 & 3,217 / 3,074 & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Each pair of values gives repeat 1 followed by repeat 2. Current uses Order
+Service consumer concurrency 1, a 30\,s reconciliation timeout and Worker
+concurrency 32. Fixed uses 4, 120\,s and 20, respectively. The replica design
+(C4) uses 2 Inventory replicas, a queue bound of 1,000 and the load-shedding
+design's (C3) limits. E2E measures time from acceptance to completion, and DL
+counts dead-lettered messages.
+
+The fix holds on EC2. Reconciliation fell from 1,440--3,479 per run at 100/s to
+none, duplicates fell by 75--99\,\%, and the end-to-end p95 at 100/s fell by
+about 40\,\%. Dead letters on C4 at 100/s fell from 22 per run to 0 and 2. The
+fixed run that drained in 292\,s is the one with those 2 dead letters. Its
+reconciliation counter stayed at zero, so the saved data do not show which
+path finished those two orders. Its end-to-end p95 was still 58\,s.
+
+
+\section{Pilot results}
+\label{sec:results-pilot}
+
+These are pilot data, superseded by the official results
+(Section~\ref{sec:results-official-ch}). This section holds the 18 matrix runs of the EC2 pilot (one run per cell, Section~\ref{sec:pilot}) and points to the
+EC2 confirmation of the fix (Section~\ref{sec:confirmation}). The pilot ran
+\emph{before} the fix and used pilot settings (Section~\ref{sec:locked}).
+Chapter~6 presents the official results, with three repeats per cell using
+the fixed settings. Every pilot
+number comes from the pilot log and its run bundles.
+Table~\ref{tab:pilot-correctness} gives the correctness of each configuration
+in the pilot.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{Correctness by configuration in the Week~13 EC2 pilot.}
+\label{tab:pilot-correctness}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\rowcolor{gray!15} \textbf{CONFIG} & \textbf{RUNS} & \textbf{VALIDATOR PASS} & \textbf{ACCEPTED} & \textbf{OVERSOLD} & \textbf{LOST} & \textbf{VALIDATOR CHECKS} \\
+\midrule
+C1 & 3 & 3 of 3 & 28,287 & 0 & 0 & 1--3 and 6 (4 n/a) \\
+C2 & 3 & 3 of 3 & 25,993 & 0 & 0 & 1--6 \\
+C3 & 3 & 3 of 3 & 16,294 & 0 & 0 & 1--5 \\
+C4 & 9 & 9 of 9 & 51,395 & 0 & 0 & 1--5 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The validator's checks supply the Oversold and Lost counts
+(Section~\ref{sec:week8}). Every pilot run passed. Table~\ref{tab:pilot-latency} gives the throughput and latency of each pilot run.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{Throughput and latency in the Week~13 EC2 pilot.}
+\label{tab:pilot-latency}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\rowcolor{gray!15}  & & & & & \multicolumn{3}{c}{\textbf{HTTP (ms)}} & \multicolumn{2}{c}{\textbf{E2E (s)}} \\
+\cmidrule(lr){6-8}\cmidrule(l){9-10}
+\rowcolor{gray!15} \textbf{RUN} & \textbf{REQ./s} & \textbf{ACH./s} & \textbf{ACCEPTED} & \textbf{429/503} & \textbf{P50} & \textbf{P95} & \textbf{P99} & \textbf{P50} & \textbf{P95} \\
+\midrule
+C1 & 100 & 100.5 & 6,024 & 0 / 0 & 13 & 163 & 718 & -- & -- \\
+C1 & 200 & 186.9 & 11,246 & 0 / 0 & 507 & 1,535 & 2,181 & -- & -- \\
+C1 & 400 & 180.4 & 11,017 & 0 / 0 & 2,134 & 3,216 & 3,759 & -- & -- \\
+C2 & 100 & 94.9 & 5,693 & 0 / 0 & 578 & 1,424 & 1,761 & 79.3 & 88.8 \\
+C2 & 200 & 157.0 & 9,457 & 0 / 0 & 1,248 & 1,687 & 1,851 & 164.2 & 175.3 \\
+C2 & 400 & 177.9 & 10,843 & 0 / 0 & 2,203 & 2,998 & 3,347 & 170.6 & 208.4 \\
+C3 & 100 & 94.0 & 5,592 & 0 / 44 & 540 & 1,486 & 1,844 & 105.3 & 120.2 \\
+C3 & 200 & 177.4 & 6,270 & 0 / 4,389 & 1,116 & 1,708 & 1,899 & 110.0 & 149.9 \\
+C3 & 400 & 306.6 & 4,432 & 6,646 / 7,738 & 1,713 & 3,012 & 3,319 & 89.3 & 111.1 \\
+C4, 1 repl. & 100 & 99.9 & 5,976 & 0 / 0 & 407 & 1,085 & 1,342 & 87.3 & 121.8 \\
+C4, 1 repl. & 200 & 179.6 & 7,140 & 0 / 3,670 & 928 & 1,764 & 2,038 & 150.5 & 174.5 \\
+C4, 1 repl. & 400 & 302.0 & 4,242 & 6,303 / 7,926 & 1,914 & 3,013 & 3,270 & 92.2 & 103.2 \\
+C4, 2 repl. & 100 & 98.4 & 5,901 & 0 / 4 & 349 & 1,154 & 1,611 & 86.9 & 123.7 \\
+C4, 2 repl. & 200 & 175.7 & 7,327 & 5 / 3,246 & 903 & 1,783 & 2,129 & 137.7 & 176.6 \\
+C4, 2 repl. & 400 & 293.4 & 4,257 & 5,760 / 7,927 & 1,816 & 3,143 & 3,500 & 81.1 & 101.4 \\
+C4, 4 repl. & 100 & 96.3 & 5,765 & 0 / 0 & 476 & 1,396 & 1,783 & 101.8 & 140.5 \\
+C4, 4 repl. & 200 & 176.9 & 6,503 & 0 / 4,143 & 1,064 & 1,762 & 2,013 & 124.4 & 168.3 \\
+C4, 4 repl. & 400 & 295.0 & 4,284 & 5,881 / 7,926 & 1,848 & 3,148 & 3,344 & 94.1 & 113.1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Each row gives one pre-fix run with 60\,s of open-loop load. HTTP is the
+client latency of 2xx submissions (ms), and E2E is the time from acceptance
+to completion (s). The synchronous baseline (C1) has no E2E stage.
+Percentiles are nearest-rank. Table~\ref{tab:pilot-resource} gives the peak CPU
+of each container during the pilot runs.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{EC2 pilot peak container CPU (\% of one core).}
+\label{tab:pilot-resource}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\rowcolor{gray!15} \textbf{RUN} & \textbf{REQ./s} & \textbf{ORDER} & \textbf{INVENTORY} & \textbf{WORKER} & \textbf{POSTGRESQL} & \textbf{RABBITMQ} & \textbf{REDIS} \\
+\midrule
+C1 & 100 & 100 & 1 & 1 & 21 & 114 & 3 \\
+C1 & 200 & 112 & 0 & 0 & 58 & 56 & 0 \\
+C1 & 400 & 108 & 1 & 1 & 53 & 44 & 3 \\
+C2 & 100 & 96 & 35 & 20 & 60 & 76 & 4 \\
+C2 & 200 & 133 & 30 & 22 & 57 & 84 & 4 \\
+C2 & 400 & 143 & 32 & 22 & 52 & 94 & 7 \\
+C3 & 100 & 134 & 35 & 22 & 65 & 133 & 6 \\
+C3 & 200 & 115 & 35 & 22 & 43 & 77 & 4 \\
+C3 & 400 & 133 & 35 & 22 & 43 & 85 & 6 \\
+C4, 1 repl. & 100 & 91 & 38 & 22 & 39 & 75 & 4 \\
+C4, 1 repl. & 200 & 122 & 35 & 20 & 63 & 86 & 6 \\
+C4, 1 repl. & 400 & 124 & 37 & 22 & 48 & 76 & 4 \\
+C4, 2 repl. & 100 & 90 & 53 & 22 & 42 & 106 & 6 \\
+C4, 2 repl. & 200 & 130 & 59 & 21 & 51 & 82 & 7 \\
+C4, 2 repl. & 400 & 141 & 56 & 21 & 52 & 69 & 5 \\
+C4, 4 repl. & 100 & 95 & 89 & 23 & 42 & 125 & 7 \\
+C4, 4 repl. & 200 & 93 & 77 & 20 & 43 & 76 & 3 \\
+C4, 4 repl. & 400 & 144 & 75 & 21 & 40 & 74 & 4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Peak CPU comes from \texttt{docker stats} samples taken every 5\,s through
+the load and drain of each run. Each peak is the highest sample of the
+container from about 12\,s after the load starts until the backlog has
+drained; the start-up spike in the first seconds is excluded. The Inventory value sums its replicas.
+The backend has 2 vCPUs, so 200\,\% represents the whole host.
+These pilot measurements precede the freeze and the official runs.
+
+\paragraph{What the pilot shows, before the fix.} No configuration oversold or
+lost an order (Table~\ref{tab:pilot-correctness}). At 400/s offered, C1 and C2 both stop near 180
+accepted requests/s (180.4 and 177.9/s), and at 200/s C2 reaches only 157.0/s (Table~\ref{tab:pilot-latency}). By then Order Service alone uses about
+a full core or more of the two (93--144\,\% at 200 and 400/s,
+Table~\ref{tab:pilot-resource}), so the 2-vCPU host is the ceiling. C1 answers
+fastest at 100/s because it does all its work in the request, while the
+asynchronous configurations accept quickly and finish later: their end-to-end
+time grows to minutes once the offered rate passes what the queued path can
+finish. C3 and C4 refuse most of a 400/s load early (429 and 503) and stay
+correct. Extra Inventory replicas change none of this, for the reason found in
+Section~\ref{sec:slowdown}.
+
+\paragraph{After the fix.} Table~\ref{tab:confirmation} is the pilot-scale
+comparison on EC2 with the fix: two repeats per cell, C2 and C4 at 50 and
+100/s. At 100/s the end-to-end p95 falls by about 40\,\%, reconciliation falls
+to none and duplicates by 75--99\,\%. These are still pilot numbers; the
+official comparison of C1 to C4 at the fixed settings is in Chapter~6.
+
+
+\section{Supplementary runs: host comparison}
+\label{app:supp-anchor}
+
+The supplementary session (Section~\ref{sec:results-supp}) repeated one
+official cell, C2 at 100/s with 100,000 units, to compare the two host pairs
+(Table~\ref{tab:supp-anchor}). On the second pair, the achieved rate was about
+5\,\% lower (95.1 against 100.6 a second), and the API p95 was nearly twice
+as long (1.4 against 0.74\,s). During the load, 14.0 orders a second completed
+against 23.5. The completion p95 was 58 against 48\,s, and the drain was 46
+against 32\,s.
+
+The host CPU was saturated on both days. Every difference is larger than the
+run-to-run range of either day, so the second pair was slower. Its numbers are
+therefore reported on their own and never combined with the official cells,
+and the comparisons in Section~\ref{sec:results-supp} are made within the
+supplementary runs only.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\input{figures/layout/tab-supp-anchor.tex}
+\caption{Event-driven design comparison across the two host pairs.}
+\label{tab:supp-anchor}
+\end{table}
+
+Each host pair ran the same cell three times. Each table cell gives the
+median and range across its three runs.
+
+\chapter{External Review}
+\label{sec:review-fixes}
+
+An external review graded the work up to the deployment strictly. Every finding below was
+confirmed in the code or the saved data before it was fixed, and each fix has
+a test that fails when the fix is removed.
+
+\textbf{State regression.} The start and completion consumers use
+separate database contexts, so a late ``processing started'' event could
+write \texttt{Processing} over a \texttt{Completed} order. The order's
+state is now an optimistic-concurrency token: the late write matches no
+row, and the event is decided again from a fresh read and acknowledged as
+stale. A unit test runs the completion between the start event's read
+and its save, both with Entity Framework's exception and with the one ABP
+raises.
+
+\textbf{Hidden backlog and the in-flight bound.} No consumer limited
+its unacknowledged messages, so the queue bound did not cover the
+Worker's backlog, and the backlog measure missed it. Every consumer now
+has a prefetch of 20 (peak unacknowledged 252 before, 20 after), the
+measure counts all queued work, and the in-flight bound keeps the backlog
+small (Table~\ref{tab:overload-local-ec2}).
+
+\textbf{Measurement.} The extractor now selects a run's orders by
+their own Idempotency-Keys (773, where the time window found 771), keeps
+one interval row per order when reconciliation re-publishes, stops on any
+SQL error instead of reading it as 0, and counts recovery only in windows
+without refusals and with accepted throughput. Publish times are taken
+when a message is sent, which removed the negative publish-to-decision
+intervals. Negative controls ran the previous extractor on the same
+inputs, as recorded in the extractor's negative control log.
+
+\textbf{Throughput limits.} Each Outbox publisher slept 2\,s after
+every batch of 50, capping it below 25 events/s, and opened a channel,
+checked the routing and saved the row once per message. It now starts
+the next full batch at once and sends a batch on one channel, checking
+the routing once per event type and awaiting the confirms together; each
+message still needs its own confirm. 300 queued rows drained in 1.3\,s
+(at least 230 events/s); the old loop needed at least 10\,s, and the
+per-message channel alone 8.1\,s. The Process Worker handled one order at
+a time (about 3.7 orders/s); \texttt{Processing:MaxConcurrency} now lets
+several orders wait out the delay together. Its default stays 1, so
+earlier results keep their meaning, and a higher value is an experiment
+parameter.
+
+\textbf{Reconciliation} also recovers orders stuck in
+\texttt{Confirmed} or \texttt{Processing}
+(Section~\ref{sec:reconciliation}; the failure model is in
+Section~\ref{sec:failure-model}).
+
+\textbf{Wording.} Order submissions are reported apart from status
+polls; the report no longer says a retry is never refused (Nginx can
+answer 429 first), that every consumer has an Inbox (the stateless
+Worker relies on Order Service's), or that the validator cannot report a
+false pass.
+
+\paragraph{Second pass.} The review disposition records the second check of
+each finding.
+
+Both Outbox publishers claim their batch with
+\texttt{FOR UPDATE SKIP LOCKED} inside a transaction. Before, every
+Inventory replica read the same oldest rows and published them: with two
+replicas the broker received 800 messages for 400 rows. Now 2 or 4
+replicas publish each row exactly once (TP-L05, checked by the replica
+verifier), so C4 measures scaling rather than duplication.
+
+The state race is also tested on PostgreSQL, with two connections
+held at a barrier: both save orders, duplicate starts and conflicting
+stock results. Four of the six cases fail when the concurrency token is
+removed.
+
+A crash between the Redis reservation and the PostgreSQL save is now
+injected (TP-M01 case 1b). The restarted consumer gets \texttt{DUPLICATE}
+and writes the missing result with no second deduction; a control that
+erases Redis's record of the order deducts twice and fails.
+
+On EC2 the Worker listened only on its own loopback (its
+\texttt{Urls} setting overrode the container's), so its metrics were never
+scraped there; the Compose file now overrides it. The queue policy and the
+collector work through \texttt{docker exec} with no published management
+port and no password on the command line. All three were checked on EC2
+in the overload rerun after the review (Section~\ref{sec:ec2-deployment}).
+
+The extractor judges recovery latency on accepted responses only,
+needs submissions in every second of the window, never reads a missing
+backlog series as 0, and exits 2 with every database-derived value
+\texttt{unavailable} when a query fails after the first probe.
+
+Verifiers that switch reconciliation off now use
+\texttt{Reconciliation:Enabled}; the earlier one-hour timeout still
+re-sent orders left over from earlier runs in the shared test database.
+
+\sloppy\paragraph{First local pilot.} C1 and C2 were offered the same steady load
+on the development PC, one after the other on the same processes, with no
+load-shedding limit and the Worker running 32 orders at a time.
+The C1 and C2 pilot runner saved the raw data from both rates. The validator
+passed all four runs. At 50 requests/s both kept up: C1 answered in
+17/84\,ms (p50/p95) with the decision, C2 accepted in 25/43\,ms and Inventory
+decided about 1.8\,s later. At 200 requests/s C1 still decided about 161
+orders/s but answered in about 1.1\,s (JMeter's threads then offered it only
+160/s), while C2 accepted all 202 requests/s with a p95 under 61\,ms but its one
+Inventory consumer, which handles one message at a time, decided only about
+71/s, so decisions fell a minute behind. This single-machine, one-run result
+is preliminary; it names the bottleneck that C4 and the Week~13 EC2 pilot
+must measure.\par
+
+Open at the time of the review: every limit was a pre-pilot value, and each
+overload number was a single run. The Week~13 pilot then calibrated and locked
+the limits (Appendix~\ref{app:pilot}). The raw data from the first EC2 run
+remains lost. The rerun on the reviewed code replaces it.
+
+\chapter{Freeze Manifest}
+\label{app:freeze}
+% ============================================================
+
+The official runs use the values fixed in \nolinkurl{docs/week14-freeze.md},
+which also records the frozen source commit and the SHA-256 hash of each
+Terraform file. \nolinkurl{scripts/verify-freeze.ps1} checks every value against
+its source file (TP-X09, freeze check log). The manifest was frozen again
+after the validator gained check~7 and the
+extractor began summing gauges across replicas. This left the services,
+the infrastructure and every value below unchanged. The owner then
+closed the freeze before the Process Worker fix. The frozen code uses
+the annotated tag \texttt{w14-official}, and
+\nolinkurl{scripts/verify-freeze.ps1} now checks the manifest against that tagged
+tree and checks that the official and supplementary runs' commits are
+byte-identical to it on every run path. The tagged-freeze records document
+this check. Table~\ref{tab:app-freeze} repeats the values that define the
+experiment. Section~\ref{sec:locked} explains how they were chosen.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule
+\rowcolor{gray!15} \textbf{ITEM} & \textbf{VALUE} \\
+\midrule
+Backend host & EC2 \texttt{m7i-flex.large} (2 vCPU), \texttt{ap-southeast-2a} \\
+JMeter host & EC2 \texttt{c7i-flex.large}, same subnet \\
+Operating system & latest Amazon Linux 2023 at apply time (not pinned) \\
+Terraform, AWS provider & Terraform \(\geq\) 1.9.0; \texttt{hashicorp/aws} 5.100.0 \\
+.NET & SDK 10.0.300; runtime image \texttt{aspnet:10.0.8} \\
+Infrastructure images & \texttt{postgres:16.14}, \texttt{redis:7.4.7},
+  \texttt{rabbitmq:3.13.7-management}, \texttt{nginx:1.31.3} \\
+JMeter & 5.6.3, \nolinkurl{tests/jmeter/workload.jmx} in open-loop mode \\
+\midrule
+Configurations & C1, C2, C3, C4; C4 at 1, 2 and 4 Inventory replicas \\
+Load levels & 50, 100 and 200/s for all; 400/s for C3 and C4 \\
+Run length, repeats & 60\,s of load, 3 repeats per cell \\
+Product and stock & one hot product, 100,000 units, reset, seeded and warmed
+  up before every run \\
+Random seeds & none: every key is a fresh UUID, pacing is deterministic \\
+\midrule
+Process Worker & 200\,ms per order, concurrency 20, prefetch 20 \\
+Gateway limit (C3, C4) & 200 requests/s, burst 100 \\
+Admission & 64 concurrent new orders; Outbox backlog 2000 \\
+Queue bound (C3, C4) & 1000 messages, \texttt{reject-publish} \\
+Consumer concurrency & Order Service 4; Inventory Service 1 \\
+Retries & 4 attempts at 1, 2 and 4\,s; delayed requeue 2, 4 and 8\,s \\
+Reconciliation & stuck after 120\,s, polled every 30\,s, 3 attempts \\
+PostgreSQL connections & 200 \\
+\bottomrule
+\end{tabular}
+\caption{Main values fixed for the official runs.}
+\label{tab:app-freeze}
+\end{table}
+
+The full manifest also lists the metric definitions and the source file
+for each value.
+
+% ============================================================
+\chapter{Run Commands}
+\label{app:commands}
+% ============================================================
+
+The repository is \url{https://github.com/VuTanMinh/flash-sale-microservices};
+its README names the branch to check out. All commands run from the
+repository root in Windows PowerShell 5.1. The
+prerequisites and the full procedure are in \nolinkurl{docs/reproduction.md}
+(local) and \nolinkurl{docs/deployment.md} (EC2).
+
+\paragraph{Build and unit tests.} The first command builds the solution, and the second runs the Order Service unit tests.
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+dotnet build src/FlashSale.OrderService.slnx --no-incremental
+dotnet test tests/FlashSale.OrderService.Tests
+\end{Verbatim}
+
+\paragraph{Verifier database and one verifier.} Each verifier prints
+\texttt{PASS} or \texttt{FAIL} lines and exits 1 on any failure.
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+powershell -File .\scripts\verify-environment.ps1 -Mode Fresh -Keep
+powershell -File .\scripts\verify-delivery.ps1 -Container verify-env-pg -DbPort 55432
+\end{Verbatim}
+
+\paragraph{Freeze check.} Run the freeze verifier to check the manifest against the frozen configuration.
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+powershell -File .\scripts\verify-freeze.ps1
+\end{Verbatim}
+
+\paragraph{EC2 hosts (owner only; creates paid resources).} Initialise Terraform and apply the configuration to create the hosts. Destroy them after the session.
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+cd infra/terraform
+terraform init
+terraform apply "-var-file=terraform.tfvars"
+terraform destroy "-var-file=terraform.tfvars"
+\end{Verbatim}
+
+\paragraph{The official matrix.} Run from the PC; it drives both hosts over
+AWS Systems Manager Run Command and writes one manifest per run.
+The 400/s cells are a second call with \texttt{-Configs C3,C4 -Rates 400}.
+The official runs used one call per run, in repeat-major order, as
+described in \nolinkurl{docs/week14-official-runs.md}; the owner's AWS steps are
+\nolinkurl{docs/week14-manual-steps.md}.
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+powershell -File .\scripts\run-matrix.ps1 -Transport Ssm -BackendInstance <backend-id> -JMeterInstance <jmeter-id> -BackendHost <backend-private-ip> -OutDir <local-folder>
+\end{Verbatim}
+
+\paragraph{Correctness of one run.} \texttt{run-matrix.ps1} calls this after
+every run. By hand it checks the local Compose stack; the container names
+are parameters.
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+powershell -File .\scripts\validate-correctness.ps1 -Config C2 -ProductId flash-product-1 -InitialStock 100000
+\end{Verbatim}
+
+\paragraph{Report.} From the report directory, compile the LaTeX source to PDF.
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+cd report
+latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
+\end{Verbatim}
+
+% ============================================================
+\chapter{Evidence Index}
+\label{app:evidence}
+% ============================================================
+
+The submitted source package includes all logs and raw data, including the
+Week~3 baseline results. Records use the run's UTC time to preserve earlier
+results. The package's evidence index maps every
+requirement in the brief to its test cases, status and logs. The test plan
+lists each case's records. Table~\ref{tab:app-evidence} identifies the records
+that support the claims in the experiment chapters.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\textwidth}l>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+\rowcolor{gray!15} \textbf{CLAIM} & \textbf{CASE} & \textbf{EVIDENCE} \\
+\midrule
+Pilot of C1 to C4 on EC2 & TP-X01 & Pilot log and per-run results \\
+Slowdown cause & --- & Slowdown diagnosis log \\
+Consumer concurrency is safe & TP-X08 & Consumer concurrency run records \\
+EC2 confirmation of the fix & TP-X07 & EC2 confirmation run records \\
+Workload profiles & TP-X04 & EC2 stack log (first run) \\
+Open-loop load mode & TP-X05 & EC2 stack log (second run) \\
+Matrix runner and queue-bound gate & TP-X06 & EC2 matrix verification log \\
+Freeze manifest matches the repository (first freeze) & TP-X09 &
+  Freeze check log and its negative control \\
+Manifest frozen again after validator and extractor updates & TP-X09 &
+  Freeze check log and its negative control \\
+Freeze closed, official code tagged \texttt{w14-official} & TP-X09 &
+  Tagged-freeze verification records \\
+Validator run filter (check 0b) & TP-X10 & Validator run filter log \\
+Status history (check 7), missing parameters & TP-X11 &
+  Validator log and its negative control \\
+Extractor sums gauges across replicas & TP-X12 &
+  Extraction log and its negative control \\
+Official runs: 66 of 66 pass & TP-X02 &
+  Official run bundles, manifests and summary log \\
+README reproduction from a GitHub clone & TP-X03 &
+  Reproduction records and summary log \\
+Supplementary EC2 runs (not pooled) & TP-X13 &
+  Supplementary run records and summary log \\
+Post-freeze Worker back-pressure A/B & TP-X14 &
+  Back-pressure run records and their documentation \\
+\bottomrule
+\end{tabular}
+\caption{Evidence for the Deployment and Evaluation chapter.}
+\label{tab:app-evidence}
+\end{table}
+
+The official run bundles include each run's manifest, raw JTL, collector
+samples, validator log and extraction. The database dumps stayed on the
+backend because each run was extracted before the next reset.
