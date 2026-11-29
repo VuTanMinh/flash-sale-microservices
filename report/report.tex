@@ -18,16 +18,21 @@
 % Body text 13 pt Times, as the faculty template (Template English.doc) requires.
 \usepackage[fontsize=13pt]{scrextend}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T5,T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{newtxtext,newtxmath}
-\newcommand{\vietnamesetext}[1]{{\fontencoding{T5}\fontfamily{ptm}\selectfont #1}}
+\usepackage{amsmath}
+\usepackage{newtxmath}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Latin Modern Mono}[Scale=1.0]
+\newcommand{\vietnamesetext}[1]{#1}
 
-\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[a4paper,left=2.54cm,right=1.78cm,top=1.5cm,bottom=1.8cm,footskip=0.53cm]{geometry}
 \usepackage{setspace}
-\onehalfspacing
+\setstretch{1.443}
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\fontsize{12}{14}\selectfont\thepage}}
 \pagestyle{plain}
+\hyphenation{Table Tables Figure Figures Section Sections Appendix}
+\renewenvironment{titlepage}{\clearpage\thispagestyle{plain}}{\clearpage}
 % Template paragraphs: justified, 1.27 cm first-line indent.
 \setlength{\parindent}{1.27cm}
 
@@ -69,12 +74,12 @@
 % Unnumbered chapter headings (Acknowledgment, Abstract, Contents, the lists, References) use the same
 % 16 pt bold as the chapter titles; the class default would be about 32 pt.
 \def\@makeschapterhead#1{%
-  \vspace*{50\p@}%
-  {\parindent\z@ \raggedright \normalfont \bfseries
+  \vspace*{0\p@}%
+  {\parindent\z@ \centering \normalfont \bfseries
     \fontsize{16}{20}\selectfont
     \interlinepenalty\@M
-    #1\par\nobreak
-    \vskip 40\p@
+    \MakeUppercase{#1}\par\nobreak
+    \vskip 22\p@
   }}
 \renewcommand{\section}{\@startsection{section}{1}{\z@}%
   {-3.5ex \@plus -1ex \@minus -.2ex}%
@@ -86,7 +91,7 @@
   {\normalfont\fontsize{14}{18}\selectfont\bfseries}}
 \makeatother
 
-\fvset{fontfamily=tt,fontsize=\footnotesize,backgroundcolor=gray!8,backgroundcolorpadding=3pt}
+\fvset{fontfamily=tt,fontsize=\footnotesize,backgroundcolor=gray!8,backgroundcolorpadding=3pt,samepage=true,baselinestretch=1.1}
 
 % Keep long evidence paths breakable at punctuation and within UTC stamps.
 \Urlmuskip=0mu plus 1mu\relax
@@ -157,13 +162,13 @@ the test plan.]}}
   \vspace{1.2cm}
   \includegraphics[width=4.2cm]{figures/tdtu-logo.png}\par
   \vspace{1.0cm}
-  {\fontsize{14}{17}\selectfont\bfseries \vietnamesetext{VŨ TẤN MINH} (523V0012)\\ \vietnamesetext{VŨ ĐÌNH KIỆT} (523V0011)\par}
+  {\fontsize{14}{17}\selectfont\bfseries VŨ TẤN MINH -- 523V0012\\ VŨ ĐÌNH KIỆT -- 523V0011\par}
   \vspace{1.0cm}
   {\fontsize{22}{27}\selectfont\bfseries \MakeUppercase{\projecttitleen}\par}
   \vspace{0.9cm}
   {\fontsize{20}{24}\selectfont\bfseries \projectlabel\\[2pt] SOFTWARE ENGINEERING\par}
   \vspace{0.9cm}
-  {\fontsize{14}{17}\selectfont Supervisor\\[4pt] \textbf{MSc.~Mai \vietnamesetext{Văn Mạnh}}\par}
+  {\fontsize{14}{17}\selectfont Advised by\\[4pt] \textbf{MSc.~MAI VĂN MẠNH}\par}
   \vfill
   {\fontsize{14}{17}\selectfont\bfseries HO CHI MINH CITY, YEAR 2026\par}
 \end{titlepage}
@@ -171,7 +176,6 @@ the test plan.]}}
 % Front matter in the order of the faculty template: acknowledgment,
 % certification, declaration, abstract, contents and lists, numbered i, ii, ...
 \clearpage
-\pagenumbering{roman}
 \hypersetup{pageanchor=true}
 
 \chapter*{Acknowledgment}
@@ -187,19 +191,26 @@ built on, and our classmates and friends for their discussions and help.
 
 Finally, we are grateful to our families for their patience and encouragement.
 
-\chapter*{Certification}
+\vspace{2em}
+\noindent\hfill\begin{minipage}{0.56\textwidth}\centering\itshape
+Ho Chi Minh City, day \makebox[2em]{\dotfill} month \makebox[2em]{\dotfill} year 2026\\
+Authors\\
+(Signature and full name)\\[4em]
+\upshape Vũ Tấn Minh\qquad Vũ Đình Kiệt
+\end{minipage}
+
+\clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{Certification}
+\noindent
+This IT project was carried out at Ton Duc Thang University.\\[0.5em]
+Advisor: \makebox[0.62\textwidth]{\dotfill}\\[0.6em]
+\makebox[0.8\textwidth]{\dotfill}\\
+\textit{(Title, full name and signature)}\\[2em]
 
-This IT project was carried out at \textbf{Ton Duc Thang University}.\\[0.5em]
-\textbf{Advisor: MSc.~Mai \vietnamesetext{Văn Mạnh}}\\[3em]
-\makebox[0.6\textwidth]{\dotfill}\\
-\textit{(Title, full name and signature)}\\[3em]
+\noindent This IT project was defended at the Undergraduate Thesis Examination Committee held at Ton Duc Thang University on \makebox[2.5em]{\dotfill}\,/\,\makebox[2.5em]{\dotfill}\,/\,\makebox[4em]{\dotfill}.\\[2em]
 
-The defense took place before the Examination Committee at Ton Duc Thang
-University on \makebox[2.5em]{\dotfill}\,/\,\makebox[2.5em]{\dotfill}\,/\,\makebox[4em]{\dotfill}.\\[3em]
-
-Confirmation of the Chairman of the Examination Committee and the Dean of the
-Faculty after receiving the revised report (if any).\\[3em]
+\noindent Confirmation of the Chairman of the Undergraduate Thesis Examination Committee and the Dean of the faculty after receiving the modified IT project report (if any).\\[3em]
 
 \noindent
 \begin{minipage}[t]{0.48\textwidth}
@@ -213,53 +224,47 @@ Faculty after receiving the revised report (if any).\\[3em]
   \dotfill
 \end{minipage}
 
-\chapter*{Declaration}
-\addcontentsline{toc}{chapter}{Declaration}
+\chapter*{Declaration of Authorship}
+\addcontentsline{toc}{chapter}{Declaration of Authorship}
 
-We hereby declare that this IT project was carried out by us under the
-guidance and supervision of \textbf{MSc.~Mai \vietnamesetext{Văn Mạnh}}, and that the work and
-the results contained in it are original and have not been submitted anywhere
-for any previous purpose. The experimental data and figures in this report
-come from our own implementation and measurements; material, data and comments
-from other authors and organizations are acknowledged and explicitly cited in
-the References.
+We hereby declare that this IT project was carried out by us under the guidance and supervision of MSc.~Mai Văn Mạnh; and that the work and the results contained in it are original and have not been submitted anywhere for any previous purposes. The data and figures presented in this IT project are for analysis, comments, and evaluations from various resources by our own work and have been duly acknowledged in the reference part.
 
-We take full responsibility for any fraud detected in this IT project. Ton Duc
-Thang University is not responsible for any copyright infringement caused by
-our work (if any).
+In addition, other comments, reviews and data used by other authors, and organizations have been acknowledged, and explicitly cited.
+
+\textbf{We will take full responsibility for any fraud detected in our IT project.} Ton Duc Thang University is unrelated to any copyright infringement caused on our work (if any).
 
 \vspace{3em}
 \begin{flushright}
   Ho Chi Minh City, \hspace{1.5em} day \hspace{2em} month \hspace{2em} year 2026\\[1.5em]
-  \textbf{Authors}\\
+  \textit{Authors}\\
   \textit{(Signature and full name)}\\[5em]
   \vietnamesetext{Vũ Tấn Minh} \hspace{4em} \vietnamesetext{Vũ Đình Kiệt}
 \end{flushright}
 
-\chapter*{Abstract}
+\chapter*{\projecttitleen\\[2pt]Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 % The guideline limits the abstract to one A4 page.
 \vspace*{-24pt}
 
-Flash sales put many buyers in competition for a small, fixed stock within a
-few seconds. An order backend must then never sell the same unit twice, must
+Flash sales put many buyers in competition for a small, fixed stock in
+seconds. An order backend must never sell the same unit twice, must
 not lose an order it has already accepted, and must stay in control when
 requests arrive faster than it can process them. This project designs, builds
 and evaluates an event-driven microservices backend for flash-sale order
-processing and compares it with a conventional synchronous design built on a
+processing and compares it with a synchronous design on a
 single PostgreSQL database.
 
 The system is written in .NET with the ABP framework and consists of an Order
 Service, an Inventory Service and a Process Worker that communicate through
-the RabbitMQ message broker. An accepted order is stored together
+RabbitMQ. An accepted order is stored together
 with its outgoing event using the Transactional Outbox pattern, so that it
 cannot be lost between the database and the broker. Stock is
 reserved atomically in Redis by a single Lua script, duplicate messages are
 recognised and ignored, and bounded retries, dead-letter queues and a
-reconciliation job make sure that every accepted order reaches a final state
+reconciliation job make sure every accepted order reaches a final state
 or is reported as stuck.
 When traffic exceeds capacity, an Nginx gateway and admission control in the
-Order Service refuse the excess early instead of letting work pile up. The
+Order Service refuse the excess early. The
 services run in Docker containers on an AWS EC2 server created with Terraform,
 are load-tested with Apache JMeter from a separate machine, are monitored with
 Prometheus and Grafana, and are built and tested on every change by a GitHub
@@ -285,7 +290,6 @@ raw speed.
 
 % The main text is numbered from 1, as in the faculty template.
 \clearpage
-\pagenumbering{arabic}
 
 % ============================================================
 
@@ -738,7 +742,7 @@ The services' \texttt{RabbitMqOptions.cs} files name the exchanges and queues.
 \texttt{x-dead-letter-exchange} on their input queues.
 Figure~\ref{fig:tech-rabbitmq} shows the publishers, the main queue bindings
 and where terminal failures are dead-lettered.
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics{figures/diagrams/rabbitmq-topology.pdf}
   \caption{RabbitMQ exchanges, queues and dead-lettering in this system.}
@@ -989,7 +993,7 @@ use the codes in Table~\ref{tab:design-codes}.
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \caption{The five designs and the codes used in tables and figures.}
 \label{tab:design-codes}
 \begin{adjustbox}{max width=\linewidth}
@@ -1182,7 +1186,7 @@ concurrent load and what the operator needs to measure and reproduce.
     run-to-run variation, not only averages.
 \end{itemize}
 
-\section{Use Case Diagram}
+\section{Use Case Diagrams and Other UML Diagrams}
 
 Figure~\ref{fig:use-cases} relates the actors to the order and experiment
 operations. The buyer places an order, retries it with the same
@@ -1267,7 +1271,7 @@ operator uses changes in these measures to identify pressure during a
 run. If a scrape fails or a panel has missing data, the operator checks
 target health in Prometheus before interpreting the affected panel.
 
-\section{Requirements Traceability}
+\section{Additional Content: Requirements Traceability}
 \label{sec:req-trace}
 
 Tables~\ref{tab:req-trace} and~\ref{tab:req-trace-nfr} link each requirement to the design or implementation that
@@ -1276,9 +1280,9 @@ test or check. Together, these links connect the user needs to evidence
 from the implementations and experiments. Table~\ref{tab:req-trace} covers the
 fourteen functional requirements of Section~\ref{sec:functional-req}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\small
+\footnotesize
 \caption{Design and verification references for the functional requirements.}
 \label{tab:req-trace}
 \begin{adjustbox}{max width=\linewidth}
@@ -1310,7 +1314,7 @@ requirements of Section~\ref{sec:nonfunctional-req}.
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \caption{Design and verification references for the non-functional requirements.}
 \label{tab:req-trace-nfr}
 \begin{adjustbox}{max width=\linewidth}
@@ -1632,7 +1636,7 @@ property is missing. Inventory Service has its own \texttt{OutboxEvent} and
 \texttt{ProcessedMessage} classes in its own schema; the two services share no
 entity classes, only the event contracts.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics{figures/diagrams/class-order-service.pdf}
   \caption{Order Service domain classes.}
@@ -1667,15 +1671,24 @@ part in any test or measurement. A small Node.js server (\texttt{serve.mjs})
 serves the page and forwards \texttt{/api/*} to the Nginx gateway, so the page
 uses exactly the API that JMeter uses.
 
-In \emph{Live API} mode (Figure~\ref{fig:ui-live}) the Buy button sends one
-\texttt{POST /api/orders} with an \texttt{Idempotency-Key} and then polls
-\texttt{GET /api/orders/\{id\}} once a second until the order is
-\texttt{Completed} or \texttt{Rejected}. The page shows each state with its time
-since acceptance and the state history read from the database. A 429 or a 503
-with \texttt{Retry-After} makes it wait and retry with the same key, and a
-second press with the same key returns the original order. An order for a
-sold-out product is accepted and then \texttt{Rejected}
-(Figure~\ref{fig:ui-rejected}).
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/ui/02-live-panel.png}
+  \caption{Live API view of a completed order.}
+  \label{fig:ui-live}
+\end{figure}
+
+\paragraph{User flow.} A shopper's path in \emph{Live API} mode
+(Figure~\ref{fig:ui-live}) has four steps. First, the shopper presses Buy;
+the page creates an \texttt{Idempotency-Key} and sends one
+\texttt{POST /api/orders}. Second, if the gateway or the service refuses
+with 429 or 503 and \texttt{Retry-After}, the page waits and sends the same
+request with the same key, so a second press never makes a second order.
+Third, once the order is accepted, the page polls
+\texttt{GET /api/orders/\{id\}} once a second and shows each state with its
+time since acceptance and the state history read from the database. Fourth,
+the flow ends at \texttt{Completed} or, for a sold-out product, at
+\texttt{Rejected} (Figure~\ref{fig:ui-rejected}).
 
 In \emph{Simulation} mode (Figure~\ref{fig:ui-sim}) the page models a crowd in
 the browser, for the scenarios that need many shoppers: a normal sale, heavy
@@ -1683,13 +1696,6 @@ traffic, an instant sell-out and a sale that is not open yet. It uses
 illustrative numbers from the project, such as the local pilot's stock-decision
 rate, and does not reproduce the EC2 results; it also takes over when the live
 API cannot be reached.
-
-\begin{figure}[tbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{figures/ui/02-live-panel.png}
-  \caption{Live API view of a completed order.}
-  \label{fig:ui-live}
-\end{figure}
 
 The live view shows one real order on the local stack; the figure shows the
 page's ``Behind the Buy button'' panel. The first attempt returned HTTP 201
@@ -1762,7 +1768,7 @@ Table~\ref{tab:api-contract} lists the documented responses of each endpoint.
 \centering
 \caption{HTTP responses of the order endpoints.}
 \label{tab:api-contract}
-\small
+\footnotesize
 \begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{7.2cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{ENDPOINT} & \textbf{STATUS} & \textbf{MEANING} \\
@@ -1801,11 +1807,11 @@ Table~\ref{tab:event-contract} lists each event with its publisher, its consumer
 \centering
 \caption{Events, their publishers and consumers, and the order transitions.}
 \label{tab:event-contract}
-\small
+\footnotesize
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
 \toprule
-\rowcolor{gray!15} \textbf{EVENT} & \textbf{PUBLISHER} & \textbf{CONSUMER(s)} & \textbf{TRANSITION} \\
+\rowcolor{gray!15} \textbf{EVENT} & \textbf{PUBLISHER} & \textbf{CONSUMERS} & \textbf{TRANSITION} \\
 \midrule
 \texttt{OrderPlacedEto} & Order Service (Outbox) & Inventory Service & new $\to$ \texttt{PendingStock} \\
 \texttt{StockReservedEto} & Inventory Service (Outbox) & Order Service, Process Worker & \texttt{PendingStock} $\to$ \texttt{Confirmed} \\
@@ -1849,7 +1855,7 @@ alignment check compares the transition table with
 \texttt{Order.LegalTransitions}. The implementation and its verification are
 described in Section~\ref{sec:week11}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics{figures/diagrams/state-machine.pdf}
   \caption{Adopted six-state order model.}
@@ -2079,13 +2085,41 @@ as command parameters. The asynchronous order API accepts a JSON body and
 returns JSON order data. The controller checks for a non-blank product and
 \texttt{Idempotency-Key} and requires quantity one.
 
+\paragraph{Attack mitigation.} No request value is placed into SQL text. Both
+services write through EF Core, which sends values as parameters; the two
+Outbox queries pass the batch size as parameter \texttt{\{0\}} of
+\texttt{FromSqlRaw}, and the synchronous baseline binds the product ID as
+\texttt{@p}, so SQL injection has no entry point. The order API accepts and
+returns JSON only and renders no HTML. The gateway answers 404 for every path
+except the order routes and its health check, so the ABP pages hosted by Order
+Service are not reachable through it, and the demonstration page inserts
+response values as text through React rather than writing HTML from them.
+This leaves no cross-site scripting path through the API. The order endpoints
+do not require a signed-in user: they read no cookie, session or token. A forged
+cross-site request therefore gains nothing that a direct request would not
+have, and CSRF protection is not needed for these routes; it would become
+necessary together with authentication.
+
+\paragraph{Data encryption.} The system stores no personal or payment data.
+An order records its product, quantity, idempotency key, correlation ID,
+state and timestamps. Clients reach the gateway over plain HTTP in both
+environments (port 8080 locally, port 80 on EC2). Behind the gateway, local Compose uses HTTPS to Order
+Service and the EC2 stack uses HTTP inside the host. On EC2, the root volumes
+that hold the database, broker and Redis data are encrypted by the cloud
+provider; the application encrypts no column itself. A deployment that
+handled customer or payment data would need TLS at the gateway and
+encryption of those fields. This is a limitation of the study, not a
+property of the system.
+
 The checked-in \texttt{appsettings.json} uses development credential and
 passphrase values that environment variables can override. Order Service
 reads the OpenIddict certificate passphrase from
 \texttt{AuthServer:CertificatePassPhrase}. ABP supplies identity and
 authorization middleware and the OpenIddict configuration, but the official
 experiments did not use authentication. Authentication, authorization,
-payment and multi-tenancy are outside the project scope.
+payment and multi-tenancy are outside the project scope. Access in the
+tested system is therefore controlled by route, at the gateway, and by
+database account, per service, not by user identity.
 
 \section{Performance and Scalability Design}
 
@@ -2115,6 +2149,25 @@ per-service dead-letter queues. Reconciliation checks stalled orders and
 reissues work within a fixed attempt limit before alerting. The design uses
 single instances of PostgreSQL, Redis and RabbitMQ. Cluster failover and host
 loss fall outside the tested model (Section~\ref{sec:failure-model}).
+
+\paragraph{Scaling, caching and availability.} The tested scaling is
+horizontal within one host. The replica design runs one, two or four
+Inventory Service containers, which take deliveries from the same queue;
+RabbitMQ spreads deliveries among them, and each holds at most 20
+unacknowledged messages. This is the only load balancing in the system:
+Nginx forwards to a single Order Service, and no HTTP load balancer is used.
+Vertical scaling is available through the backend instance-type setting of
+the infrastructure code, but every official run used the same
+\texttt{m7i-flex.large} host, so the effect of a larger host was not
+measured. Redis holds each sale's stock counter in memory, set by the
+warm-up script in the same step that opens the sale, so the hot stock decision does not
+touch PostgreSQL. HTTP responses are not cached, because an order's state
+changes until it is final. The tested deployment has no redundancy.
+PostgreSQL, Redis, RabbitMQ and each service run as single containers on one
+host, and losing that host stops the sale. A highly available version would
+need, at least, a standby database with failover, a replicated broker, a
+Redis replica, and two or more instances of each service on separate hosts
+behind a load balancer. That design was not built or tested.
 
 \subsection{Design Rationale}
 Under the same correctness invariants, the project compares the synchronous
@@ -2168,11 +2221,11 @@ Table~\ref{tab:supported-failures} lists the failures the design handles, how it
 where that handling is verified. ``Designed'' means the mechanism exists in
 code but has no saved verification yet; it is not a claim that it works.
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Failures the design handles and where each is verified.}
 \label{tab:supported-failures}
-\small\setstretch{1.1}
+\footnotesize\setstretch{1.1}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{FAILURE} & \textbf{HANDLING} & \textbf{VERIFICATION} \\
@@ -2242,7 +2295,7 @@ Table~\ref{tab:compose-services} lists the containers, their pinned images and t
 \centering
 \caption{Local Compose services, their images and host ports.}
 \label{tab:compose-services}
-\small
+\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SERVICE} & \textbf{IMAGE} & \textbf{HOST PORTS} \\
@@ -2279,7 +2332,7 @@ Table~\ref{tab:toolchain} lists the tools and what each is used for.
 \centering
 \caption{Development tools and their use.}
 \label{tab:toolchain}
-\small
+\footnotesize
 \begin{tabular}{@{}ll@{}}
 \toprule
 \rowcolor{gray!15} \textbf{TOOL} & \textbf{USE} \\
@@ -2454,7 +2507,7 @@ Table~\ref{tab:c1-concurrency} gives the result of each scenario.
 \centering
 \caption{Synchronous baseline under demand below, at and above stock.}
 \label{tab:c1-concurrency}
-\small
+\footnotesize
 \setlength{\tabcolsep}{3.4pt}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lrrrrrl@{}}
@@ -2544,7 +2597,7 @@ Table~\ref{tab:order-api} summarises them.
 \centering
 \caption{Responses of the asynchronous order API.}
 \label{tab:order-api}
-\small
+\footnotesize
 \begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{7.4cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{REQUEST} & \textbf{STATUS} & \textbf{MEANING} \\
@@ -2649,7 +2702,7 @@ Table~\ref{tab:order-tests} lists them.
 \centering
 \caption{Expected behaviours checked by the Order Service tests.}
 \label{tab:order-tests}
-\small
+\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.6cm}l@{}}
 \toprule
 \rowcolor{gray!15} \textbf{WHAT IT SHOWS} & \textbf{STATUS} \\
@@ -2795,7 +2848,7 @@ Table~\ref{tab:outbox-scenarios} compares the result of each scenario with and w
 \centering
 \caption{Publication failure scenarios with the fix and with the old code.}
 \label{tab:outbox-scenarios}
-\small
+\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SCENARIO} & \textbf{OBSERVED WITH THE FIX} & \textbf{OLD CODE} \\
@@ -2853,7 +2906,7 @@ Table~\ref{tab:redis-keys} lists the keys.
 \centering
 \caption{Redis keys used by the reservation.}
 \label{tab:redis-keys}
-\small
+\footnotesize
 \begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{6.8cm}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{KEY} & \textbf{TYPE} & \textbf{MEANING} \\
@@ -2941,7 +2994,7 @@ Table~\ref{tab:inventory-invariants} gives the counts for both workloads.
 \centering
 \caption{Reservation results of the concurrent inventory workloads.}
 \label{tab:inventory-invariants}
-\small
+\footnotesize
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}rrrr@{}}
 \toprule
@@ -3236,7 +3289,7 @@ transaction where applicable, and when it acknowledges messages.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.7cm}@{}}
 \toprule
@@ -4126,7 +4179,7 @@ definitions.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \caption{Timestamp columns for each stage of order processing.}
 \label{tab:timestamp-schema}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.6cm}}
@@ -4219,7 +4272,7 @@ and retries the publish.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \begin{tabular}{p{0.19\textwidth}p{0.25\textwidth}>{\centering\arraybackslash}p{0.17\textwidth}p{0.27\textwidth}}
 \toprule
 \rowcolor{gray!15} \textbf{LAYER} & \textbf{WHAT IS REFUSED} & \textbf{CLIENT SEES} & \textbf{COUNTED IN} \\
@@ -4588,7 +4641,7 @@ verifier checks every value against its source file (Appendix~\ref{app:freeze}).
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \caption{Values locked after the pilot and the EC2 confirmation.}
 \label{tab:locked}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
@@ -4626,7 +4679,7 @@ Each coverage profile ran once, as recorded in the workload-profile verification
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}@{}}
 \toprule
@@ -4684,7 +4737,7 @@ the destroy time where the evidence records it.
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{6.6cm}r@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SESSION} & \textbf{SERVERS UP} & \textbf{ESTIMATE (USD)} \\
@@ -4830,7 +4883,7 @@ official matrix (Section~\ref{sec:c0-c1}).
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-correctness.tex}}
 \caption{Correctness checks across the 66 official runs.}
 \label{tab:results-correctness}
@@ -4872,7 +4925,7 @@ indicate a load-generator fault. The JMeter host itself had spare capacity
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-api.tex}}
 \caption{Client latency of accepted order submissions (ms).}
 \label{tab:results-api-latency}
@@ -4923,7 +4976,7 @@ negative.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-stages.tex}}
 \caption{Event-driven design stage times per order (s).}
 \label{tab:results-stages}
@@ -4969,7 +5022,7 @@ reported rate is one-third to one-quarter of the rate calculated without that wa
 
 \begin{sidewaystable}
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/official/tab-throughput.tex}}
 \caption{Submission, completion and overload rejection by cell.}
 \label{tab:results-throughput}
@@ -5060,7 +5113,7 @@ in Section~\ref{sec:load-shedding}).
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{4pt}
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-recovery.tex}}
 \caption{Backlog and recovery at 200 and 400 submissions/s.}
@@ -5083,7 +5136,7 @@ the load.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-overload.tex}}
 \caption{Backlog and drain by cell for the three event-driven designs.}
 \label{tab:results-overload}
@@ -5097,7 +5150,7 @@ the median and range across three runs.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-reliability.tex}}
 \caption{Retries, duplicates, dead letters and reconciliation.}
 \label{tab:results-reliability}
@@ -5154,7 +5207,7 @@ the synchronous baseline 46\,\%.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-cpu.tex}}
 \caption{CPU use by component during load (\% of host).}
 \label{tab:results-cpu}
@@ -5171,7 +5224,7 @@ gives the median and range across three runs.
 
 \begin{table}[tbp]
 \centering
-\small
+\footnotesize
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-resources.tex}}
 \caption{Backend CPU, memory, database connections and Redis latency.}
 \label{tab:results-resources}
@@ -5198,7 +5251,7 @@ Each cell gives the median and range across three official runs.
 
 \begin{sidewaystable}
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \adjustbox{max width=\linewidth}{%
 \begin{tabular}{lrrrrrr}
@@ -5310,7 +5363,7 @@ API p95 (2,856\,ms versus 2,909\,ms).
 
 \begin{sidewaystable}
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-supplementary.tex}}
 \caption{Throughput, stock and latency in the supplementary runs.}
@@ -5373,7 +5426,7 @@ A/B results.
 
 \begin{sidewaystable}
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \adjustbox{max width=\linewidth}{\input{figures/layout/tab-backpressure.tex}}
 \caption{Frozen and fixed Process Worker under back-pressure.}
@@ -6116,7 +6169,7 @@ counts the cases by area.
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}lrr@{}}
 \toprule
 \rowcolor{gray!15} \textbf{AREA} & \textbf{CASES} & \textbf{PASS} & \textbf{NOT RUN} \\
@@ -6158,7 +6211,7 @@ fixed in Week 9 (TP-M02).
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \caption{Order Service test cases and their results.}
 \label{tab:trace-order}
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\linewidth}l@{}}
@@ -6186,7 +6239,7 @@ that hop is exercised by TP-L01 and TP-L04.
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \caption{Test cases behind the supported failure model.}
 \label{tab:trace-failure-model}
 \begin{adjustbox}{max width=\linewidth}
@@ -7041,7 +7094,7 @@ supplementary runs only.
 
 \begin{table}[H]
 \centering
-\small
+\footnotesize
 \input{figures/layout/tab-supp-anchor.tex}
 \caption{Event-driven design comparison across the two host pairs.}
 \label{tab:supp-anchor}
@@ -7409,7 +7462,7 @@ backend because each run was extracted before the next reset.
 
 Each diagram below is drawn from the code path and test case described in the accompanying text, in the style of Figures~\ref{fig:seq-happy}--\ref{fig:seq-processing}. Section~\ref{sec:test-scenarios} links each one from its scenario.
 
-\begin{figure}[p]
+\begin{figure}[!htbp]
   \centering
   \includegraphics{figures/diagrams/seq-fail-c0-race.pdf}
   \caption{Concurrent stock decrements in the naive baseline.}
