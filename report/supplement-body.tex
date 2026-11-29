@@ -3,23 +3,29 @@
 \chapter{Implementation Verification Detail}
 \label{app:verification}
 
-This appendix holds the verification detail that the Development and Testing chapter
+This part holds the verification detail that the Development and Testing chapter
 summarises: the verifier overview, the evidence, findings and negative
 control of the main workflow, the Process Worker and observability verifiers,
 and the first overload run.
 
 \section{Verification Summary}
 
-Figure~\ref{fig:verification-overview} summarises the runtime verifiers'
-latest results; the counts are read from the saved logs by the chart script,
-not typed in. Each verifier starts its own throwaway broker and Redis against
-a throwaway verification database, and all of them were run again on the
+Figure~\ref{fig:verification-overview} summarises each runtime verifier's
+latest stand-alone run (23 October to 5 November 2026); the counts are read
+from the saved logs by the chart script, not typed in. The full check of 25 November 2026 gave the
+same counts for all of them except the deployment checker and runtime
+accounts, which it does not run. Unless a date is given,
+a check count or measured value in the text of this part is from the latest
+committed run of that verifier, the full check of 25
+November 2026 (\texttt{tests/evidence/20261125T083042Z-full-check}). Each verifier that needs a broker, Redis or a database starts its own
+throwaway one (the offline deployment check and the static code checks need
+none), and all of them were run again on the
 final code after the review fixes. Fourteen of them also have a committed
 negative control, a run against a deliberately broken build in which they must
 fail: failure handling, workflow, runtime accounts, Process Worker,
 extraction, load shedding, delivery ordering, delivery, processing state,
 message timestamps, reconciliation, run collector, metrics and validator. The
-review fixes and how each was checked are in Appendix~\ref{sec:review-fixes}.
+review fixes and how each was checked are in Part~\ref{sec:review-fixes}.
 
 A GitHub Actions workflow builds the solution and runs the three
 unit-test projects on every push, with a PostgreSQL service container for the
@@ -30,7 +36,7 @@ PowerShell scripts that start their own containers and were run by hand.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/verification-overview.png}
-  \caption{Latest check counts by runtime verifier.}
+  \caption{Check counts in each runtime verifier's latest stand-alone run.}
   \label{fig:verification-overview}
 \end{figure}
 
@@ -76,7 +82,8 @@ delayed retry queue (2, 4, then 8\,s) and applies it once the order is
 \texttt{Confirmed} (TP-M02).
 
 \sloppy\paragraph{Evidence} (TP-W04, fresh clone).
-The 2 October 2026 fresh-clone run passed its 35 static checks. The following examples
+The 2 October 2026 fresh-clone run passed its 35 static checks (the latest run
+passes 66). The following examples
 show how it compares the diagrams with the code or configuration.
 
 \begin{itemize}
@@ -108,7 +115,8 @@ saw it.
 \textbf{An order for a product that was never warmed up.}
 \texttt{NOT\_OPEN}, then \texttt{Rejected}. No Redis key was created.
 
-At the end, every queue and every DLQ was empty (27 of 27 live checks). Only
+At the end, every queue and every DLQ was empty (27 of 27 live checks in that
+run). Only
 orderings that cause and effect guarantee are compared, because a publisher
 marks a row published only after the confirm returns. Reconstructing the
 same path from the three services' logs by \texttt{CorrelationId} is the
@@ -170,8 +178,9 @@ on a throwaway broker and Redis. It covers seven cases from the Process
 Worker documentation.
 
 \textbf{Deterministic success.} With a 500\,ms delay, 5 orders
-complete. Each Worker duration is at least 500\,ms; the measured values
-were 523--609\,ms. Each applied completion has
+complete. Each Worker duration is at least 500\,ms; in the latest run
+(\texttt{40-worker.log} of the 25 November full check) they were
+544--736\,ms. Each applied completion has
 \texttt{MessageId = OrderId}.
 
 \textbf{Replay with the same identity, a duplicate with a new
@@ -192,7 +201,8 @@ exactly once after the stock result, with
 \texttt{ConfirmedOrRejectedAt} $\le$ \texttt{CompletedAt}. A late stock
 result after completion is a no-op.
 
-The fresh-clone run passed all 51 checks. With the shutdown fix reverted,
+The fresh-clone run of 11 October 2026 passed all 51 checks (the latest run
+passes 56). With the shutdown fix reverted,
 the Worker logged 5 DLQ routings and 5 errors during shutdown, and the
 script exited 1. The dead-letter count alone was unreliable because the
 reverted Worker's rejections sometimes reached the broker after the channel
@@ -233,7 +243,8 @@ For each order it searches the three JSON logs for that one id and checks the fo
   \item the history, read by \texttt{Seq}, and the API's polling response
     agree.
 \end{itemize}
-The completed order from the fresh-clone run reads (ids shortened):
+The completed order from the fresh-clone run of 13 October 2026 reads (ids
+shortened):
 
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
 OrderService     16:33:12.38  Executing endpoint 'OrdersController.CreateOrderAsync'
@@ -265,13 +276,14 @@ Outbox row is marked published only after the confirm. In the fault
 trace, taken while \texttt{PublishedAt} still held the confirm time, the
 \texttt{OrderPlaced} row's \texttt{PublishedAt} came 1.1\,ms after
 Inventory's decision. It now holds the send time
-(Appendix~\ref{sec:review-fixes}). The script prints such a case as an anomaly
+(Part~\ref{sec:review-fixes}). The script prints such a case as an anomaly
 and does not count it as a failure, as specified in the metric dictionary.
 
 In the fault trace, both of the Worker's events arrived while the order was
 still \texttt{PendingStock}. They were requeued, and the order ended
 \texttt{Completed} with the full four-step history once the grant came back.
-The fresh-clone run passed all 28 checks. A negative control that drops the
+That run passed all 28 checks, as does the latest. A negative control that
+drops the
 \texttt{MessageId} from the Worker's \texttt{Received} line fails four checks:
 the missing Worker hop and the broken \texttt{MessageId} link, in both the
 success trace and the fault trace. The script exits 1.
@@ -410,6 +422,8 @@ plan, locally and on EC2.
 \begin{table}[tbp]
 \centering
 \footnotesize
+\caption{Local and EC2 results for the same overload plan.}
+\label{tab:overload-local-ec2}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{>{\raggedright\arraybackslash}m{3.95cm}rrrrr}
 \toprule
@@ -429,8 +443,6 @@ Recovery-phase p95 latency & 63\,ms & 55\,ms & 34\,ms & 19\,ms & 19\,ms \\
 Service restarts & 0 & 0 & 0 & 0 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Local and EC2 results for the same overload plan.}
-\label{tab:overload-local-ec2}
 \end{table}
 
 Each column is one run. The counts agree with JMeter, the Nginx log and the
@@ -448,7 +460,7 @@ requires no 1\,s gap in the window.
 
 The pilot ran on the official deployment before the values were locked; the
 Deployment and Evaluation chapter summarises it (Section~\ref{sec:pilot-summary}).
-This appendix gives the details: how the pilot ran, why two designs drained
+This part gives the details: how the pilot ran, why two designs drained
 slowly and how that was fixed, the EC2 confirmation of the fix, the pilot
 results and the comparison of the two host pairs.
 
@@ -778,9 +790,9 @@ supplementary runs only.
 \begin{table}[H]
 \centering
 \footnotesize
-\input{figures/layout/tab-supp-anchor.tex}
 \caption{Event-driven design comparison across the two host pairs.}
 \label{tab:supp-anchor}
+\input{figures/layout/tab-supp-anchor.tex}
 \end{table}
 
 Each host pair ran the same cell three times. Each table cell gives the
@@ -811,7 +823,8 @@ its unacknowledged messages, so the queue bound did not cover the
 Worker's backlog, and the backlog measure missed it. Every consumer now
 has a prefetch of 20 (peak unacknowledged 252 before, 20 after), the
 measure counts all queued work, and the in-flight bound keeps the backlog
-small (Table~\ref{tab:overload-local-ec2}).
+small (Table~\ref{tab:overload-local-ec2}). It was off in the official runs
+(Table~S4.1).
 
 \textbf{Measurement.} The extractor now selects a run's orders by
 their own Idempotency-Keys (773, where the time window found 771), keeps
@@ -898,7 +911,7 @@ must measure.\par
 
 Open at the time of the review: every limit was a pre-pilot value, and each
 overload number was a single run. The Week~13 pilot then calibrated and locked
-the limits (Appendix~\ref{app:pilot}). The raw data from the first EC2 run
+the limits (Part~\ref{app:pilot}). The raw data from the first EC2 run
 remains lost. The rerun on the reviewed code replaces it.
 
 \chapter{Freeze Manifest}
@@ -923,6 +936,8 @@ experiment. Section~\ref{sec:locked} explains how they were chosen.
 \begin{table}[H]
 \centering
 \footnotesize
+\caption{Main values fixed for the official runs.}
+\label{tab:app-freeze}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.36\textwidth}>{\raggedright\arraybackslash}m{0.58\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{ITEM} & \textbf{VALUE} \\
@@ -945,7 +960,7 @@ Random seeds & none: every key is a fresh UUID, pacing is deterministic \\
 \midrule
 Process Worker & 200\,ms per order, concurrency 20, prefetch 20 \\
 Gateway limit (C3, C4) & 200 requests/s, burst 100 \\
-Admission & 64 concurrent new orders; Outbox backlog 2000 \\
+Admission & 64 concurrent new orders; Outbox backlog 2000; unfinished orders 0 (off) \\
 Queue bound (C3, C4) & 1000 messages, \texttt{reject-publish} \\
 Consumer concurrency & Order Service 4; Inventory Service 1 \\
 Retries & 4 attempts at 1, 2 and 4\,s; delayed requeue 2, 4 and 8\,s \\
@@ -953,8 +968,6 @@ Reconciliation & stuck after 120\,s, polled every 30\,s, 3 attempts \\
 PostgreSQL connections & 200 \\
 \bottomrule
 \end{tabular}
-\caption{Main values fixed for the official runs.}
-\label{tab:app-freeze}
 \end{table}
 
 The full manifest also lists the metric definitions and the source file
@@ -1035,6 +1048,8 @@ that support the claims in the experiment chapters.
 \begin{table}[H]
 \centering
 \footnotesize
+\caption{Evidence for the Deployment and Evaluation chapter.}
+\label{tab:app-evidence}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.32\textwidth}l>{\raggedright\arraybackslash}m{0.39\textwidth}@{}}
 \toprule
 \rowcolor{gray!15} \textbf{CLAIM} & \textbf{CASE} & \textbf{EVIDENCE} \\
@@ -1067,8 +1082,6 @@ Post-freeze Worker back-pressure A/B & TP-X14 &
   Back-pressure run records and their documentation \\
 \bottomrule
 \end{tabular}
-\caption{Evidence for the Deployment and Evaluation chapter.}
-\label{tab:app-evidence}
 \end{table}
 
 The official run bundles include each run's manifest, raw JTL, collector
@@ -1231,42 +1244,71 @@ check passed, so they are whole-broker rates over all queues
 
 Each cell gives the median and range across three official runs.
 
-\begin{sidewaystable}
+\begin{table}[!htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{%
-\begin{tabular}{lrrrrrr}
-\toprule
-\rowcolor{gray!15} \textbf{CELL} & \textbf{PUBLISH MEAN} & \textbf{DELIVER MEAN} & \textbf{ACK MEAN} & \textbf{PUBLISH PEAK} & \textbf{DELIVER PEAK} & \textbf{ACK PEAK} \\
-\midrule
-C1 50/s & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
-C1 100/s & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
-C1 200/s & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
-C2 50/s & 153 (151--161) & 189 (188--201) & 189 (189--202) & 243 (225--252) & 301 (282--317) & 302 (280--311) \\
-C2 100/s & 204 (199--207) & 250 (246--266) & 250 (247--267) & 472 (428--476) & 513 (483--550) & 521 (485--577) \\
-C2 200/s & 211 (199--214) & 261 (247--262) & 261 (247--262) & 566 (458--841) & 452 (418--507) & 449 (418--507) \\
-C3 50/s & 153 (150--163) & 192 (189--203) & 192 (190--203) & 233 (231--244) & 341 (324--353) & 357 (324--361) \\
-C3 100/s & 193 (62--200) & 227 (75--237) & 227 (75--237) & 403 (378--441) & 487 (473--518) & 493 (473--517) \\
-C3 200/s & 40 (37--145) & 48 (44--173) & 48 (44--174) & 367 (343--404) & 456 (438--465) & 456 (438--467) \\
-C3 400/s & 34 (33--35) & 42 (40--42) & 42 (40--42) & 303 (293--351) & 457 (457--516) & 457 (457--516) \\
-C4, 1 cons. 50/s & 154 (146--164) & 191 (182--205) & 191 (183--204) & 243 (224--254) & 305 (282--305) & 300 (282--301) \\
-C4, 1 cons. 100/s & 64 (61--66) & 76 (71--77) & 76 (71--77) & 408 (398--473) & 509 (479--510) & 510 (485--510) \\
-C4, 1 cons. 200/s & 51 (40--138) & 61 (48--166) & 61 (48--167) & 358 (328--485) & 492 (491--533) & 497 (496--540) \\
-C4, 1 cons. 400/s & 35 (35--133) & 43 (42--164) & 43 (42--164) & 361 (323--389) & 469 (450--479) & 474 (450--479) \\
-C4, 2 cons. 50/s & 160 (154--166) & 202 (194--208) & 203 (195--209) & 277 (267--283) & 351 (346--363) & 341 (334--369) \\
-C4, 2 cons. 100/s & 198 (58--201) & 235 (68--236) & 235 (68--235) & 341 (299--375) & 454 (431--520) & 454 (436--524) \\
-C4, 2 cons. 200/s & 43 (42--149) & 49 (49--175) & 49 (49--175) & 340 (315--347) & 456 (429--483) & 462 (435--490) \\
-C4, 2 cons. 400/s & 123 (123--125) & 153 (143--162) & 153 (143--163) & 367 (327--478) & 552 (457--602) & 565 (463--602) \\
-C4, 4 cons. 50/s & 156 (149--160) & 201 (191--205) & 202 (192--205) & 252 (249--259) & 375 (313--388) & 379 (313--401) \\
-C4, 4 cons. 100/s & 57 (57--194) & 66 (65--224) & 66 (65--224) & 312 (302--344) & 444 (440--461) & 447 (444--469) \\
-C4, 4 cons. 200/s & 42 (36--42) & 49 (42--50) & 49 (42--50) & 316 (304--319) & 467 (444--469) & 473 (446--482) \\
-C4, 4 cons. 400/s & 32 (32--32) & 38 (38--39) & 39 (38--39) & 309 (295--322) & 483 (475--484) & 489 (482--491) \\
-\bottomrule
-\end{tabular}}
 \caption{RabbitMQ publish, delivery and ack rates (messages/s).}
 \label{tab:results-broker}
-\end{sidewaystable}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{gray!15} \textbf{CELL} & \textbf{PUBLISH MEAN} & \textbf{DELIVER MEAN} & \textbf{ACK MEAN} \\
+\midrule
+C1 50/s & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
+C1 100/s & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
+C1 200/s & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
+C2 50/s & 153 (151--161) & 189 (188--201) & 189 (189--202) \\
+C2 100/s & 204 (199--207) & 250 (246--266) & 250 (247--267) \\
+C2 200/s & 211 (199--214) & 261 (247--262) & 261 (247--262) \\
+C3 50/s & 153 (150--163) & 192 (189--203) & 192 (190--203) \\
+C3 100/s & 193 (62--200) & 227 (75--237) & 227 (75--237) \\
+C3 200/s & 40 (37--145) & 48 (44--173) & 48 (44--174) \\
+C3 400/s & 34 (33--35) & 42 (40--42) & 42 (40--42) \\
+C4, 1 cons. 50/s & 154 (146--164) & 191 (182--205) & 191 (183--204) \\
+C4, 1 cons. 100/s & 64 (61--66) & 76 (71--77) & 76 (71--77) \\
+C4, 1 cons. 200/s & 51 (40--138) & 61 (48--166) & 61 (48--167) \\
+C4, 1 cons. 400/s & 35 (35--133) & 43 (42--164) & 43 (42--164) \\
+C4, 2 cons. 50/s & 160 (154--166) & 202 (194--208) & 203 (195--209) \\
+C4, 2 cons. 100/s & 198 (58--201) & 235 (68--236) & 235 (68--235) \\
+C4, 2 cons. 200/s & 43 (42--149) & 49 (49--175) & 49 (49--175) \\
+C4, 2 cons. 400/s & 123 (123--125) & 153 (143--162) & 153 (143--163) \\
+C4, 4 cons. 50/s & 156 (149--160) & 201 (191--205) & 202 (192--205) \\
+C4, 4 cons. 100/s & 57 (57--194) & 66 (65--224) & 66 (65--224) \\
+C4, 4 cons. 200/s & 42 (36--42) & 49 (42--50) & 49 (42--50) \\
+C4, 4 cons. 400/s & 32 (32--32) & 38 (38--39) & 39 (38--39) \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{gray!15} \textbf{CELL} & \textbf{PUBLISH PEAK} & \textbf{DELIVER PEAK} & \textbf{ACK PEAK} \\
+\midrule
+C1 50/s & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
+C1 100/s & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
+C1 200/s & 0 (0--0) & 0 (0--0) & 0 (0--0) \\
+C2 50/s & 243 (225--252) & 301 (282--317) & 302 (280--311) \\
+C2 100/s & 472 (428--476) & 513 (483--550) & 521 (485--577) \\
+C2 200/s & 566 (458--841) & 452 (418--507) & 449 (418--507) \\
+C3 50/s & 233 (231--244) & 341 (324--353) & 357 (324--361) \\
+C3 100/s & 403 (378--441) & 487 (473--518) & 493 (473--517) \\
+C3 200/s & 367 (343--404) & 456 (438--465) & 456 (438--467) \\
+C3 400/s & 303 (293--351) & 457 (457--516) & 457 (457--516) \\
+C4, 1 cons. 50/s & 243 (224--254) & 305 (282--305) & 300 (282--301) \\
+C4, 1 cons. 100/s & 408 (398--473) & 509 (479--510) & 510 (485--510) \\
+C4, 1 cons. 200/s & 358 (328--485) & 492 (491--533) & 497 (496--540) \\
+C4, 1 cons. 400/s & 361 (323--389) & 469 (450--479) & 474 (450--479) \\
+C4, 2 cons. 50/s & 277 (267--283) & 351 (346--363) & 341 (334--369) \\
+C4, 2 cons. 100/s & 341 (299--375) & 454 (431--520) & 454 (436--524) \\
+C4, 2 cons. 200/s & 340 (315--347) & 456 (429--483) & 462 (435--490) \\
+C4, 2 cons. 400/s & 367 (327--478) & 552 (457--602) & 565 (463--602) \\
+C4, 4 cons. 50/s & 252 (249--259) & 375 (313--388) & 379 (313--401) \\
+C4, 4 cons. 100/s & 312 (302--344) & 444 (440--461) & 447 (444--469) \\
+C4, 4 cons. 200/s & 316 (304--319) & 467 (444--469) & 473 (446--482) \\
+C4, 4 cons. 400/s & 309 (295--322) & 483 (475--484) & 489 (482--491) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Four points follow from the table.
 
@@ -1310,6 +1352,8 @@ the destroy time where the evidence records it.
 \begin{table}[H]
 \centering
 \footnotesize
+\caption{Estimated EC2 instance costs for three sessions (USD).}
+\label{tab:cost}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.9cm}>{\raggedright\arraybackslash}m{6.6cm}r@{}}
 \toprule
 \rowcolor{gray!15} \textbf{SESSION} & \textbf{SERVERS UP} & \textbf{ESTIMATE (USD)} \\
@@ -1322,8 +1366,6 @@ Back-pressure A/B & about 05:47 to 09:29 UTC (session end logged), 3.7\,h & 0.85
 Total & about 14 to 18\,h & 3.20--4.21 \\
 \bottomrule
 \end{tabular}
-\caption{Estimated EC2 instance costs for three sessions (USD).}
-\label{tab:cost}
 \end{table}
 
 The estimate uses the hours in the official, supplementary and back-pressure
@@ -1410,9 +1452,9 @@ are checked by the fresh-environment verifier.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\input{figures/layout/tab-stages.tex}}
 \caption{Event-driven design stage times per order (s).}
 \label{tab:results-stages}
+\adjustbox{max width=\linewidth}{\input{figures/layout/tab-stages.tex}}
 \end{table}
 
 The stage times come from the stage timestamps. The Negative column counts
@@ -1425,9 +1467,9 @@ across three runs.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-reliability.tex}}}
 \caption{Retries, duplicates, dead letters and reconciliation.}
 \label{tab:results-reliability}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-reliability.tex}}}
 \end{table}
 
 The table reports totals per run. The Inbox absorbs retries and duplicates
@@ -1436,14 +1478,15 @@ counter matches the dead-letter totals, all of which came from that service.
 Reconciliation counts the job's re-triggers and give-ups. Each cell gives
 the median and range across three runs.
 
+\FloatBarrier
 \section{Resource Use}
 % from report Section 6.4.6 (Resource Use)
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrrr}{\input{figures/layout/tab-resources.tex}}}
 \caption{Backend CPU, memory, database connections and Redis latency.}
 \label{tab:results-resources}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrr}{\input{figures/layout/tab-resources.tex}}}
 \end{table}
 
 CPU in load is the mean host CPU over the 60\,s load window. Peak is the
@@ -1453,14 +1496,17 @@ time per command. Each cell gives the median and range across three runs.
 
 \section{Supplementary Runs}
 % from report Section 6.5.1 (Supplementary Runs)
-\begin{sidewaystable}
+\begin{table}[!htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrrrrrrr}{\input{figures/layout/tab-supplementary.tex}}}
 \caption{Throughput, stock and latency in the supplementary runs.}
 \label{tab:results-supp}
-\end{sidewaystable}
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr<{\hspace{\tabcolsep}}HHHHH}{\input{figures/layout/tab-supplementary.tex}}}
+
+\medskip
+\adjustbox{max width=\linewidth}{\withtabspec{cr<{\hspace{\tabcolsep}}HHHHrrrrr}{\input{figures/layout/tab-supplementary.tex}}}
+\end{table}
 
 Accepted counts the 2xx responses; the count equals the number of orders in the database
 in every run.

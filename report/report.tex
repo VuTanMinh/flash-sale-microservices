@@ -22,7 +22,7 @@
 \usepackage{newtxmath}
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
-\setmonofont{Latin Modern Mono}[Scale=1.0]
+\setmonofont{Latin Modern Mono}[Scale=1.0,HyphenChar=None]
 \newcommand{\vietnamesetext}[1]{#1}
 
 \usepackage[a4paper,left=2.54cm,right=1.78cm,top=1.5cm,bottom=1.8cm,footskip=0.53cm]{geometry}
@@ -50,7 +50,8 @@
 \usepackage{fvextra}
 \usepackage{enumitem}
 \setlist[description]{style=nextline}
-\usepackage[htt]{hyphenat}
+\usepackage{hyphenat}% no htt: code words are never hyphenated (review E)
+\renewcommand{\_}{\textunderscore\allowbreak}% an identifier may break after _ but no hyphen is added (review E)
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric}
@@ -111,7 +112,9 @@ the test plan.]}}
 
 \hypersetup{
   pdftitle   = {Design and Performance Evaluation of an Event-Driven Microservices System for Flash-Sale Order Processing},
-  pdfauthor  = {Vũ Đình Kiệt (523V0011); Vũ Tấn Minh (523V0012)},
+  pdfauthor  = {Vũ Tấn Minh (523V0012); Vũ Đình Kiệt (523V0011)},
+  pdfsubject = {IT Project, Software Engineering, Faculty of Information Technology, Ton Duc Thang University},
+  pdfkeywords = {flash sale, event-driven microservices, Transactional Outbox, idempotency keys, RabbitMQ, Redis Lua, PostgreSQL, load shedding, performance evaluation},
 }
 
 % NOTE on diagrams: Mermaid blocks used throughout docs/*.md (state machine,
@@ -122,7 +125,7 @@ the test plan.]}}
 % report-writing task, not just at the end.
 
 \title{Design and Performance Evaluation of an Event-Driven Microservices System for Flash-Sale Order Processing}
-\author{Vũ Đình Kiệt (523V0011) \\ Vũ Tấn Minh (523V0012) \\ Class 23K50201 \\ Ton Duc Thang University}
+\author{Vũ Tấn Minh (523V0012) \\ Vũ Đình Kiệt (523V0011) \\ Class 23K50201 \\ Ton Duc Thang University}
 \date{\today}
 % Lets a paragraph with long monospace names (metric names, paths) take a
 % little extra inter-word space instead of running into the margin.
@@ -132,11 +135,14 @@ the test plan.]}}
 % supplement.tex builds the supplement from this preamble; its references to
 % the report's sections, tables and figures come from report.aux.
 \ifdefined\buildsupplement\usepackage{xr}\externaldocument{report}\fi
+\ifdefined\buildsupplement\hypersetup{pdftitle={Supplement to the IT Project Report: Design and Performance Evaluation of an Event-Driven Microservices System for Flash-Sale Order Processing}}\fi
 
 \makeatletter
 % Column alignment of a generated table set in the report, not in its generator: the next tabular only
 \newcommand{\withtabspec}[2]{{\let\wts@tabular\tabular\def\tabular##1{\let\tabular\wts@tabular\wts@tabular{#1}}#2}}
 \makeatother
+% A hidden column: its cells are typeset into a box and dropped (one generated table shown as two column blocks).
+\newcolumntype{H}{@{}>{\setbox0\hbox\bgroup}c<{\egroup}}
 \begin{document}
 \hypersetup{pageanchor=false}
 
@@ -633,35 +639,58 @@ measures a flash-sale workload, so they support the design choices, not the
 numbers. Published descriptions of production flash-sale systems were not
 reviewed for this study.
 
-Table~\ref{tab:related-works} sets the ten works side by side under the same
-headings, from the name and authors of each work to what this project takes
-from it or adds.
+Tables~\ref{tab:related-works} and~\ref{tab:related-works-2} set the ten works side by side
+under the same headings, in the same order: the first gives the authors, the
+main features and the technologies of each work, and the second its strengths,
+its weaknesses and what this project takes from it or adds.
 
-\begin{sidewaystable}
+\begin{table}[!htbp]
 \centering
 \footnotesize
-\caption{The related works compared under the same headings.}
+\caption{The related works: authors, main features and technologies.}
 \label{tab:related-works}
 \setstretch{1.0}\fontsize{10.83}{12}\selectfont\setlength{\tabcolsep}{4pt}
-\begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.4cm}>{\raggedright\arraybackslash}m{2.5cm}>{\raggedright\arraybackslash}m{4.3cm}>{\centering\arraybackslash}m{3.1cm}>{\raggedright\arraybackslash}m{3.5cm}>{\raggedright\arraybackslash}m{3.7cm}>{\raggedright\arraybackslash}m{3.7cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.4cm}>{\raggedright\arraybackslash}m{2.9cm}>{\raggedright\arraybackslash}m{6.0cm}>{\centering\arraybackslash}m{3.3cm}@{}}
 \toprule
-\rowcolor{gray!15} \textbf{WORK} & \textbf{AUTHORS} & \textbf{MAIN FEATURES} & \textbf{TECHNOLOGIES} & \textbf{STRENGTHS} & \textbf{WEAKNESSES} & \textbf{WHAT THIS PROJECT TAKES OR ADDS} \\
+\rowcolor{gray!15} \textbf{WORK} & \textbf{AUTHORS} & \textbf{MAIN FEATURES} & \textbf{TECHNOLOGIES} \\
 \midrule
-\emph{Enterprise Integration Patterns}~\cite{hohpe-eip,eip-idempotent,eip-dead-letter} & G.~Hohpe, B.~Woolf & Idempotent Receiver, Dead Letter Channel and other messaging patterns & Technology-neutral (pattern catalogue) & Isolates poison messages and handles redelivery & Leaves inventory atomicity to the application & Idempotent consumers and a dead-letter queue per service \\
-\emph{Microservices Patterns}~\cite{richardson-patterns,richardson-outbox,richardson-idempotent} & C.~Richardson & Transactional Outbox and Idempotent Consumer patterns & Technology-neutral (pattern descriptions) & Order and event commit together; no change is repeated & Needs a relay; state and stock rules stay with the application & The Outbox in both producers and the Inbox in each consumer \\
-\emph{Designing Data-Intensive Applications}~\cite{kleppmann-ddia} & M.~Kleppmann & One effect per message needs deduplication or an idempotent receiver & Technology-neutral (book) & Explains why broker delivery alone is not enough & Keys and transaction boundaries are left to the service & The message id stored in the business transaction \\
-\emph{Sagas}~\cite{garcia-molina-sagas} & H.~Garcia-Molina, K.~Salem & Local transactions, each with a compensating step & Technology-neutral (paper) & Handles a step that fails after earlier commits & Needs explicit compensation rules & Not adopted: the Worker always succeeds \\
-\emph{Life Beyond Distributed Transactions}~\cite{helland-beyond} & P.~Helland & One entity per transaction; other entities reached by idempotent messages & Technology-neutral (paper) & Each service keeps its own state with local writes & Cross-service correctness rests on messages and state rules & Local transactions linked by events, deterministic message ids \\
-\emph{Data Management in Microservices}~\cite{laigner-microservices} & R.~Laigner et~al. & Survey: literature, open-source systems, over 120 practitioners & Technology-neutral (survey) & Shows why cross-service invariants must be stated & Describes the problem, not an algorithm or a capacity & The Outbox, the Inbox and a schema per service \\
-\emph{Handling Overload}~\cite{sre-overload} & A.~Forero Cuervo & Refuse excess work early and cheaply; clients limit their retries & Technology-neutral (book chapter) & Early refusal can keep capacity for admitted orders & Needs a threshold chosen for the workload and host & 429 and 503 with \texttt{Retry-After} \\
-\emph{SEDA}~\cite{welsh-seda} & M.~Welsh, D.~Culler, E.~Brewer & Stages joined by queues, with admission control on each queue & Technology-neutral (paper) & Degrades gracefully; queue growth is visible & More workers on a shared resource add no capacity & Bounded queues, a gateway rate limit, admission control \\
-\emph{The Tail at Scale}~\cite{dean-tail} & J.~Dean, L.~A.~Barroso & The latency tail, not the mean, decides how a large system feels & Technology-neutral (article) & Separates slow orders from typical ones & Invariants and capacity need separate checks & p95 and p99 latency reporting \\
-\emph{Open Versus Closed}~\cite{schroeder-open-closed} & B.~Schroeder et~al. & Closed-loop and open load behave differently; a closed loop can hide overload & Technology-neutral (paper) & An arrival-rate target suits independent buyers & The generator can fall behind, so the achieved rate is needed & Open-model runs with the achieved rate reported \\
+\emph{Enterprise Integration Patterns}~\cite{hohpe-eip,eip-idempotent,eip-dead-letter} & G.~Hohpe, B.~Woolf & Idempotent Receiver, Dead Letter Channel and other messaging patterns & Technology-neutral (pattern catalogue) \\
+\emph{Microservices Patterns}~\cite{richardson-patterns,richardson-outbox,richardson-idempotent} & C.~Richardson & Transactional Outbox and Idempotent Consumer patterns & Technology-neutral (pattern descriptions) \\
+\emph{Designing Data-Intensive Applications}~\cite{kleppmann-ddia} & M.~Kleppmann & One effect per message needs deduplication or an idempotent receiver & Technology-neutral (book) \\
+\emph{Sagas}~\cite{garcia-molina-sagas} & H.~Garcia-Molina, K.~Salem & Local transactions, each with a compensating step & Technology-neutral (paper) \\
+\emph{Life Beyond Distributed Transactions}~\cite{helland-beyond} & P.~Helland & One entity per transaction; other entities reached by idempotent messages & Technology-neutral (paper) \\
+\emph{Data Management in Microservices}~\cite{laigner-microservices} & R.~Laigner et~al. & Survey: literature, open-source systems, over 120 practitioners & Technology-neutral (survey) \\
+\emph{Handling Overload}~\cite{sre-overload} & A.~Forero Cuervo & Refuse excess work early and cheaply; clients limit their retries & Technology-neutral (book chapter) \\
+\emph{SEDA}~\cite{welsh-seda} & M.~Welsh, D.~Culler, E.~Brewer & Stages joined by queues, with admission control on each queue & Technology-neutral (paper) \\
+\emph{The Tail at Scale}~\cite{dean-tail} & J.~Dean, L.~A.~Barroso & The latency tail, not the mean, decides how a large system feels & Technology-neutral (article) \\
+\emph{Open Versus Closed}~\cite{schroeder-open-closed} & B.~Schroeder et~al. & Closed-loop and open load behave differently; a closed loop can hide overload & Technology-neutral (paper) \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
-\end{sidewaystable}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{The related works: strengths, weaknesses and what this project takes or adds.}
+\label{tab:related-works-2}
+\setstretch{1.0}\fontsize{10.83}{12}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.4cm}>{\raggedright\arraybackslash}m{4.0cm}>{\raggedright\arraybackslash}m{4.0cm}>{\raggedright\arraybackslash}m{4.2cm}@{}}
+\toprule
+\rowcolor{gray!15} \textbf{WORK} & \textbf{STRENGTHS} & \textbf{WEAKNESSES} & \textbf{\stk{WHAT THIS PROJECT}{TAKES OR ADDS}} \\
+\midrule
+\emph{Enterprise Integration Patterns}~\cite{hohpe-eip,eip-idempotent,eip-dead-letter} & Isolates poison messages and handles redelivery & Leaves inventory atomicity to the application & Idempotent consumers and a dead-letter queue per service \\
+\emph{Microservices Patterns}~\cite{richardson-patterns,richardson-outbox,richardson-idempotent} & Order and event commit together; no change is repeated & Needs a relay; state and stock rules stay with the application & The Outbox in both producers and the Inbox in each consumer \\
+\emph{Designing Data-Intensive Applications}~\cite{kleppmann-ddia} & Explains why broker delivery alone is not enough & Keys and transaction boundaries are left to the service & The message id stored in the business transaction \\
+\emph{Sagas}~\cite{garcia-molina-sagas} & Handles a step that fails after earlier commits & Needs explicit compensation rules & Not adopted: the Worker always succeeds \\
+\emph{Life Beyond Distributed Transactions}~\cite{helland-beyond} & Each service keeps its own state with local writes & Cross-service correctness rests on messages and state rules & Local transactions linked by events, deterministic message ids \\
+\emph{Data Management in Microservices}~\cite{laigner-microservices} & Shows why cross-service invariants must be stated & Describes the problem, not an algorithm or a capacity & The Outbox, the Inbox and a schema per service \\
+\emph{Handling Overload}~\cite{sre-overload} & Early refusal can keep capacity for admitted orders & Needs a threshold chosen for the workload and host & 429 and 503 with \texttt{Retry-After} \\
+\emph{SEDA}~\cite{welsh-seda} & Degrades gracefully; queue growth is visible & More workers on a shared resource add no capacity & Bounded queues, a gateway rate limit, admission control \\
+\emph{The Tail at Scale}~\cite{dean-tail} & Separates slow orders from typical ones & Invariants and capacity need separate checks & p95 and p99 latency reporting \\
+\emph{Open Versus Closed}~\cite{schroeder-open-closed} & An arrival-rate target suits independent buyers & The generator can fall behind, so the achieved rate is needed & Open-model runs with the achieved rate reported \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Every row ends with a mechanism this project takes or a reason it does not, and
 the measurement of what those mechanisms cost on one host is what the project
@@ -692,7 +721,7 @@ Classes receive the context through dependency injection.
 The project brief requires ABP. Compared with plain ASP.NET Core, it adds
 module composition and conventions for configuring EF Core and the host. The
 \texttt{app-nolayers} template groups the code in one project per application,
-keeping each service's codebase proportional to its size~\cite{abp-docs,dotnet10}.
+keeping each service's codebase proportional to its size~\cite{abp-docs}.
 The project uses \texttt{RabbitMQ.Client} 7.1.2 directly for per-message
 publisher confirms and plain (non-enveloped) JSON messages per event, so the
 ABP RabbitMQ event bus (\texttt{Volo.Abp.\allowbreak EventBus.\allowbreak RabbitMQ})
@@ -1099,18 +1128,21 @@ achieved (Section~\ref{sec:locked}).
 A development model fixes the order in which a system is built and the rule
 that decides when a step is finished. This project followed an incremental
 model: the system grew in weekly steps along the 15-week roadmap in the brief,
-and every step added one capability to a base that already worked and had been
-verified. The roadmap fixes the scope, the inventory invariants, the order state
+and every step added one capability to the base built before it. The
+first versions of the features of weeks 5 to 11 were committed between 24
+August and 20 September 2026; from 1 October each week was checked again, in
+order, against its test-plan cases with verifier scripts and saved evidence,
+and fixed where a check failed. The roadmap fixes the scope, the inventory invariants, the order state
 machine and the experiment protocol in the first week and builds the naive and
 synchronous baselines in the third. Weeks 5 to 12 add the Order Service, the
 Outbox, the Inventory Service, the Inbox, the recovery controls, the Process
 Worker and load shedding. The code is locked after the pilot in week 13, and
 the last week allows no new functions.
 
-Each step had written acceptance criteria before its code. The test plan gives
-every case its inputs and its expected outcome; a case whose script did not
-exist yet was entered as planned, and its script was written in the week that
-built the feature. A case counted as passed only when its evidence file was
+From week 4 the acceptance criteria were written before the code: the test
+plan (20 August 2026) gives every case its inputs and its expected outcome. A
+case whose script did not exist yet was entered as planned, and its script
+was written when that week was checked. A case counted as passed only when its evidence file was
 committed and showed the pass. For 25 of the 42 verifier scripts, the repository also
 holds a run against a deliberately broken build or, for the report verifiers,
 an older version of the chapter: a negative control, in which the check must
@@ -1446,7 +1478,7 @@ FR-14 Load Shedding & Section~\ref{sec:load-shedding} & Gateway, admission and q
 Table~\ref{tab:req-trace-nfr} gives the same references for the non-functional
 requirements of Section~\ref{sec:nonfunctional-req}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \caption{Design and verification references for the non-functional requirements.}
@@ -1951,7 +1983,8 @@ POST /api/orders          Idempotency-Key: <client key>
 { "id": "<uuid>", "productId": "flash-product-1", "quantity": 1,
   "state": "PendingStock", "requestAcceptedAt": "<UTC time>",
   "confirmedOrRejectedAt": null, "completedAt": null,
-  "history": [ { "from": null, "to": "PendingStock", "at": "<UTC time>", "implied": false } ] }
+  "history": [ { "from": null, "to": "PendingStock",
+                 "at": "<UTC time>", "implied": false } ] }
 \end{Verbatim}
 \end{figure}
 
@@ -2291,7 +2324,8 @@ consumers on one host.
 The load-shedding design controls overload at the gateway, at Order Service admission, and at the
 broker. Nginx rate-limits order submissions. The service checks admission after
 the idempotency lookup and before writing an order, using concurrency, Outbox
-backlog and unfinished-order limits. RabbitMQ bounds the main queues with a
+backlog and unfinished-order limits (the last was off in the official runs,
+Table~\ref{tab:locked}). RabbitMQ bounds the main queues with a
 \texttt{reject-publish} policy, so an Outbox publish refused by a full queue
 remains pending for retry. Section~\ref{sec:load-shedding} describes the limits
 and the tests.
@@ -2435,11 +2469,13 @@ how they were resolved.
 
 The work followed the incremental model of Section~\ref{sec:bg-devmodel}. Each
 week's step was built on the code of the previous one and kept in a git
-repository on GitHub, where a GitHub Actions workflow restored and built the
-solution and ran the unit tests of Order Service, Inventory Service and the
-Process Worker on every push and pull request
-(Section~\ref{sec:automated-testing}). A step was counted as done only when
-the evidence of its test plan cases had been committed to the repository, and
+repository on GitHub. Since 25 November 2026, after the official runs, a
+GitHub Actions workflow restores and builds the solution and runs the unit
+tests of Order Service, Inventory Service and the Process Worker on every push
+and pull request (Section~\ref{sec:automated-testing}). A step was counted as done only when
+the evidence of its test plan cases had been committed to the repository; for
+weeks 1 to 11 that evidence was produced when they were checked again from 1
+October 2026 (Section~\ref{sec:bg-devmodel}), and
 the sections below report that evidence with each part.
 
 The implementation sections describe what was built and give the verification evidence. The longer
@@ -3375,6 +3411,8 @@ failure branches in the frozen code.
 \begin{table}[tbp]
 \centering
 \footnotesize
+\caption{Steps of the main workflow in the frozen code.}
+\label{tab:workflow}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\centering\arraybackslash}m{1.3cm}>{\raggedright\arraybackslash}m{4.8cm}>{\raggedright\arraybackslash}m{4.5cm}>{\raggedright\arraybackslash}m{3.1cm}@{}}
 \toprule
@@ -3405,8 +3443,6 @@ Retried, then dead-lettered; a conflict is dead-lettered at once. & Stock result
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Steps of the main workflow in the frozen code.}
-\label{tab:workflow}
 \end{table}
 
 In the submitted code, Inventory first looks up the order's stored result
@@ -3446,7 +3482,7 @@ each service. The Process Worker has no database. Its deterministic
 A business duplicate occurs when the same fact arrives under a \emph{new}
 \texttt{MessageId}. The reconciliation job does exactly this when it
 re-publishes \texttt{OrderPlaced}. The Inbox cannot see these duplicates
-because the \texttt{MessageId} is new. Redis's \texttt{processed:\{product\}}
+because the \texttt{MessageId} is new. Redis's \texttt{processed:\{productId\}}
 set makes the Lua script answer \texttt{DUPLICATE} for an order that already
 holds a unit. Inventory's result Outbox has one row per order id. Order
 Service treats a result for a state the order already has, or has passed,
@@ -3462,6 +3498,8 @@ transaction where applicable, and when it acknowledges messages.
 \begin{table}[tbp]
 \centering
 \footnotesize
+\caption{Consumers in the initial delivery tests and their acknowledgements.}
+\label{tab:consumers}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.4cm}>{\raggedright\arraybackslash}m{2.2cm}>{\raggedright\arraybackslash}m{4.3cm}>{\raggedright\arraybackslash}m{3.7cm}@{}}
 \toprule
@@ -3474,8 +3512,6 @@ Process Worker: \texttt{StockReserved}\allowbreak\texttt{Consumer} & no Inbox (n
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Consumers in the initial delivery tests and their acknowledgements.}
-\label{tab:consumers}
 \end{table}
 
 The Process Worker has no Inbox because it writes nothing locally. A
@@ -3621,7 +3657,8 @@ redelivered message is a no-op with one Inbox row. Two different messages for
 an order already in its target state are both absorbed. A genuine conflict
 throws and records nothing. An early completion is neither applied nor
 recorded, then is applied exactly once after \texttt{StockReserved}.
-The suite has 45 tests, and all pass in the saved unit-test results.
+In that week's saved unit-test results the suite has 45 tests, and all
+pass.
 
 The delivery verifier shows that a consumer killed after its commit and before
 its ack replays safely. Tests on the running system cover concurrent,
@@ -3932,7 +3969,7 @@ The failure-handling documentation contains the same table. The check
 script for this chapter fails if the two disagree, or if a row
 marked Verified cites a test case that has not passed.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \caption{Failure modes, how each is handled, and the evidence behind it.}
@@ -3956,7 +3993,7 @@ F11 & Exhausted message & That service's DLQ only; replayed unchanged, applied o
 \end{tabular}
 \end{table}
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \caption{Failure modes, continued from Table~\ref{tab:failure-modes}.}
@@ -4022,7 +4059,7 @@ full regression and the negative controls. The design still leaves a narrow
 window between \texttt{reserve.lua} and the
 PostgreSQL save. After a crash in that window there is no stored result yet.
 The retry therefore runs the script again and relies on the order being in
-\texttt{processed:\{product\}} (it answers \texttt{DUPLICATE}). The delivery verifier's cross-store recovery
+\texttt{processed:\{productId\}} (it answers \texttt{DUPLICATE}). The delivery verifier's cross-store recovery
 check verifies this case.
 
 Two rules hold for every row.
@@ -4446,6 +4483,8 @@ and retries the publish.
 \begin{table}[tbp]
 \centering
 \footnotesize
+\caption{Refusals and metrics by layer of the load-shedding design.}
+\label{tab:load-shedding}
 \begin{tabular}{m{0.19\textwidth}m{0.25\textwidth}>{\centering\arraybackslash}m{0.17\textwidth}m{0.27\textwidth}}
 \toprule
 \rowcolor{gray!15} \textbf{LAYER} & \textbf{WHAT IS REFUSED} & \textbf{CLIENT SEES} & \textbf{COUNTED IN} \\
@@ -4457,8 +4496,6 @@ In-flight orders & A new order while \texttt{MaxInFlightOrders} orders are not y
 Bounded queue & A publish to a main queue at \texttt{max-length} & Nothing (order already 201) & \texttt{flashsale\_outbox\_\allowbreak unpublished} \\
 \bottomrule
 \end{tabular}
-\caption{Refusals and metrics by layer of the load-shedding design.}
-\label{tab:load-shedding}
 \end{table}
 
 The table includes the in-flight bound added after review
@@ -4509,6 +4546,7 @@ orders are still unfinished anywhere in the pipeline. The count is estimated
 the same way as the backlog (a measurement about once a second, plus every
 order accepted since) and is only measured while the bound is on, so the
 event-driven design incurs no cost. Supplement~S3 explains why it was needed.
+The official runs kept it off (Table~\ref{tab:locked}).
 
 \paragraph{Verification.} The load-shedding verifier passed
 18 of 18 checks on local services.
@@ -4591,10 +4629,12 @@ identity: \texttt{terraform plan}, checks, and commands on the two tagged
 instances through Systems Manager. That identity can create, change or delete
 nothing.
 
-\sloppy\paragraph{Evidence.} The offline deployment checker
-passes 19 of 19 checks covering configuration format and validity, ingress
-restrictions, permitted resources and instance types, pinned images, Nginx
-port exposure and successful builds of all three images. Three live
+\sloppy\paragraph{Evidence.} In its latest run (1 November
+2026) the offline deployment checker passes 25 of 25 checks covering
+configuration format and validity, ingress restrictions, permitted resources
+and instance types, the hosts' self-termination, pinned images, the Nginx
+routes and port exposure, container log limits and successful builds of all
+three images. Three live
 sessions passed, and their resources were destroyed the same day, after which no instance,
 disk, address or security group was left. In the first, every service came
 up, and from the JMeter host only port 80 answered; ports 22, 3000, 5432,
@@ -4683,6 +4723,8 @@ failure and overload scenarios as sequence diagrams.
 \begin{table}[!htbp]
 \centering
 \footnotesize
+\caption{Test scenarios: shopping and retries.}
+\label{tab:scen-shop}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\textwidth}>{\raggedright\arraybackslash}m{0.28\textwidth}>{\raggedright\arraybackslash}m{0.33\textwidth}@{}}
 \toprule
@@ -4696,13 +4738,13 @@ Buying before the sale opens & Reservation before a confirmed warm-up; warm-up r
 Sold out & Stock results for orders after the stock reached 0, redelivered and replayed & \texttt{Rejected} with one Inbox row; duplicates change nothing \\
 \bottomrule
 \end{tabular}
-\caption{Test scenarios: shopping and retries.}
-\label{tab:scen-shop}
 \end{table}
 
 \begin{table}[!t]
 \centering
 \footnotesize
+\caption{Test scenarios: contention and overload.}
+\label{tab:scen-load}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\textwidth}>{\raggedright\arraybackslash}m{0.28\textwidth}>{\raggedright\arraybackslash}m{0.33\textwidth}>{\raggedright\arraybackslash}m{0.105\textwidth}@{}}
 \toprule
@@ -4717,13 +4759,13 @@ Overload, then recovery & Every limit on, overload profile, then normal load & R
 Sell-out under load on EC2 & 2,000 units at 200 orders/s on C1, C2 and C3, 3 repeats & Exactly 2,000 sold, stock 0, every validator check holds & \\
 \bottomrule
 \end{tabular}
-\caption{Test scenarios: contention and overload.}
-\label{tab:scen-load}
 \end{table}
 
 \begin{table}[tbp]
 \centering
 \footnotesize
+\caption{Test scenarios: failures and recovery.}
+\label{tab:scen-fail}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\textwidth}>{\raggedright\arraybackslash}m{0.28\textwidth}>{\raggedright\arraybackslash}m{0.33\textwidth}>{\raggedright\arraybackslash}m{0.105\textwidth}@{}}
 \toprule
@@ -4746,13 +4788,12 @@ Validator given corrupt data & Oversold, unlogged deduction, mismatch, missing d
 Queue full at the Worker (post-freeze fix) & Frozen and fixed Worker, 9 overload runs each on EC2 & Fixed Worker: no dead letter and no reconciliation in 9 of 9 runs & \\
 \bottomrule
 \end{tabular}
-\caption{Test scenarios: failures and recovery.}
-\label{tab:scen-fail}
 \end{table}
 
 \section{Automated Testing}
 \label{sec:automated-testing}
-GitHub Actions runs the CI workflow on pushes and pull requests. One job
+GitHub Actions runs the CI workflow on pushes and pull requests. The workflow
+was added on 25 November 2026, after the official runs (Supplement~S8.4). One job
 restores and builds the solution in Release mode and runs the Order Service
 and Inventory Service test projects. It also runs the Process Worker test
 project, which restores and builds independently because it is outside the
@@ -4833,6 +4874,7 @@ Reconciliation stuck timeout & 120\,s \\
 Queue bound (C3, C4) & 1000 messages, \texttt{reject-publish} \\
 Outbox-backlog admission limit & 2000 \\
 Concurrent new orders (admission) & 64 \\
+Unfinished-order admission limit & 0 (off) \\
 Gateway rate limit (C3, C4) & 200 requests/s, burst 100 \\
 Stock per run & 100,000 units \\
 Load levels & 50, 100, 200/s; 400/s for C3, C4 \\
@@ -4858,6 +4900,8 @@ Each coverage profile ran once, as recorded in the workload-profile verification
 \begin{table}[H]
 \centering
 \footnotesize
+\caption{Workload profile coverage runs.}
+\label{tab:workload-profiles}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.19\linewidth}>{\raggedright\arraybackslash}m{0.25\linewidth}>{\raggedright\arraybackslash}m{0.30\linewidth}>{\raggedright\arraybackslash}m{0.20\linewidth}@{}}
 \toprule
@@ -4875,8 +4919,6 @@ Equal to inventory & 20 requests, 20 units & 20 reserved & validator passed \\
 Above inventory & 30 requests, 20 units & 20 reserved, never more & validator passed \\
 \bottomrule
 \end{tabular}
-\caption{Workload profile coverage runs.}
-\label{tab:workload-profiles}
 \end{table}
 The overload-with-recovery shape is the one most likely to belong in a later
 comparison. Its recovery phase is not in the official matrix, which measures
@@ -4920,8 +4962,9 @@ synchronous baseline is the main baseline and uses a synchronous PostgreSQL
 conditional atomic update.
 
 The event-driven design uses an asynchronous pipeline with Redis Lua,
-RabbitMQ, Outbox, Inbox and retry. The load-shedding design adds rate limiting,
-concurrency limiting and bounded queues. The replica design runs the
+RabbitMQ, Outbox, Inbox and retry. The load-shedding design adds a
+gateway rate limit, admission limits on concurrent new orders and on the
+Outbox backlog, and bounded queues. The replica design runs the
 load-shedding design with 1, 2 and 4 Inventory Service replicas on the same EC2 host.
 Every run uses the same JMeter plan, run from a separate machine, and the
 same stock, prepared with the reset and seed script and the warm-up script.
@@ -5033,9 +5076,9 @@ official matrix (Section~\ref{sec:c0-c1}).
 \begin{table}[H]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\withtabspec{>{\raggedright\arraybackslash}m{6.6cm}cccc}{\input{figures/layout/tab-correctness.tex}}}
 \caption{Correctness checks across the 66 official runs.}
 \label{tab:results-correctness}
+\adjustbox{max width=\linewidth}{\withtabspec{>{\raggedright\arraybackslash}m{6.6cm}cccc}{\input{figures/layout/tab-correctness.tex}}}
 \end{table}
 
 The table gives validator pass counts and totals by configuration. The
@@ -5075,9 +5118,9 @@ indicate a load-generator fault. The JMeter host itself had spare capacity
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-api.tex}}}
 \caption{Client latency of accepted order submissions (ms).}
 \label{tab:results-api-latency}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-api.tex}}}
 \end{table}
 
 The achieved rate is the median of JMeter's measured submission rates. The
@@ -5099,10 +5142,10 @@ and is worked off after the load ends.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-decision.tex}}}
 \caption{Stock-decision and completion latency per order (s).}
 \label{tab:results-decision-latency}
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-decision.tex}}}
 \end{table}
 
 Each cell gives the median and range across three runs.
@@ -5126,10 +5169,11 @@ negative.
 \subsection{Throughput, Rejection and Errors}
 
 Table~\ref{tab:results-throughput} keeps API throughput apart from business
-throughput. The synchronous baseline and the event-driven design accept every request they receive, because neither sheds load. The load-shedding and replica designs refuse part of the load early: 2.6--11\,\% at 100/s (the Outbox-backlog
-admission limit), 63--65\,\% at 200/s and 83--84\,\% at 400/s (the gateway's
-200 requests/s and the admission limits). Every refusal is a 429 from the
-gateway or a 503 with \texttt{Retry-After} from the admission control; no run had any other non-2xx
+throughput. The synchronous baseline and the event-driven design accept every request they receive, because neither sheds load. The load-shedding and replica designs refuse part of the load early: 2.6--11\,\% at 100/s and 63--65\,\% at 200/s, almost all
+as 503s from the admission control (the gateway refused 0 to 9 requests per run
+below 400/s), and 83--84\,\% at 400/s, where the gateway's 429s (8,696--10,795
+per run) and the admission control's 503s (8,404--8,817) were each about half.
+Every refusal is a 429 from the gateway or a 503 with \texttt{Retry-After} from the admission control; no run had any other non-2xx
 response. With 100,000 units the stock never ran out, so every decided order
 was reserved.
 
@@ -5156,13 +5200,16 @@ reported rate is one-third to one-quarter of the rate calculated without that wa
 \emph{Done/s in load} describes terminal orders during the load, and
 \emph{99\,\% done} describes how quickly the bulk of the backlog cleared.
 
-\begin{sidewaystable}
+\begin{table}[!htbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrrrr}{\input{figures/official/tab-throughput.tex}}}
 \caption{Submission, completion and overload rejection by cell.}
 \label{tab:results-throughput}
-\end{sidewaystable}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrr<{\hspace{\tabcolsep}}HHH}{\input{figures/official/tab-throughput.tex}}}
+
+\medskip
+\adjustbox{max width=\linewidth}{\withtabspec{cr<{\hspace{\tabcolsep}}HHHrrr}{\input{figures/official/tab-throughput.tex}}}
+\end{table}
 
 Achieved is JMeter's submission rate (/s). Accepted counts 2xx responses;
 the count equals the number of orders in the database. Done/s in load, 99\,\%
@@ -5248,10 +5295,10 @@ Supplement~S1; the controls are described in Section~\ref{sec:load-shedding}).
 \begin{table}[tbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrrrl}{\input{figures/layout/tab-recovery.tex}}}
 \caption{Backlog and recovery at 200 and 400 submissions/s.}
 \label{tab:results-recovery}
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrrl}{\input{figures/layout/tab-recovery.tex}}}
 \end{table}
 
 Unfinished and Outbox are measured at the end of the load. Outbox sums the
@@ -5271,9 +5318,9 @@ the load.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-overload.tex}}}
 \caption{Backlog and drain by cell for the three event-driven designs.}
 \label{tab:results-overload}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrr}{\input{figures/layout/tab-overload.tex}}}
 \end{table}
 
 Peak queue is the maximum \texttt{OrderPlaced} depth, including ready and
@@ -5328,9 +5375,9 @@ the synchronous baseline 46\,\%.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\adjustbox{max width=\linewidth}{\withtabspec{crrrrrr}{\input{figures/layout/tab-cpu.tex}}}
 \caption{CPU use by component during load (\% of host).}
 \label{tab:results-cpu}
+\adjustbox{max width=\linewidth}{\withtabspec{crrrrrr}{\input{figures/layout/tab-cpu.tex}}}
 \end{table}
 
 The table gives CPU use during the 60\,s load as a percentage of the
@@ -5438,14 +5485,17 @@ also differed. They went from 7,031 to 7,046, from 19,012 to 18,965
 and from 18,250 to 19,055 in those same cells, as recorded in the per-run
 A/B results.
 
-\begin{sidewaystable}
+\begin{table}[!htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{\withtabspec{ccrrrrrrr}{\input{figures/layout/tab-backpressure.tex}}}
 \caption{Frozen and fixed Process Worker under back-pressure.}
 \label{tab:results-bp}
-\end{sidewaystable}
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\linewidth}{\withtabspec{ccrrr<{\hspace{\tabcolsep}}HHHH}{\input{figures/layout/tab-backpressure.tex}}}
+
+\medskip
+\adjustbox{max width=\linewidth}{\withtabspec{cc<{\hspace{\tabcolsep}}HHHrrrr}{\input{figures/layout/tab-backpressure.tex}}}
+\end{table}
 
 The official tables exclude these runs.
 Dead-lettered and back-pressure waits are the Worker's counters over the
@@ -5890,7 +5940,7 @@ answers 404 for every other path, so the authentication endpoints were not
 reachable.
 
 The set of processed order IDs per product
-(\texttt{processed:\{product\}}) grows without bound; a long-running sale
+(\texttt{processed:\{productId\}}) grows without bound; a long-running sale
 would need an expiry or a cleanup.
 
 Each cell ran three times for 60\,s, all in one session on one pair of
@@ -6180,6 +6230,8 @@ counts the cases by area.
 \begin{table}[H]
 \centering
 \footnotesize
+\caption{Test cases by area. Every case has passed with committed evidence.}
+\label{tab:app-tests}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.42\textwidth}lrr@{}}
 \toprule
 \rowcolor{gray!15} \textbf{AREA} & \textbf{CASES} & \textbf{PASS} & \textbf{NOT RUN} \\
@@ -6199,8 +6251,6 @@ Overload, deployment and experiments (Weeks 12--14) & TP-L01--L08, TP-X01--X14 &
 Total & 68 & 68 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Test cases by area. Every case has passed with committed evidence.}
-\label{tab:app-tests}
 \end{table}
 
 \section{Test Cases behind the Main Chapters}
@@ -6287,7 +6337,7 @@ reconciliation verifier is TP-F02. The delivery regressions that still pass
 on the same clone are TP-M01 34/34 and TP-M02 44/44. Table~\ref{tab:trace-failure-modes} maps each row
 of Table~\ref{tab:failure-modes} to its test cases.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \caption{Test cases behind the failure-mode table.}
