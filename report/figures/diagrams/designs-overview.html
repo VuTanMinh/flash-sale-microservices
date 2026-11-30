@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The five designs and how they are compared</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 472" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="designs-overview-title designs-overview-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="designs-overview-title">The five designs and how they are compared</title>
+<desc id="designs-overview-desc">The naive baseline, the synchronous baseline and the event-driven, load-shedding and replica designs, the same open JMeter workload that drives the official runs and the measurements taken in every run.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="2.0" y="114.0" width="320.0" height="324.0" rx="8" fill="rgba(31,36,48,0.02)" stroke="#4a5568" stroke-width="1" stroke-dasharray="4,3"/>
+<path d="M162.0,280.0 L162.0,292.0" fill="none" stroke="#b4441c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<path d="M162.0,354.0 L162.0,366.0" fill="none" stroke="#b4441c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<path d="M372.0,188.0 L322.0,188.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M322.0,364.0 L372.0,364.0" fill="none" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="101.0" y="5.0" width="122.0" height="14" fill="#ffffff"/>
+<text x="162.00" y="16.00" font-size="11" text-anchor="middle" fill="#5a6478">Five designs (Table 2.2)</text>
+<rect x="108.1" y="92.0" width="107.7" height="14" fill="#ffffff"/>
+<text x="162.00" y="103.00" font-size="11" text-anchor="middle" fill="#5a6478">not in the official runs</text>
+<rect x="107.6" y="121.0" width="108.9" height="14" fill="#ffffff"/>
+<text x="162.00" y="132.00" font-size="11" text-anchor="middle" fill="#5a6478">Official runs (66 runs)</text>
+<rect x="330.3" y="169.0" width="33.4" height="14" fill="#ffffff"/>
+<text x="347.00" y="180.00" font-size="11" text-anchor="middle" fill="#4a5568">drives</text>
+<rect x="332.1" y="345.0" width="29.8" height="14" fill="#ffffff"/>
+<text x="347.00" y="356.00" font-size="11" text-anchor="middle" fill="#4a5568">gives</text>
+<rect x="12.0" y="26.0" width="300.0" height="62.0" rx="6" fill="rgba(31,36,48,0.04)" stroke="rgba(31,36,48,0.45)" stroke-width="1"/>
+<text x="162.00" y="45.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">C0  Naive baseline</text>
+<text x="162.00" y="61.00" font-size="12" text-anchor="middle" fill="#1f2430">separate read, check and write, no concurrency</text>
+<text x="162.00" y="77.00" font-size="12" text-anchor="middle" fill="#1f2430">control; demonstrates the race only</text>
+<rect x="12.0" y="144.0" width="300.0" height="62.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="162.00" y="163.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">C1  Synchronous baseline</text>
+<text x="162.00" y="179.00" font-size="12" text-anchor="middle" fill="#1f2430">one request with a conditional atomic</text>
+<text x="162.00" y="195.00" font-size="12" text-anchor="middle" fill="#1f2430">PostgreSQL UPDATE; the reference</text>
+<rect x="12.0" y="218.0" width="300.0" height="62.0" rx="6" fill="rgba(180,68,28,0.08)" stroke="#b4441c" stroke-width="1"/>
+<text x="162.00" y="237.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">C2  Event-driven design</text>
+<text x="162.00" y="253.00" font-size="12" text-anchor="middle" fill="#1f2430">Outbox, RabbitMQ, atomic Redis Lua reservation,</text>
+<text x="162.00" y="269.00" font-size="12" text-anchor="middle" fill="#1f2430">idempotent consumers, retries and DLQs</text>
+<rect x="12.0" y="292.0" width="300.0" height="62.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="162.00" y="311.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">C3  Load-shedding design</text>
+<text x="162.00" y="327.00" font-size="12" text-anchor="middle" fill="#1f2430">C2 plus the Nginx rate limit, admission</text>
+<text x="162.00" y="343.00" font-size="12" text-anchor="middle" fill="#1f2430">limits in Order Service and bounded queues</text>
+<rect x="12.0" y="366.0" width="300.0" height="62.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="162.00" y="385.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">C4  Replica design</text>
+<text x="162.00" y="401.00" font-size="12" text-anchor="middle" fill="#1f2430">C3 with 1, 2 or 4 Inventory Service</text>
+<text x="162.00" y="417.00" font-size="12" text-anchor="middle" fill="#1f2430">replicas on the same host</text>
+<rect x="372.0" y="118.0" width="228.0" height="140.0" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+<text x="486.00" y="152.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Same workload</text>
+<text x="486.00" y="168.00" font-size="12" text-anchor="middle" fill="#1f2430">JMeter on its own EC2 host,</text>
+<text x="486.00" y="184.00" font-size="12" text-anchor="middle" fill="#1f2430">open load on one hot product,</text>
+<text x="486.00" y="200.00" font-size="12" text-anchor="middle" fill="#1f2430">50, 100 and 200 requests/s</text>
+<text x="486.00" y="216.00" font-size="12" text-anchor="middle" fill="#1f2430">(400/s for C3 and C4),</text>
+<text x="486.00" y="232.00" font-size="12" text-anchor="middle" fill="#1f2430">60 s per run, 3 runs per cell</text>
+<rect x="372.0" y="294.0" width="228.0" height="140.0" rx="6" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="1"/>
+<text x="486.00" y="328.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Measured in every run</text>
+<text x="486.00" y="344.00" font-size="12" text-anchor="middle" fill="#1f2430">correctness validator,</text>
+<text x="486.00" y="360.00" font-size="12" text-anchor="middle" fill="#1f2430">API latency p50, p95, p99,</text>
+<text x="486.00" y="376.00" font-size="12" text-anchor="middle" fill="#1f2430">stock decision and completion,</text>
+<text x="486.00" y="392.00" font-size="12" text-anchor="middle" fill="#1f2430">accepted and completed rates,</text>
+<text x="486.00" y="408.00" font-size="12" text-anchor="middle" fill="#1f2430">refusals, backlog and CPU</text>
+<line x1="8" y1="460.0" x2="36" y2="460.0" stroke="#b4441c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="44.00" y="464.00" font-size="11" text-anchor="start" fill="#4a5568">adds to the design above</text>
+<line x1="190.75" y1="460.0" x2="218.75" y2="460.0" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="226.75" y="464.00" font-size="11" text-anchor="start" fill="#4a5568">workload and measurement</text>
+</svg>
+</div>
+</body>
+</html>

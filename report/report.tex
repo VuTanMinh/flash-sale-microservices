@@ -377,7 +377,16 @@ The study also evaluates a load-shedding design and, in the replica design,
 compares 1, 2 and 4 Inventory Service replicas on the same Amazon Web Services (AWS) Elastic Compute Cloud (EC2)
 host. The
 later chapters use these five names, and Table~\ref{tab:design-codes} gives
-the codes used in tables and figures.
+the codes used in tables and figures. Figure~\ref{fig:designs-overview} shows
+the five designs, the workload that drives the official runs and what each
+run measures.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{figures/diagrams/designs-overview.pdf}
+  \caption{The five designs and how they are compared.}
+  \label{fig:designs-overview}
+\end{figure}
 
 \section{Project Objectives}
 \label{sec:objectives}
@@ -1138,9 +1147,10 @@ overselling.
   \label{fig:erd-baseline}
 \end{figure}
 
-Tables~\ref{tab:schema-order} and~\ref{tab:schema-other}, generated from the
-EF Core model snapshots and the baseline SQL script, give every column with
-its type, nullability and key or constraint. Four unique indexes carry the idempotency guarantees:
+Tables~\ref{tab:schema-order} and~\ref{tab:schema-other} in
+Appendix~\ref{app:impl}, generated from the EF Core model snapshots and the
+baseline SQL script, give every column with its type, nullability and key or
+constraint. Four unique indexes carry the idempotency guarantees:
 \texttt{orders.IdempotencyKey} (one order per client key),
 \texttt{processed\_messages.MessageId} in each service schema (each broker
 message is applied at most once by each consumer) and
@@ -1148,87 +1158,6 @@ message is applied at most once by each consumer) and
 per order). \texttt{order\_status\_history} records each transition of the
 six-state model (Section~\ref{sec:order-state-machine}), and its identity
 column \texttt{Seq} gives the order in which the rows were written.
-
-\begin{table}[tbp]
-\renewcommand{\arraystretch}{0.88}
-\centering
-\footnotesize
-\caption{Columns, keys and constraints of the \texttt{order\_service} tables.}
-\label{tab:schema-order}
-\begin{tabular}{@{}llccl@{}}
-\toprule
-\rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
-\midrule
-orders & Id & uuid & no & PK \\
- & CompletedAt & timestamp & yes & -- \\
- & ConfirmedOrRejectedAt & timestamp & yes & -- \\
- & CorrelationId & text & no & index \\
- & IdempotencyKey & text & no & unique \\
- & ProductId & text & no & -- \\
- & Quantity & integer & no & -- \\
- & RequestAcceptedAt & timestamp & no & -- \\
- & State & text & no & index, concurrency token \\
-\midrule
-order\_status\_history & Id & uuid & no & PK \\
- & At & timestamp & no & -- \\
- & FromState & text & yes & -- \\
- & Implied & boolean & no & -- \\
- & MessageId & uuid & yes & -- \\
- & OrderId & uuid & no & index \\
- & Seq & bigint & no & identity \\
- & ToState & text & no & -- \\
-\midrule
-outbox\_events & Id & uuid & no & PK \\
- & CreatedAt & timestamp & no & -- \\
- & EventType & text & no & -- \\
- & OrderId & uuid & no & -- \\
- & Payload & jsonb & no & -- \\
- & Published & boolean & no & index \\
- & PublishedAt & timestamp & yes & -- \\
-\midrule
-processed\_messages & Id & uuid & no & PK \\
- & MessageId & uuid & no & unique \\
- & MessageType & text & no & -- \\
- & ProcessedAt & timestamp & no & -- \\
-\bottomrule
-\end{tabular}
-\vspace{8pt}
-\centering
-\footnotesize
-\caption{Columns and constraints of the Inventory and baseline tables.}
-\label{tab:schema-other}
-\begin{tabular}{@{}llccl@{}}
-\toprule
-\rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
-\midrule
-\multicolumn{5}{@{}l}{\textit{Schema \texttt{inventory\_service} (Inventory Service, EF Core)}} \\
-\midrule
-outbox\_events & Id & uuid & no & PK \\
- & CreatedAt & timestamp & no & -- \\
- & EventType & text & no & -- \\
- & OrderId & uuid & no & unique \\
- & Payload & jsonb & no & -- \\
- & Published & boolean & no & index \\
- & PublishedAt & timestamp & yes & -- \\
-\midrule
-processed\_messages & Id & uuid & no & PK \\
- & MessageId & uuid & no & unique \\
- & MessageType & text & no & -- \\
- & ProcessedAt & timestamp & no & -- \\
-\midrule
-\multicolumn{5}{@{}l}{\textit{Baseline tables in \texttt{order\_service} (raw SQL)}} \\
-\midrule
-inventory & product\_id & text & no & PK \\
- & stock & integer & no & -- \\
-\midrule
-baseline\_orders & id & uuid & no & PK, default \texttt{gen\_random\_uuid()} \\
- & config & text & no & check: C0 or C1 \\
- & product\_id & text & no & -- \\
- & result & text & no & check: Confirmed or Rejected \\
- & created\_at & timestamptz & no & default \texttt{now()} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Class Diagram}
 \label{sec:class-diagram}
@@ -3507,6 +3436,93 @@ switches Inventory to the admin account fails three checks.
 Run project commands from the repository root and resolve script paths relative to
 the script location. Do not rely on a machine-specific drive letter or an
 untracked setup checklist.
+
+\subsection{Database tables}
+
+Tables~\ref{tab:schema-order} and~\ref{tab:schema-other} list every column of
+the tables drawn in Figures~\ref{fig:erd-order} to~\ref{fig:erd-baseline}, with
+its type, nullability and key or constraint.
+
+\begin{table}[tbp]
+\renewcommand{\arraystretch}{0.88}
+\centering
+\footnotesize
+\caption{Columns, keys and constraints of the \texttt{order\_service} tables.}
+\label{tab:schema-order}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+\rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
+\midrule
+orders & Id & uuid & no & PK \\
+ & CompletedAt & timestamp & yes & -- \\
+ & ConfirmedOrRejectedAt & timestamp & yes & -- \\
+ & CorrelationId & text & no & index \\
+ & IdempotencyKey & text & no & unique \\
+ & ProductId & text & no & -- \\
+ & Quantity & integer & no & -- \\
+ & RequestAcceptedAt & timestamp & no & -- \\
+ & State & text & no & index, concurrency token \\
+\midrule
+order\_status\_history & Id & uuid & no & PK \\
+ & At & timestamp & no & -- \\
+ & FromState & text & yes & -- \\
+ & Implied & boolean & no & -- \\
+ & MessageId & uuid & yes & -- \\
+ & OrderId & uuid & no & index \\
+ & Seq & bigint & no & identity \\
+ & ToState & text & no & -- \\
+\midrule
+outbox\_events & Id & uuid & no & PK \\
+ & CreatedAt & timestamp & no & -- \\
+ & EventType & text & no & -- \\
+ & OrderId & uuid & no & -- \\
+ & Payload & jsonb & no & -- \\
+ & Published & boolean & no & index \\
+ & PublishedAt & timestamp & yes & -- \\
+\midrule
+processed\_messages & Id & uuid & no & PK \\
+ & MessageId & uuid & no & unique \\
+ & MessageType & text & no & -- \\
+ & ProcessedAt & timestamp & no & -- \\
+\bottomrule
+\end{tabular}
+\vspace{8pt}
+\centering
+\footnotesize
+\caption{Columns and constraints of the Inventory and baseline tables.}
+\label{tab:schema-other}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+\rowcolor{gray!15} \textbf{TABLE} & \textbf{COLUMN} & \textbf{TYPE} & \textbf{NULL} & \textbf{KEY OR CONSTRAINT} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Schema \texttt{inventory\_service} (Inventory Service, EF Core)}} \\
+\midrule
+outbox\_events & Id & uuid & no & PK \\
+ & CreatedAt & timestamp & no & -- \\
+ & EventType & text & no & -- \\
+ & OrderId & uuid & no & unique \\
+ & Payload & jsonb & no & -- \\
+ & Published & boolean & no & index \\
+ & PublishedAt & timestamp & yes & -- \\
+\midrule
+processed\_messages & Id & uuid & no & PK \\
+ & MessageId & uuid & no & unique \\
+ & MessageType & text & no & -- \\
+ & ProcessedAt & timestamp & no & -- \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Baseline tables in \texttt{order\_service} (raw SQL)}} \\
+\midrule
+inventory & product\_id & text & no & PK \\
+ & stock & integer & no & -- \\
+\midrule
+baseline\_orders & id & uuid & no & PK, default \texttt{gen\_random\_uuid()} \\
+ & config & text & no & check: C0 or C1 \\
+ & product\_id & text & no & -- \\
+ & result & text & no & check: Confirmed or Rejected \\
+ & created\_at & timestamptz & no & default \texttt{now()} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Baseline Designs}
 \label{sec:c0-c1}
