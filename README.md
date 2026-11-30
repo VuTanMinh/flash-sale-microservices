@@ -58,8 +58,10 @@ branch and work from its head.
 
 1. **Rebuild every Results table and figure from the saved data** (no Docker,
    no cloud): `python report/figures/analyze_official.py`, then
-   `latexmk -pdf report.tex` in `report/`. On an unchanged checkout nothing in
-   `report/figures/official/` changes.
+   `python report/figures/results_charts.py` (the charts of the Deployment and
+   Evaluation chapter, its headline table and the backlog recovery figure, read
+   from the same saved data), then `latexmk -pdf report.tex` in `report/`. On an
+   unchanged checkout nothing in `report/figures/official/` changes.
 2. **Run a validated experiment yourself** with the official runs' code
    (`git checkout w14-official`) on a local copy of the EC2 stack (Docker and
    JMeter):
@@ -81,13 +83,28 @@ experiments).
 
 - The source code as submitted is the annotated tag **`code-lock-2026-11-27`**.
   Its service code (`src/`) is identical to commit `d9eec66`, the last commit
-  that changed service code or tests; later commits change only the report,
-  the documentation, evidence files, the ignore files, comments in two
-  verification scripts, one table header written by the report's figure
-  script (`report/figures/analyze_official.py`) and six report checks
-  (`scripts/verify-{baseline,order,inventory,delivery,publication,failure}-report.ps1`),
-  which now require the report to describe its evidence in words, with no
-  evidence path (`tests/evidence/20261126T182340Z-report-check-paths/`).
+  that changed service code or tests, and `src/`, `infra/` and `tests/jmeter/`
+  are identical in `d9eec66`, in the tag and in the latest commit. Later
+  commits change only:
+  - the report (`report/`), including the report's figure and diagram scripts
+    in `report/figures/` and the new `report/figures/results_charts.py`;
+  - the documentation (`docs/`) and this README;
+  - evidence files (`tests/evidence/`);
+  - the ignore files (`.gitignore`, `.dockerignore`);
+  - the demonstration page (`demo-results/ui/`);
+  - comments in two verification scripts (`scripts/verify-deployment.ps1`,
+    `scripts/verify-load-shedding.ps1`);
+  - nine report checks, each in how it reads the report: six
+    (`scripts/verify-{baseline,order,inventory,delivery,publication,failure}-report.ps1`)
+    require the report to describe its evidence in words, with no evidence
+    path (`tests/evidence/20261126T182340Z-report-check-paths/`); five
+    (`scripts/verify-{order,delivery,failure,observability}-report.ps1` and
+    `scripts/verify-design-chapter.ps1`) read the test-case IDs from the
+    report's Appendix A; three (`scripts/verify-design-chapter.ps1`,
+    `scripts/verify-requirements-trace.ps1` and
+    `scripts/verify-observability-report.ps1`) find the renamed chapters and
+    sections of the report's seven-chapter structure; and the order check
+    follows the report's new wording of the delayed-requeue fix.
 - The official results come from the tag **`w14-official`** (`9d00bea`). The
   report's section "Changes After the Freeze" lists every service change
   between the two tags and whether it touches the measured path.
