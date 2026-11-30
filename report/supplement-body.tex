@@ -59,25 +59,23 @@ workflow verifier.
 the code in five places.
 
 \begin{itemize}
-  \item They drew Nginx in front of Order Service, but at that point Nginx forwarded nothing; it has fronted Order Service since Week~12.
+  \item They drew Nginx in front of Order Service, but at that point Nginx forwarded nothing; it fronted Order Service only with load shedding.
   \item They drew a plain publish and confirm, without the required-queue
-    check and the \texttt{mandatory} flag added in Week 6.
+    check and the \texttt{mandatory} flag added with the Outbox publisher.
   \item They left out the Inbox steps.
-  \item They left out the Week 7 warm-up gate (\texttt{NOT\_OPEN}).
+  \item They left out the warm-up gate (\texttt{NOT\_OPEN}).
   \item They drew the two consumers of \texttt{StockReserved} one after
     the other, although they run concurrently.
 \end{itemize}
 
 This section had the same problem. It described a handler that nacked with
-requeue and ``no DLQ yet''. Both points have been out of date since the
-Week 10 retry and DLQ code. The diagrams and the text are now rewritten from
+requeue and ``no DLQ yet''. Both points have been out of date since the retry and DLQ code was added. The diagrams and the text are now rewritten from
 the code.
 
 \paragraph{The concurrent fork.} The two \texttt{StockReserved} consumers
 are independent. If \texttt{OrderProcessed} reaches Order Service before
 step 22 commits, the order is still \texttt{PendingStock}. The transition to
-\texttt{Completed} is not yet legal. Until Week 9 the message was then
-dead-lettered. Now Order Service writes nothing for it, republishes it onto a
+\texttt{Completed} is not yet legal. Before the fix the message was then dead-lettered. Now Order Service writes nothing for it, republishes it onto a
 delayed retry queue (2, 4, then 8\,s) and applies it once the order is
 \texttt{Confirmed} (TP-M02).
 
@@ -119,8 +117,7 @@ At the end, every queue and every DLQ was empty (27 of 27 live checks in that
 run). Only
 orderings that cause and effect guarantee are compared, because a publisher
 marks a row published only after the confirm returns. Reconstructing the
-same path from the three services' logs by \texttt{CorrelationId} is the
-Week 11 trace (TP-P03).
+same path from the three services' logs by \texttt{CorrelationId} is the order trace (TP-P03).
 
 \paragraph{Negative control.} To rule out a false pass, the same live run
 was repeated with one deliberate break: the Process Worker was configured to
@@ -323,14 +320,13 @@ with a three-phase JMeter plan for overload and recovery: 30\,s at 3 orders/s
 (baseline), 60\,s at 60 orders/s (overload), and 60\,s back at 3 orders/s
 (recovery). Every limit is on: Nginx at 20 requests/s with a burst of 1,
 admission at 8 concurrent new orders and an Outbox backlog of 20, and a
-queue bound of 5. These values are local and pre-pilot; the Week~13 pilot
-fixes the official ones. The baseline rate is deliberately below the
+queue bound of 5. These values are local and pre-pilot; the EC2 pilot fixes the official ones. The baseline rate is deliberately below the
 throughput of the slowest stage. The Process Worker spends a fixed 200\,ms per
 order and ran at about 3.7 orders/s in this test. In an earlier run at 5
 orders/s, the Worker's in-flight backlog kept growing during ``recovery'',
 which prevented that phase from showing a return to a stable state.
 
-\paragraph{What is measured.} The Week~11 collector samples the queues, the
+\paragraph{What is measured.} The run collector samples the queues, the
 Outbox and the services during the run, and the extraction script turns them
 into numbers. The \emph{backlog drain after overload} is the time from the end
 of the overload phase until all queued work (both services' unpublished Outbox
@@ -339,8 +335,7 @@ baseline level, while recovery load continues. The \emph{final drain} is the
 time from the last submission until the queues and Outboxes are empty and no
 pending orders remain. The \emph{recovery time} runs from the start of the recovery
 phase to the first 10\,s window whose requests are back in range: no refusals,
-no errors, p95 at most 1\,s, and at least one accepted order per second. The
-review after Week~12 tightened both the backlog and the recovery definition;
+no errors, p95 at most 1\,s, and at least one accepted order per second. The review in Part~\ref{sec:review-fixes} tightened both the backlog and the recovery definition;
 the earlier ones missed the Worker's backlog and could count a phase that
 refused everything as recovered.
 
@@ -388,8 +383,7 @@ stays below 20 and the run settles within seconds. The plotting script used
 the overload-run records from before and after the fixes.
 
 \paragraph{Repeat on the EC2 deployment (preliminary, one run, earlier
-code).} The same plan and limits ran on the EC2 stack deployed with the
-Week~12 Terraform and Compose files, with JMeter on its own
+code).} The same plan and limits ran on the EC2 stack deployed with the Terraform and Compose files of that earlier code, with JMeter on its own
 \texttt{c7i-flex.large} host and the backend on an \texttt{m7i-flex.large}.
 Of 4,029 order submissions, Nginx refused 2,411 with 429 and the admission
 limits 720 with 503; both counts matched JMeter exactly, and ten sampled
@@ -398,7 +392,7 @@ completed, stock fell from 10,000 to 9,102 and the validator passed C3.
 Everything had drained 48\,s after the last submission, the recovery phase had
 no errors (p95 19\,ms), and no container restarted. Every admission refusal
 came from the Outbox-backlog bound, including a few during the slow phases.
-The Week~13 pilot must therefore set that threshold along with the others.
+The EC2 pilot must therefore set that threshold along with the others.
 This run's numbers describe only the code from before the review. The raw JTL
 and samples were not copied back before the stack was destroyed. Without them,
 the run cannot be re-measured with the new definitions.
@@ -651,7 +645,7 @@ in the pilot.
 \begin{table}[tbp]
 \centering
 \footnotesize
-\caption{Correctness by configuration in the Week~13 EC2 pilot.}
+\caption{Correctness by configuration in the EC2 pilot.}
 \label{tab:pilot-correctness}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lrrrrrl@{}}
@@ -673,7 +667,7 @@ The validator's checks supply the Oversold and Lost counts
 \begin{table}[tbp]
 \centering
 \footnotesize
-\caption{Throughput and latency in the Week~13 EC2 pilot.}
+\caption{Throughput and latency in the EC2 pilot.}
 \label{tab:pilot-latency}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
@@ -906,11 +900,11 @@ orders/s but answered in about 1.1\,s (JMeter's threads then offered it only
 160/s), while C2 accepted all 202 requests/s with a p95 under 61\,ms but its one
 Inventory consumer, which handles one message at a time, decided only about
 71/s, so decisions fell a minute behind. This single-machine, one-run result
-is preliminary; it names the bottleneck that C4 and the Week~13 EC2 pilot
+is preliminary; it names the bottleneck that C4 and the EC2 pilot
 must measure.\par
 
 Open at the time of the review: every limit was a pre-pilot value, and each
-overload number was a single run. The Week~13 pilot then calibrated and locked
+overload number was a single run. The EC2 pilot then calibrated and locked
 the limits (Part~\ref{app:pilot}). The raw data from the first EC2 run
 remains lost. The rerun on the reviewed code replaces it.
 
@@ -1038,8 +1032,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 \label{app:evidence}
 % ============================================================
 
-The submitted source package includes all logs and raw data, including the
-Week~3 baseline results. Records use the run's UTC time to preserve earlier
+The submitted source package includes all logs and raw data, including the results of the baseline increment. Records use the run's UTC time to preserve earlier
 results. The package's evidence index maps every
 requirement in the brief to its test cases, status and logs. The test plan
 lists each case's records. Table~\ref{tab:app-evidence} identifies the records

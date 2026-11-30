@@ -57,7 +57,7 @@ foreach ($id in "TP-A01", "TP-A02", "TP-A03", "TP-A04", "TP-A05", "TP-A06", "TP-
 foreach ($stale in "there is no event publication yet", "currently has no legal outgoing transition", "Verified manually against the running service", "Passed: 17") {
     Check "no stale claim: '$stale'" (-not $sec.Contains($stale))
 }
-Check "early OrderProcessed: the Week 9 fix (TP-M02) is stated" ($sec.Contains("fixed in Week 9") -and $trace.Contains("fixed in Week 9 (TP-M02)"))
+Check "early OrderProcessed: the delayed-requeue fix (TP-M02) is stated" ($sec.Contains("fixed by adding up to three delayed requeues") -and $trace.Contains("fixed by adding up to three delayed requeues (TP-M02)"))
 
 Write-Host ""
 if ($failures -gt 0) { Write-Host "$failures check(s) failed." -ForegroundColor Red; exit 1 }

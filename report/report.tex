@@ -482,9 +482,7 @@ fixed the inventory invariants, the order state machine, the failure model
 and the experiment protocol in the project documentation. The tests and
 experiments therefore had written criteria to check against.
 
-\paragraph{Practical part.} Development was incremental, following the
-15-week roadmap in the brief, in which each week has its own implementation
-and report deliverables. It began with the deliberately unsafe baseline and the synchronous
+\paragraph{Practical part.} Development was incremental, and each increment had its own implementation and report deliverables. It began with the deliberately unsafe baseline and the synchronous
 PostgreSQL baseline. The next stages added the Order Service, the Outbox, the
 Inventory Service with its Lua reservation, the Inbox, retries, dead-letter
 queues and reconciliation, the Process Worker and observability, and finally
@@ -1149,23 +1147,9 @@ achieved (Section~\ref{sec:locked}).
 \label{sec:bg-devmodel}
 
 A development model fixes the order in which a system is built and the rule
-that decides when a step is finished. This project followed an incremental
-model: the system grew in weekly steps along the 15-week roadmap in the brief,
-and every step added one capability to the base built before it. The
-first versions of the features of weeks 5 to 11 were committed between 24
-August and 20 September 2026; from 1 October each week was checked again, in
-order, against its test-plan cases with verifier scripts and saved evidence,
-and fixed where a check failed. The roadmap fixes the scope, the inventory invariants, the order state
-machine and the experiment protocol in the first week and builds the naive and
-synchronous baselines in the third. Weeks 5 to 12 add the Order Service, the
-Outbox, the Inventory Service, the Inbox, the recovery controls, the Process
-Worker and load shedding. The code is locked after the pilot in week 13, and
-the last week allows no new functions.
+that decides when a step is finished. This project followed an incremental model: the system grew in increments, and every increment added one capability to the base built before it. The first increment fixed the scope, the inventory invariants and the order state machine, and the next built the naive and synchronous baselines. The following increments added the API and event contracts with the test plan, the Order Service, the Outbox, the Inventory Service, the Inbox, the recovery controls, the Process Worker and load shedding. The first versions of the increments up to the Process Worker were built first, and each of them was then checked again, in order, against its test-plan cases with verifier scripts and saved evidence, and fixed where a check failed. The code was locked after the pilot, before the official runs.
 
-From week 4 the acceptance criteria were written before the code: the test
-plan (20 August 2026) gives every case its inputs and its expected outcome. A
-case whose script did not exist yet was entered as planned, and its script
-was written when that week was checked. A case counted as passed only when its evidence file was
+The acceptance criteria were written in the test plan before the increments were checked: it gives every case its inputs and its expected outcome. A case whose script did not exist yet was entered as planned, and its script was written when that increment was checked. A case counted as passed only when its evidence file was
 committed and showed the pass. For 25 of the 42 verifier scripts, the repository also
 holds a run against a deliberately broken build or, for the report verifiers,
 an older version of the chapter: a negative control, in which the check must
@@ -2490,15 +2474,9 @@ through the event-driven services, recovery controls, observability and EC2
 deployment. The final section describes problems found during development and
 how they were resolved.
 
-The work followed the incremental model of Section~\ref{sec:bg-devmodel}. Each
-week's step was built on the code of the previous one and kept in a git
-repository on GitHub. Since 25 November 2026, after the official runs, a
-GitHub Actions workflow restores and builds the solution and runs the unit
+The work followed the incremental model of Section~\ref{sec:bg-devmodel}. Each increment was built on the code of the previous one and kept in a git repository on GitHub. After the official runs, a GitHub Actions workflow was added; it restores and builds the solution and runs the unit
 tests of Order Service, Inventory Service and the Process Worker on every push
-and pull request (Section~\ref{sec:automated-testing}). A step was counted as done only when
-the evidence of its test plan cases had been committed to the repository; for
-weeks 1 to 11 that evidence was produced when they were checked again from 1
-October 2026 (Section~\ref{sec:bg-devmodel}), and
+and pull request (Section~\ref{sec:automated-testing}). An increment was counted as done only when the evidence of its test plan cases had been committed to the repository; for the increments up to the Process Worker and observability, that evidence was produced when they were checked again (Section~\ref{sec:bg-devmodel}), and
 the sections below report that evidence with each part.
 
 The implementation sections describe what was built and give the verification evidence. The longer
@@ -2918,7 +2896,7 @@ recorded.
 
 An \texttt{OrderProcessed} that arrives while the order is
 \texttt{PendingStock} used to be dead-lettered instead of retried. That was
-fixed in Week 9 by adding up to three delayed requeues. The completion is
+fixed by adding up to three delayed requeues. The completion is
 applied if the order reaches \texttt{Confirmed} in time. Otherwise it is
 dead-lettered.
 
@@ -3680,8 +3658,7 @@ redelivered message is a no-op with one Inbox row. Two different messages for
 an order already in its target state are both absorbed. A genuine conflict
 throws and records nothing. An early completion is neither applied nor
 recorded, then is applied exactly once after \texttt{StockReserved}.
-In that week's saved unit-test results the suite has 45 tests, and all
-pass.
+In the saved unit-test results of this increment the suite has 45 tests, and all pass.
 
 The delivery verifier shows that a consumer killed after its commit and before
 its ack replays safely. Tests on the running system cover concurrent,
@@ -4816,7 +4793,7 @@ Queue full at the Worker (post-freeze fix) & Frozen and fixed Worker, 9 overload
 \section{Automated Testing}
 \label{sec:automated-testing}
 GitHub Actions runs the CI workflow on pushes and pull requests. The workflow
-was added on 25 November 2026, after the official runs (Supplement~S8.4). One job
+was added after the official runs (Supplement~S8.4). One job
 restores and builds the solution in Release mode and runs the Order Service
 and Inventory Service test projects. It also runs the Process Worker test
 project, which restores and builds independently because it is outside the
@@ -6262,14 +6239,14 @@ counts the cases by area.
 Environment and build & TP-E01--E04 & 4 & 0 \\
 Baseline (C0, C1) & TP-B01--B05 & 5 & 0 \\
 Documentation consistency & TP-D01--D04 & 4 & 0 \\
-Order API (Week 5) & TP-A01--A07 & 7 & 0 \\
-Outbox and publication (Week 6) & TP-O01--O03 & 3 & 0 \\
+Order API & TP-A01--A07 & 7 & 0 \\
+Outbox and publication & TP-O01--O03 & 3 & 0 \\
 Inventory reservation & TP-I01--I04 & 4 & 0 \\
-Workflow and correctness (Week 8) & TP-W01--W05 & 5 & 0 \\
-Delivery semantics (Week 9) & TP-M01--M03 & 3 & 0 \\
-Failure handling (Week 10) & TP-F01--F03 & 3 & 0 \\
-Worker and observability (Week 11) & TP-P01--P08 & 8 & 0 \\
-Overload, deployment and experiments (Weeks 12--14) & TP-L01--L08, TP-X01--X14 & 22 & 0 \\
+Workflow and correctness & TP-W01--W05 & 5 & 0 \\
+Delivery semantics & TP-M01--M03 & 3 & 0 \\
+Failure handling & TP-F01--F03 & 3 & 0 \\
+Worker and observability & TP-P01--P08 & 8 & 0 \\
+Overload, deployment and experiments & TP-L01--L08, TP-X01--X14 & 22 & 0 \\
 \midrule
 Total & 68 & 68 & 0 \\
 \bottomrule
@@ -6289,8 +6266,7 @@ each claim can be traced to its committed evidence.
 
 The Order Service test cases of Section~\ref{sec:order-service} are listed
 in Table~\ref{tab:trace-order} with their results. The early \texttt{OrderProcessed} event that used
-to be dead-lettered while the order was still \texttt{PendingStock} was
-fixed in Week 9 (TP-M02).
+to be dead-lettered while the order was still \texttt{PendingStock} was fixed by adding up to three delayed requeues (TP-M02).
 
 \begin{table}[H]
 \centering
