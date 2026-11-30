@@ -1306,10 +1306,32 @@ return, and the alignment check compares the committed file with the live
 export of the same build. Table~\ref{tab:api-contract} lists the documented
 responses of each endpoint. With load shedding on, a new request can also be
 refused with 503 before an order is created (Section~\ref{sec:load-shedding}).
-Requests and responses are JSON: a client names the product and a quantity of
-one and sends its key in the \texttt{Idempotency-Key} header, and the answer,
-like that of a status query, gives the order's id,
-\texttt{state}, stage timestamps and transition \texttt{history}.
+Requests and responses are JSON. A client creates an order with a body that
+names the product and a quantity of one and sends its key in the
+\texttt{Idempotency-Key} header. The example uses the field names and types of
+the committed contract export (\texttt{docs/api-contract-v1.json}); the values
+in angle brackets stand for the generated id and the UTC times.
+
+\begin{figure}[H]
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
+POST /api/orders          Idempotency-Key: <client key>
+{ "productId": "flash-product-1", "quantity": 1 }
+
+201 Created
+{ "id": "<uuid>", "productId": "flash-product-1", "quantity": 1,
+  "state": "PendingStock", "requestAcceptedAt": "<UTC time>",
+  "confirmedOrRejectedAt": null, "completedAt": null,
+  "history": [ { "from": null, "to": "PendingStock",
+                 "at": "<UTC time>", "implied": false } ] }
+\end{Verbatim}
+\end{figure}
+
+The answer to \texttt{GET /api/orders/}\texttt{\{id\}} has the same fields. The
+\texttt{state} is one of the six states of Section~\ref{sec:order-state-machine};
+\texttt{confirmedOrRejectedAt} and \texttt{completedAt} stay empty until the
+order reaches those stages; \texttt{history} lists every transition with its
+time, and \texttt{implied} marks a \texttt{Processing} step that was recorded
+together with the completion.
 
 \begin{table}[tbp]
 \centering
@@ -1507,8 +1529,10 @@ limit.
 The tested scaling is horizontal within one host: the replica design runs one,
 two or four Inventory Service containers on the same queue, whose Outbox
 publishers claim pending rows with \texttt{FOR UPDATE SKIP LOCKED}. This is
-the only load balancing in the system, and every official run used the same
-\texttt{m7i-flex.large} host. HTTP responses are not cached, because an
+the only load balancing in the system. Vertical scaling is available through
+the backend instance-type setting of the infrastructure code, but every
+official run used the same \texttt{m7i-flex.large} host, so the effect of a
+larger host was not measured. HTTP responses are not cached, because an
 order's state changes until it is final. The tested
 deployment has no redundancy: every component runs as a single container on
 one host, and losing that host stops the sale; a highly available version
