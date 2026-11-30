@@ -58,6 +58,8 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric}
 \usepackage[hidelinks]{hyperref}
+% a citation list such as [27, 28, 29] is kept on one line (review K)
+\AtBeginDocument{\let\citeorig\cite\renewcommand{\cite}[1]{\mbox{\citeorig{#1}}}}
 
 \setcounter{tocdepth}{2}
 
@@ -452,7 +454,7 @@ baselines through the Order Service, the Outbox, the Inventory Service with
 its Lua reservation, the Inbox, retries, dead-letter queues and
 reconciliation, the Process Worker and observability, to load shedding. Every
 feature has test cases in the test plan (Appendix~\ref{app:test-plan}); a case
-counts as passed only when its saved evidence shows it, and 25 of the 42
+counts as passed only when its saved evidence shows it, and 24 of the 42
 verifiers were also run against a deliberately broken build or an older
 chapter to show that they can fail. The experiments then ran on AWS EC2 in
 three steps: a pilot to calibrate the settings, a code and matrix freeze, and
@@ -557,16 +559,16 @@ model (Section~\ref{sec:bg-load}).
 \toprule
 \rowcolor{gray!15} \textbf{\stk{WORK,}{AUTHORS}} & \textbf{\stk{MAIN}{FEATURES}} & \textbf{STRENGTHS} & \textbf{\stk{WEAK-}{NESSES}} & \textbf{\stk{TECHNO-}{LOGIES}} & \textbf{\stk{TAKEN OR}{ADDED HERE}} \\
 \midrule
-\emph{Enterprise Integration Patterns}~\cite{hohpe-eip,eip-idempotent,eip-dead-letter}; G.~Hohpe, B.~Woolf & Idempotent Receiver, Dead Letter Channel and other messaging patterns & Isolates poison messages and handles redelivery & Leaves inventory atomicity to the application & Technology-neutral (pattern catalogue) & Idempotent consumers and a dead-letter queue per service \\
-\emph{Microservices Patterns}~\cite{richardson-patterns,richardson-outbox,richardson-idempotent}; C.~Richardson & Transactional Outbox and Idempotent Consumer patterns & Order and event commit together; no change is repeated & Needs a relay; state and stock rules stay with the application & Technology-neutral (pattern descriptions) & The Outbox in both producers and the Inbox in each consumer \\
-\emph{Designing Data-Intensive Applications}~\cite{kleppmann-ddia}; M.~Kleppmann & One effect per message needs deduplication or an idempotent receiver & Explains why broker delivery alone is not enough & Keys and transaction boundaries are left to the service & Technology-neutral (book) & The message id stored in the business transaction \\
-\emph{Sagas}~\cite{garcia-molina-sagas}; H.~Garcia-Molina, K.~Salem & Local transactions, each with a compensating step & Handles a step that fails after earlier commits & Needs explicit compensation rules & Technology-neutral (paper) & Not adopted: the Worker always succeeds \\
-\emph{Life Beyond Distributed Transactions}~\cite{helland-beyond}; P.~Helland & One entity per transaction; other entities reached by idempotent messages & Each service keeps its own state with local writes & Cross-service correctness rests on messages and state rules & Technology-neutral (paper) & Local transactions linked by events, deterministic message ids \\
-\emph{Data Management in Microservices}~\cite{laigner-microservices}; R.~Laigner et~al. & Survey: literature, open-source systems, over 120 practitioners & Shows why cross-service invariants must be stated & Describes the problem, not an algorithm or a capacity & Technology-neutral (survey) & The Outbox, the Inbox and a schema per service \\
-\emph{Handling Overload}~\cite{sre-overload}; A.~Forero Cuervo & Refuse excess work early and cheaply; clients limit their retries & Early refusal can keep capacity for admitted orders & Needs a threshold chosen for the workload and host & Technology-neutral (book chapter) & 429 and 503 with \texttt{Retry-After} \\
-\emph{SEDA}~\cite{welsh-seda}; M.~Welsh, D.~Culler, E.~Brewer & Stages joined by queues, with admission control on each queue & Degrades gracefully; queue growth is visible & More workers on a shared resource add no capacity & Technology-neutral (paper) & Bounded queues, a gateway rate limit, admission control \\
-\emph{The Tail at Scale}~\cite{dean-tail}; J.~Dean, L.~A.~Barroso & The latency tail, not the mean, decides how a large system feels & Separates slow orders from typical ones & Invariants and capacity need separate checks & Technology-neutral (article) & p95 and p99 latency reporting \\
-\emph{Open Versus Closed}~\cite{schroeder-open-closed}; B.~Schroeder et~al. & Closed-loop and open load behave differently; a closed loop can hide overload & An arrival-rate target suits independent buyers & The generator can fall behind, so the achieved rate is needed & Technology-neutral (paper) & Open-model runs with the achieved rate reported \\
+\emph{Enterprise Integration Patterns} \cite{hohpe-eip,eip-idempotent,eip-dead-letter}; G.~Hohpe, B.~Woolf & Idempotent Receiver, Dead Letter Channel and other messaging patterns & Isolates poison messages and handles redelivery & Leaves inventory atomicity to the application & Technology-neutral (pattern catalogue) & Idempotent consumers and a dead-letter queue per service \\
+\emph{Microservices Patterns} \cite{richardson-patterns,richardson-outbox,richardson-idempotent}; C.~Richardson & Transactional Outbox and Idempotent Consumer patterns & Order and event commit together; no change is repeated & Needs a relay; state and stock rules stay with the application & Technology-neutral (pattern descriptions) & The Outbox in both producers and the Inbox in each consumer \\
+\emph{Designing Data-Intensive Applications} \cite{kleppmann-ddia}; M.~Kleppmann & One effect per message needs deduplication or an idempotent receiver & Explains why broker delivery alone is not enough & Keys and transaction boundaries are left to the service & Technology-neutral (book) & The message id stored in the business transaction \\
+\emph{Sagas} \cite{garcia-molina-sagas}; H.~Garcia-Molina, K.~Salem & Local transactions, each with a compensating step & Handles a step that fails after earlier commits & Needs explicit compensation rules & Technology-neutral (paper) & Not adopted: the Worker always succeeds \\
+\emph{Life Beyond Distributed Transactions} \cite{helland-beyond}; P.~Helland & One entity per transaction; other entities reached by idempotent messages & Each service keeps its own state with local writes & Cross-service correctness rests on messages and state rules & Technology-neutral (paper) & Local transactions linked by events, deterministic message ids \\
+\emph{Data Management in Microservices} \cite{laigner-microservices}; R.~Laigner et~al. & Survey: literature, open-source systems, over 120 practitioners & Shows why cross-service invariants must be stated & Describes the problem, not an algorithm or a capacity & Technology-neutral (survey) & The Outbox, the Inbox and a schema per service \\
+\emph{Handling Overload} \cite{sre-overload}; A.~Forero Cuervo & Refuse excess work early and cheaply; clients limit their retries & Early refusal can keep capacity for admitted orders & Needs a threshold chosen for the workload and host & Technology-neutral (book chapter) & 429 and 503 with \texttt{Retry-After} \\
+\emph{SEDA} \cite{welsh-seda}; M.~Welsh, D.~Culler, E.~Brewer & Stages joined by queues, with admission control on each queue & Degrades gracefully; queue growth is visible & More workers on a shared resource add no capacity & Technology-neutral (paper) & Bounded queues, a gateway rate limit, admission control \\
+\emph{The Tail at Scale} \cite{dean-tail}; J.~Dean, L.~A.~Barroso & The latency tail, not the mean, decides how a large system feels & Separates slow orders from typical ones & Invariants and capacity need separate checks & Technology-neutral (article) & p95 and p99 latency reporting \\
+\emph{Open Versus Closed} \cite{schroeder-open-closed}; B.~Schroeder et~al. & Closed-loop and open load behave differently; a closed loop can hide overload & An arrival-rate target suits independent buyers & The generator can fall behind, so the achieved rate is needed & Technology-neutral (paper) & Open-model runs with the achieved rate reported \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -827,7 +829,7 @@ controls, the Process Worker and load shedding. The increments up to the
 Process Worker were then checked again, in order, against their test-plan
 cases, and fixed where a check failed; the code was locked after the pilot,
 before the official runs. A case counted as passed only when its evidence file
-was committed and showed the pass, and for 25 of the 42 verifier scripts a
+was committed and showed the pass, and for 24 of the 42 verifier scripts a
 negative control, a run against a deliberately broken build or an older
 chapter, shows that the check can fail.
 
@@ -2098,7 +2100,7 @@ The evaluation checks behaviour at the level of components, at service
 boundaries and across the deployed system. The test suite covers 119 unit tests across the Order Service, Inventory
 Service and Process Worker projects, including checks against PostgreSQL and
 Redis (Supplement~S1). Runtime verifiers exercise the
-services together, and 25 of the 42 verifier scripts also have a committed
+services together, and 24 of the 42 verifier scripts also have a committed
 negative control, a run in which a removed safeguard or broken behaviour makes
 a check fail. The correctness validator checks
 stock invariants and order accounting after a run. System-level JMeter tests
@@ -2424,7 +2426,7 @@ queue stay at its 1,000-message bound.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=\textwidth]{figures/official/fig-recovery-rates.png}
+\includegraphics[width=0.95\textwidth]{figures/official/fig-recovery-rates.png}
 \caption{Backlog recovery after the overload runs; one line per run.}
 \label{fig:results-recovery}
 \end{figure}
@@ -2441,7 +2443,7 @@ terminal state.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.9\textwidth]{figures/official/fig-timeline.png}
+\includegraphics[width=0.95\textwidth]{figures/official/fig-timeline.png}
 \caption{Responses and backlogs with and without load shedding.}
 \label{fig:results-backlog-time}
 \end{figure}
@@ -3121,7 +3123,7 @@ each claim can be traced to its committed evidence.
 
 \subsection{Tests behind the Order Service}
 
-The Order Service test cases of Section~\ref{sec:impl-order} are listed
+The Order Service test cases of Section~\ref{sec:order-service} are listed
 in Table~\ref{tab:trace-order} with their results. The early \texttt{OrderProcessed} event that used
 to be dead-lettered while the order was still \texttt{PendingStock} was fixed by adding up to three delayed requeues (TP-M02).
 
@@ -3180,15 +3182,15 @@ Overload & Verified by load-shedding and Outbox-backlog checks. Overload, drain 
 
 \subsection{Tests behind Reliability and Idempotency}
 
-In Section~\ref{sec:week9}, the delivery verifier is TP-M01 and the
+In Section~\ref{sec:week9-c}, the delivery verifier is TP-M01 and the
 ordering verifier is TP-M02. In the replays after completion described in
-Section~\ref{sec:week11}, the Worker's repeated work is TP-P04 case H, the
+Section~\ref{sec:week11-c}, the Worker's repeated work is TP-P04 case H, the
 duplicate copy recognised by Order Service is TP-P04 case C, and a stock
 result that arrives after \texttt{Completed} is covered by TP-M02.
 
 \subsection{Tests behind Failure Handling and Recovery}
 
-In Section~\ref{sec:week10}, the failure-handling verifier is TP-F01 and the
+In Section~\ref{sec:week10-c}, the failure-handling verifier is TP-F01 and the
 reconciliation verifier is TP-F02. The delivery regressions that still pass
 on the same clone are TP-M01 34/34 and TP-M02 44/44. Table~\ref{tab:trace-failure-modes} maps each row
 of Table~\ref{tab:failure-modes} to its test cases.
@@ -3234,7 +3236,7 @@ F22 & Redis Cluster, RabbitMQ Cluster, PostgreSQL replication, multi-region & Br
 
 The naive baseline (C0) is not part of the official matrix: its race
 demonstration, referred to in Table~\ref{tab:results-correctness}, is
-TP-B01 (Section~\ref{sec:impl-baselines}).
+TP-B01 (Section~\ref{sec:c0-c1}).
 
 % ============================================================
 \section{Requirements Traceability}
@@ -3252,20 +3254,20 @@ Tables~\ref{tab:req-trace} and~\ref{tab:req-trace-nfr} link each requirement of 
 \toprule
 \rowcolor{gray!15} \textbf{REQUIREMENT} & \textbf{DESIGNED IN} & \textbf{VERIFIED BY} \\
 \midrule
-FR-1 Order Intake & Section~\ref{sec:impl-order} & Order acceptance and persistence, Section~\ref{sec:impl-order} \\
-FR-2 Status Polling & Section~\ref{sec:api-service-design} & Status lookup and unknown-order check, Section~\ref{sec:impl-order} \\
+FR-1 Order Intake & Section~\ref{sec:impl-order} & Order acceptance and persistence, Section~\ref{sec:order-service} \\
+FR-2 Status Polling & Section~\ref{sec:api-service-design} & Status lookup and unknown-order check, Section~\ref{sec:order-service} \\
 FR-3 Atomic Reservation & Sections~\ref{sec:impl-baselines}, \ref{sec:impl-inventory} & Stock-boundary and contention tests, Section~\ref{sec:test-scenarios} \\
-FR-4 Reservation Result & Section~\ref{sec:week8} & Stock-result transition tests, Section~\ref{sec:week8} \\
+FR-4 Reservation Result & Section~\ref{sec:week8} & Stock-result transition tests, Section~\ref{sec:week8-c} \\
 FR-5 Downstream Processing & Section~\ref{sec:week11} & Worker delay, replay and restart tests, Supplement~S1 \\
-FR-6 Messaging & Section~\ref{sec:impl-outbox} & Broker routing and confirmation tests, Section~\ref{sec:impl-outbox} \\
-FR-7 Transactional Outbox & Sections~\ref{sec:impl-outbox}, \ref{sec:week8} & Atomic commit and publication retry tests, Section~\ref{sec:impl-outbox} \\
-FR-8 Inbox & Section~\ref{sec:week9} & Redelivery after commit before acknowledgement, Section~\ref{sec:week9} \\
-FR-9 Retry and Dead-Letter Queues & Section~\ref{sec:week10} & Poison message and exhausted retry tests, Section~\ref{sec:week10} \\
+FR-6 Messaging & Section~\ref{sec:impl-outbox} & Broker routing and confirmation tests, Section~\ref{sec:outbox} \\
+FR-7 Transactional Outbox & Sections~\ref{sec:impl-outbox}, \ref{sec:week8} & Atomic commit and publication retry tests, Section~\ref{sec:outbox} \\
+FR-8 Inbox & Section~\ref{sec:week9} & Redelivery after commit before acknowledgement, Section~\ref{sec:week9-c} \\
+FR-9 Retry and Dead-Letter Queues & Section~\ref{sec:week10} & Poison message and exhausted retry tests, Section~\ref{sec:week10-c} \\
 FR-10 Reconciliation & Section~\ref{sec:reconciliation} & Stalled-order recovery and alert checks, Section~\ref{sec:reconciliation} \\
-FR-11 Warm-Up Gate & Section~\ref{sec:impl-inventory} & Closed-sale and warm-up read-back tests, Section~\ref{sec:impl-inventory} \\
+FR-11 Warm-Up Gate & Section~\ref{sec:impl-inventory} & Closed-sale and warm-up read-back tests, Section~\ref{sec:inventory} \\
 FR-12 Stage Timestamps and History & Section~\ref{sec:week11} & Timestamp and transition history checks, Supplement~S1 \\
 FR-13 Client and Message Deduplication & Section~\ref{sec:design-decisions} & Client replay, duplicate and invalid event tests, Section~\ref{sec:test-scenarios} \\
-FR-14 Load Shedding & Section~\ref{sec:load-shedding} & Gateway, admission and queue-bound tests, Section~\ref{sec:load-shedding} \\
+FR-14 Load Shedding & Section~\ref{sec:load-shedding} & Gateway, admission and queue-bound tests, Section~\ref{sec:load-shedding-c} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -3287,8 +3289,8 @@ Resilience & Section~\ref{sec:load-shedding} & Overload, drain and recovery test
 Observability & Section~\ref{sec:week11} & Order tracing and metric export checks, Supplement~S1 \\
 Liveness & Sections~\ref{sec:order-state-machine}, \ref{sec:reconciliation} & Stalled-order tests and order accounting, Sections~\ref{sec:reconciliation}, \ref{sec:validation} \\
 Replication Scope & Chapter~\ref{sec:design}, Section~\ref{sec:ec2-deployment} & Same-host replica comparison, Section~\ref{sec:results-replicas} \\
-Reproducibility & Sections~\ref{sec:impl-baselines}, \ref{sec:impl-inventory} & Reset and seed checks and repeated runs, Sections~\ref{sec:impl-baselines}, \ref{sec:results-official} \\
-Security & Section~\ref{sec:security} & Runtime-account isolation check, Section~\ref{sec:devenv}; gateway route and port checks, Section~\ref{sec:ec2-deployment} \\
+Reproducibility & Sections~\ref{sec:impl-baselines}, \ref{sec:impl-inventory} & Reset and seed checks and repeated runs, Sections~\ref{sec:c0-c1}, \ref{sec:results-official} \\
+Security & Section~\ref{sec:security} & Runtime-account isolation check, Section~\ref{sec:devenv-c}; gateway route and port checks, Section~\ref{sec:ec2-deployment-c} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -5590,6 +5592,10 @@ cell gives the median of three runs, with the range in parentheses.
 
 \section{Throughput, Rejection and Errors}
 
+Table~\ref{tab:results-throughput} gives the submission, completion and
+overload rejection of every cell behind Figures~\ref{fig:results-throughput}
+and~\ref{fig:results-refusals}.
+
 \begin{table}[htbp]
 \centering
 \footnotesize
@@ -5602,9 +5608,12 @@ cell gives the median of three runs, with the range in parentheses.
 \end{table}
 
 Achieved is JMeter's submission rate (/s). Accepted counts 2xx responses;
-the count equals the number of orders in the database. Done/s in load, 99\,\%
-done and Completed/s are defined above; for the synchronous baseline, which
-builds no backlog, both rates count the requests decided. Completed/s is
+the count equals the number of orders in the database.
+Done/s in load counts the orders that reached a terminal state per second while
+the load ran, as in Table~\ref{tab:results-headline}; 99\,\% done is defined under
+Table~\ref{tab:results-recovery}. Completed/s divides the completed orders by the load
+time plus the matrix's drain. For the synchronous baseline, which builds no backlog,
+both rates count the requests decided. Completed/s is
 marked with an asterisk because, for the load-shedding and replica designs,
 its drain usually includes the 300\,s reconciliation wait, so it does not
 measure pipeline speed (Table~\ref{tab:results-recovery} gives the drain).
@@ -5613,6 +5622,11 @@ decisions reserved a unit, and no run had any other non-2xx response. Each
 cell gives the median of three runs, with the range in parentheses.
 
 \section{Overload, Backlog and Recovery}
+
+Table~\ref{tab:results-recovery} gives the backlog and recovery of every
+overload cell behind Figure~\ref{fig:results-recovery}, and
+Table~\ref{tab:results-overload} the backlog and drain of every cell of the
+three event-driven designs.
 
 \begin{table}[htbp]
 \centering
@@ -5649,6 +5663,9 @@ Inventory replicas. Drain is the matrix's drain time (s).
 
 \section{Resource Use}
 
+Table~\ref{tab:results-cpu} gives the CPU use by component behind
+Figure~\ref{fig:results-cpu}.
+
 \begin{table}[htbp]
 \centering
 \footnotesize
@@ -5666,6 +5683,9 @@ Under the synchronous baseline, Inventory Service and the Process Worker
 run without taking part, so the table reports zero for both.
 
 \section{Post-freeze Back-pressure Experiment}
+
+Table~\ref{tab:results-bp} compares the frozen and the fixed Process Worker
+of Section~\ref{sec:results-bp} cell by cell.
 
 \begin{table}[htbp]
 \centering

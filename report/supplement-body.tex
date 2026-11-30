@@ -878,7 +878,7 @@ On EC2 the Worker listened only on its own loopback (its
 scraped there; the Compose file now overrides it. The queue policy and the
 collector work through \texttt{docker exec} with no published management
 port and no password on the command line. All three were checked on EC2
-in the overload rerun after the review (Section~\ref{sec:ec2-deployment}).
+in the overload rerun after the review (Section~\ref{sec:ec2-deployment-c}).
 
 The extractor judges recovery latency on accepted responses only,
 needs submissions in every second of the window, never reads a missing
@@ -1084,7 +1084,7 @@ backend because each run was extracted before the next reset.
 \chapter{Failure Scenario Diagrams}
 \label{app:failure-diagrams}
 
-Each diagram below is drawn from the code path and test case described in the accompanying text, in the style of Figures~\ref{fig:seq-happy}--\ref{fig:seq-processing}. Section~\ref{sec:test-scenarios} links each one from its scenario.
+Each diagram below is drawn from the code path and test case described in the accompanying text, in the style of Figures~\ref{fig:seq-happy}--\ref{fig:seq-happy-4} and~\ref{fig:seq-processing}. Section~\ref{sec:test-scenarios} links each one from its scenario.
 
 \begin{figure}[!htbp]
   \centering
@@ -1393,7 +1393,7 @@ These three figures belong to the report's Section~\ref{sec:sequence-diagrams}; 
 The official results describe the service code at \texttt{w14-official}. The
 source history records four commits that changed the service code after that
 tag.
-Only the back-pressure fix above was re-measured on EC2. The final verification
+Only the back-pressure fix below was re-measured on EC2. The final verification
 run repeated the regression tests and their negative controls.
 
 \textbf{Process Worker back-pressure.} After a negative acknowledgement from
