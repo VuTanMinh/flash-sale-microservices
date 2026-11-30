@@ -359,6 +359,9 @@ img.photo { -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 52%, #000
 .tile { overflow: hidden; }
 .tile .p-media { aspect-ratio: 1; }
 .tile .p-media svg.art { width: 58%; }
+.tile .p-media.photo-tile::after { display: none; }
+.tile .p-media img.drop-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.tile .p-media.photo-tile { border-bottom: 1px solid rgba(15,23,42,.08); }
 .tile .p-badge { font-size: 13px; padding: 4px 8px; top: 12px; left: 12px; }
 .tile .drop-tag { top: 12px; right: 12px; font-size: 11px; padding: 5px 7px; }
 .tile .body { padding: 14px 16px 16px; display: grid; gap: 6px; }
@@ -730,28 +733,9 @@ const I = {
 function Earbuds() {
   return <img className="photo" src="images/aurora-x2-earbuds.png" width={330} height={250} alt="Aurora X2 wireless earbuds in their charging case"/>;
 }
-function Hoodie() {
-  return (<svg className="art" viewBox="0 0 200 180" role="img" aria-label="Hoodie">
-    <path d="M70 22c8 14 52 14 60 0l34 20 22 52-26 12-10-24v88H50V82l-10 24-26-12 22-52z" fill="#f472b6" stroke="#0f172a" strokeWidth="4" strokeLinejoin="round"/>
-    <path d="M78 26c4 22 40 22 44 0" fill="none" stroke="#0f172a" strokeWidth="4"/><path d="M92 46v26M108 46v26" stroke="#0f172a" strokeWidth="3"/>
-    <rect x="72" y="118" width="56" height="30" rx="8" fill="#ec4899" stroke="#0f172a" strokeWidth="4"/></svg>);
-}
-function Watch() {
-  return (<svg className="art" viewBox="0 0 200 200" role="img" aria-label="Smart watch">
-    <rect x="72" y="12" width="56" height="44" rx="10" fill="#38bdf8" stroke="#0f172a" strokeWidth="4"/><rect x="72" y="144" width="56" height="44" rx="10" fill="#38bdf8" stroke="#0f172a" strokeWidth="4"/>
-    <rect x="52" y="48" width="96" height="104" rx="28" fill="#0f172a"/><rect x="62" y="58" width="76" height="84" rx="20" fill="#1e293b"/>
-    <path d="M74 104h12l6-16 10 30 8-20h16" fill="none" stroke="#f59e0b" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg>);
-}
-function Speaker() {
-  return (<svg className="art" viewBox="0 0 200 200" role="img" aria-label="Portable speaker">
-    <rect x="46" y="22" width="108" height="160" rx="34" fill="#a78bfa" stroke="#0f172a" strokeWidth="4"/>
-    <circle cx="100" cy="118" r="38" fill="#0f172a"/><circle cx="100" cy="118" r="16" fill="#c4b5fd"/><circle cx="100" cy="58" r="12" fill="#0f172a"/></svg>);
-}
-function Tote() {
-  return (<svg className="art" viewBox="0 0 200 200" role="img" aria-label="Tote bag">
-    <path d="M70 70V52a30 30 0 0 1 60 0v18" fill="none" stroke="#0f172a" strokeWidth="6"/>
-    <path d="M40 70h120l-10 112H50z" fill="#fbbf24" stroke="#0f172a" strokeWidth="4" strokeLinejoin="round"/>
-    <path d="M86 110 100 96l14 14-14 40z" fill="#f97316" stroke="#0f172a" strokeWidth="3"/></svg>);
+/* Next-drop photos: real product photos (Pexels licence; credits in images/CREDITS.md), cropped square to fill the tile. */
+function DropPhoto({ src, alt }: { src: string; alt: string }) {
+  return <img className="drop-photo" src={src} width={800} height={800} loading="lazy" decoding="async" alt={alt}/>;
 }
 
 /* ------------------------------------------------------------ hero slides */
@@ -1201,10 +1185,10 @@ function FlashSale({ mode, setMode, liveOk, why, sim, scId, pick, workers, setWo
         </div>
         <div className="row row-cols-2 row-cols-lg-4 g-3 drop" aria-label="Next drops">
           {[
-            { n: "Nimbus Hoodie", no: "02", bg: "var(--pink)", art: <Hoodie/>, p: 459000, w: 765000, off: "−40%" },
-            { n: "Pulse Watch S", no: "03", bg: "var(--sky)", art: <Watch/>, p: 1290000, w: 2150000, off: "−40%" },
-            { n: "Echo Mini Speaker", no: "04", bg: "var(--lilac)", art: <Speaker/>, p: 690000, w: 1150000, off: "−40%" },
-            { n: "Market Tote", no: "05", bg: "var(--butter)", art: <Tote/>, p: 149000, w: 299000, off: "−50%" },
+            { n: "Nimbus Hoodie", no: "02", bg: "var(--pink)", art: <DropPhoto src="images/drop-02-hoodie.jpg" alt="Hoodie on a hanger"/>, p: 459000, w: 765000, off: "−40%" },
+            { n: "Pulse Watch S", no: "03", bg: "var(--sky)", art: <DropPhoto src="images/drop-03-watch.jpg" alt="Smart watch with a light band"/>, p: 1290000, w: 2150000, off: "−40%" },
+            { n: "Echo Mini Speaker", no: "04", bg: "var(--lilac)", art: <DropPhoto src="images/drop-04-speaker.jpg" alt="Compact portable speaker"/>, p: 690000, w: 1150000, off: "−40%" },
+            { n: "Market Tote", no: "05", bg: "var(--butter)", art: <DropPhoto src="images/drop-05-tote.jpg" alt="Plain canvas tote bag"/>, p: 149000, w: 299000, off: "−50%" },
           ].map(t => <div className="col" key={t.n}><Tile {...t}/></div>)}
         </div>
       </div>
@@ -1214,7 +1198,7 @@ function FlashSale({ mode, setMode, liveOk, why, sim, scId, pick, workers, setWo
 function Tile({ n, no, bg, art, p, w, off }: any) {
   return (
     <article className="card tile h-100">
-      <div className="p-media" style={{ background: bg }}>
+      <div className="p-media photo-tile" style={{ background: bg }}>
         <span className="p-badge">{off}</span>
         <span className="drop-tag" aria-hidden="true">Drop {no}</span>
         {art}
