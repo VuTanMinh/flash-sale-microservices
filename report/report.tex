@@ -374,7 +374,8 @@ synchronous baseline uses a conditional atomic update in PostgreSQL and is the
 reference for correctness and performance. The event-driven design passes
 orders through RabbitMQ and reserves stock with an atomic Redis Lua script.
 The study also evaluates a load-shedding design and, in the replica design,
-compares 1, 2 and 4 Inventory Service replicas on the same AWS EC2 host. The
+compares 1, 2 and 4 Inventory Service replicas on the same Amazon Web Services (AWS) Elastic Compute Cloud (EC2)
+host. The
 later chapters use these five names, and Table~\ref{tab:design-codes} gives
 the codes used in tables and figures.
 
@@ -541,7 +542,7 @@ the cost in complexity that the failure-mode table shows
 \paragraph{Overload, latency and measurement.} A.\ Forero Cuervo's
 \emph{Handling Overload} chapter of Google's \emph{Site Reliability
 Engineering} book~\cite{sre-overload} and M.\ Welsh, D.\ Culler and E.\
-Brewer's \emph{SEDA}~\cite{welsh-seda} argue for refusing excess work early and
+Brewer's \emph{SEDA} (Staged Event-Driven Architecture)~\cite{welsh-seda} argue for refusing excess work early and
 for queues with admission control, which the load-shedding design follows; the
 replica results agree with SEDA's point that capacity is set by the shared
 resource. J.\ Dean and L.\ A.\ Barroso's \emph{The Tail at
@@ -590,8 +591,8 @@ alternatives, and an example from the code.
 
 \subsection{ABP Framework on .NET 10}
 
-ABP Framework 10.6 is an application framework built on ASP.NET Core and the
-.NET 10 runtime. It supplies the module wiring, EF Core integration and hosting
+ABP Framework 10.6, named after its origin as ASP.NET Boilerplate, is an application framework built on ASP.NET Core and the
+.NET 10 runtime. It supplies the module wiring, Entity Framework (EF) Core integration and hosting
 conventions used by Order Service and Inventory Service~\cite{abp-docs,dotnet10}.
 An ABP module declares its dependencies with \texttt{DependsOn}, and at startup
 each module configures the dependency injection container and registers its EF
@@ -1274,14 +1275,14 @@ the refusals and the retries with the same key
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{figures/ui/02-live-panel.png}
+  \includegraphics[width=0.95\textwidth]{figures/ui/02-live-panel-k3.png}
   \caption{Live API view of a completed order.}
   \label{fig:ui-live}
 \end{figure}
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.55\textwidth]{figures/ui/06-sim-card.png}
+  \includegraphics[width=0.8\textwidth]{figures/ui/06-sim-card-k3.png}
   \caption{Simulation view of the product card under heavy traffic.}
   \label{fig:ui-sim}
 \end{figure}
@@ -1512,7 +1513,7 @@ into SQL text: EF Core and the raw Outbox and baseline queries pass every
 value as a parameter, so SQL injection has no entry point. The order API
 accepts and returns JSON only, and the demonstration page inserts response
 values as text through React, which leaves no cross-site scripting path. The
-order endpoints read no cookie, session or token, so CSRF protection would
+order endpoints read no cookie, session or token, so cross-site request forgery (CSRF) protection would
 become necessary only together with authentication. The system stores no
 personal or payment data; clients reach the gateway over plain HTTP, and on
 EC2 the data volumes are encrypted by the cloud provider. A deployment that
@@ -1900,7 +1901,7 @@ skipping the Inbox check fails exactly one, while the Lua script's
 Because the Process Worker and Order Service consume \texttt{StockReserved} in
 parallel, \texttt{OrderProcessed} could reach Order Service while the order was
 still \texttt{PendingStock}, and the completion was dead-lettered and lost.
-Such a message is now republished onto delayed retry queues with TTLs of 2, 4
+Such a message is now republished onto delayed retry queues with time-to-live values (TTLs) of 2, 4
 and 8\,s, and after three requeues it goes to the dead-letter queue. The
 delivery ordering verifier passes 44 of 44 checks: eight simultaneous copies
 of one result confirm the order once, a re-published \texttt{OrderPlaced}
@@ -1981,7 +1982,7 @@ resources, with labels limited to a few fixed values. A run-time collector
 samples what exists only during a run (queue counts and message ages, broker
 rates, Redis Lua calls, database connections, host CPU and memory) every
 5\,s, and records a failed source as \texttt{unavailable}, never as 0. An
-extraction script turns each run's JTL, database rows and samples into the
+extraction script turns each run's JTL (the JMeter results file), database rows and samples into the
 result values, with nearest-rank percentiles and the per-order timestamps of
 Table~\ref{tab:timestamp-schema}. Its known-answer checks found four defects,
 including a seven-hour shift of every time window; 40 message-timestamp, 15
@@ -2057,7 +2058,7 @@ service with Docker Compose, and a JMeter host (\texttt{c7i-flex.large})
 (Figure~\ref{fig:ec2-deployment}). Nginx alone publishes a port, the backend
 admits only TCP port 80 from the JMeter host's security group, and both hosts
 are reached through AWS Systems Manager with SSH closed. Instances require
-IMDSv2, use encrypted disks deleted with them, terminate themselves after
+Instance Metadata Service version 2 (IMDSv2), use encrypted disks deleted with them, terminate themselves after
 four hours, and run the same pinned images as the local tests. The offline
 deployment checker passes 25 of 25 checks, and three live sessions passed,
 after which no resource was left.
@@ -2149,7 +2150,7 @@ Release mode and runs the Order Service, Inventory Service and Process Worker
 test projects, with a Redis 7 service container for the Inventory tests; a
 second job runs the Order Service tests filtered to
 \texttt{OrderStateRacePostgresTests} against a PostgreSQL 16 service
-container. Both jobs upload their TRX files. The runtime verifiers are not
+container. Both jobs upload their TRX (Visual Studio test results) files. The runtime verifiers are not
 part of the workflow, because they start their own containers.
 Figure~\ref{fig:verification-counts} gives the
 number of checks in each runtime verifier's latest stand-alone run; the chart
@@ -2542,7 +2543,7 @@ changes made after the freeze are listed in Supplement~S8.
 \label{sec:results-supp}
 
 After the official matrix, a supplementary session completed 18 runs with the
-same frozen code, on a second host pair of the same types and AMI, changing
+same frozen code, on a second host pair of the same types and Amazon Machine Image (AMI), changing
 only command-line values. All 18 runs passed every validator check
 (Table~S8.6 of the supplement). They are never pooled with the 66 official
 runs: an anchor cell shows that the second host pair was slower
@@ -3352,7 +3353,7 @@ The figures include everything the six-state model added to the code:
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.62\textwidth]{figures/ui/11-rejected-card.png}
+  \includegraphics[width=0.8\textwidth]{figures/ui/11-rejected-card-k3.png}
   \caption{Live API view of a sold-out order.}
   \label{fig:ui-rejected}
 \end{figure}
@@ -3364,7 +3365,7 @@ stock decision moved it to \texttt{Rejected}.
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.86\textwidth]{figures/ui/06-sim-pipeline.png}
+  \includegraphics[width=\textwidth]{figures/ui/06-sim-pipeline-k3.png}
   \caption{Simulation view of the pipeline under heavy traffic.}
   \label{fig:ui-sim-pipeline}
 \end{figure}
@@ -3424,7 +3425,7 @@ Table~\ref{tab:compose-services} lists the containers, their pinned images and t
 \midrule
 PostgreSQL & \texttt{postgres:16.14} & 5432 \\
 Redis Stack & \texttt{redis/redis-stack:7.4.0-v8} & 6379 (data), 8001 (RedisInsight UI) \\
-RabbitMQ & \texttt{rabbitmq:3.13.7-management} & 5672 (AMQP), 15672 (management UI) \\
+RabbitMQ & \texttt{rabbitmq:3.13.7-management} & 5672 (Advanced Message Queuing Protocol, AMQP), 15672 (management UI) \\
 Nginx & \texttt{nginx:1.31.3} & 8080 (host) $\to$ 80 (container) \\
 Prometheus & \texttt{prom/prometheus:v3.14.0} & 9090 \\
 Grafana & \texttt{grafana/grafana:13.2.2} & 3000 \\
@@ -5452,7 +5453,7 @@ Both hosts are reached through AWS Systems Manager and keep SSH closed.
 \paragraph{Design.} The deployment uses two instances in \texttt{ap-southeast-2}:
 a backend (\texttt{m7i-flex.large}) and a JMeter host (\texttt{c7i-flex.large}). The
 account's AWS plan fixes that Region and these instance types. The design
-creates no NAT gateway, no Elastic IP, no load balancer and no managed
+creates no network address translation (NAT) gateway, no Elastic IP, no load balancer and no managed
 database. Instances require IMDSv2, use encrypted gp3 disks that are deleted
 with them, and terminate themselves after four hours if a session is
 forgotten. Every container image is pinned to the exact version the local
