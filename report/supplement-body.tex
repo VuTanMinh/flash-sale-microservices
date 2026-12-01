@@ -1,6 +1,6 @@
 % Supplement to the report: the appendices that ship in the source package.
 % The text is moved verbatim from report.tex; build with: latexmk -pdf supplement.tex (after report.tex).
-\chapter{Implementation Verification Detail}
+\chapter{Verification Evidence}
 \label{app:verification}
 
 This part holds the verification detail that the Development and Testing chapter
@@ -11,17 +11,13 @@ and the first overload run.
 \section{Verification Summary}
 \label{app:ver-summary}
 
-Figure~\ref{fig:verification-overview} summarises each runtime verifier's
-latest stand-alone run (23 October to 5 November 2026); the counts are read
-from the saved logs by the chart script, not typed in. The full check of 25 November 2026 gave the
-same counts for all of them except the deployment checker and runtime
-accounts, which it does not run. Unless a date is given,
+Figure~\ref{fig:verification-overview} gives each runtime verifier's check count in the full check of 25 November 2026; the deployment checker bar is from its stand-alone run of 1 November (the full check's run also passed 25 of 25), and runtime accounts (23 October), which the full check does not run, from its latest stand-alone run. Unless a date is given,
 a check count or measured value in the text of this part is from the latest
 committed run of that verifier, the full check of 25
 November 2026 (\texttt{tests/evidence/20261125T083042Z-full-check}). Each verifier that needs a broker, Redis or a database starts its own
 throwaway one (the offline deployment check and the static code checks need
-none), and all of them were run again on the
-final code after the review fixes. Fourteen of them also have a committed
+none), and all of them except runtime accounts (23 October) were run again on the
+final code in the full check of 25 November. Fourteen of them also have a committed
 negative control, a run against a deliberately broken build in which they must
 fail: failure handling, workflow, runtime accounts, Process Worker,
 extraction, load shedding, delivery ordering, delivery, processing state,
@@ -37,7 +33,7 @@ PowerShell scripts that start their own containers and were run by hand.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/verification-overview.png}
-  \caption{Check counts in each runtime verifier's latest stand-alone run.}
+  \caption{Check counts of each runtime verifier in the full check.}
   \label{fig:verification-overview}
 \end{figure}
 
@@ -81,8 +77,7 @@ delayed retry queue (2, 4, then 8\,s) and applies it once the order is
 \texttt{Confirmed} (TP-M02).
 
 \sloppy\paragraph{Evidence} (TP-W04, fresh clone).
-The 2 October 2026 fresh-clone run passed its 35 static checks (the latest run
-passes 66). The following examples
+The 2 October 2026 fresh-clone run passed its 35 static checks (the latest run passes 38 static and 66 in total). The following examples
 show how it compares the diagrams with the code or configuration.
 
 \begin{itemize}
@@ -93,7 +88,7 @@ show how it compares the diagrams with the code or configuration.
     the diagrams in the document.
 \end{itemize}
 
-The previous diagrams fail 20 of these checks. Changing one setting, such as
+The previous diagrams fail these checks (no log of that run was kept). Changing one setting, such as
 the publish flag, the worker delay or a required queue, fails exactly one
 check.
 
@@ -265,7 +260,7 @@ queues.
 The \texttt{OrderProcessed} id is the order id, which is the
 idempotency design above.
 
-Order Service logs receiving \texttt{OrderProcessed} 20\,ms before
+Order Service logs receiving \texttt{OrderProcessed} about 17\,ms before
 the Worker logs publishing it. The difference comes from when the two
 events are logged. The Worker writes its line after the broker's confirm
 returns, but the broker delivers the message as soon as it routes it. For
@@ -543,9 +538,9 @@ replicas did not help.
 \label{sec:slowdown}
 
 A local diagnosis isolated one variable at a time on a scratch Compose stack
-pinned to two CPU cores, 60\,s per run, two repeats per point and 90 runs in
+pinned to two CPU cores (except two uncapped comparison points), 60\,s per run, two repeats per point and 90 runs in
 three sets, as recorded in the slowdown diagnosis log.
-Each comparison used runs from one set because local and EC2 rates differ.
+Most comparisons used runs from one set because local and EC2 rates differ.
 The diagnosis identified three causes that compound under load.
 
 \paragraph{Order Service applied results one message at a time.} None of Order
@@ -557,8 +552,7 @@ Extra Inventory replicas only moved the queue downstream to this step.
 
 \paragraph{The bound and the Worker's retry ladder made dead letters.} When
 Order Service's queues filled to the C3 bound, RabbitMQ refused the Process
-Worker's publish (\texttt{reject-publish}). The Worker retried four times over
-about 7\,s and then dead-lettered the message. The dead letters' headers say
+Worker's publish (\texttt{reject-publish}). The Worker tried four times (three retries over about 7\,s) and then dead-lettered the message. The dead letters' headers say
 \texttt{rejected}, and the Worker log matched them one for one (72 of 72 in the
 recorded run). C2 has no bound and had none. No order was lost: reconciliation
 finished each one later.
@@ -578,9 +572,7 @@ concurrent use of one channel for those operations. The consumer verifiers pass
 at concurrency 1 and 4, and the unit tests give the same result as before,
 as recorded in the consumer concurrency summary.
 Locally, Order Service concurrency 4 with
-reconciliation at 120\,s drained the all-limits C4 run in 98\,s in both repeats,
-with no dead letters and no reconciliation, against 363 and 245\,s without the
-fix.
+reconciliation at 120\,s drained the all-limits C4 run in 98\,s in both repeats (set 3), with no dead letters and no reconciliation; the unmodified code had needed 363 and 245\,s (set 1).
 
 
 \section{EC2 confirmation of the fix}
@@ -623,7 +615,7 @@ design's (C3) limits. E2E measures time from acceptance to completion, and DL
 counts dead-lettered messages.
 
 The fix holds on EC2. Reconciliation fell from 1,440--3,479 per run at 100/s to
-none, duplicates fell by 75--99\,\%, and the end-to-end p95 at 100/s fell by
+none, duplicates fell by 74--99.7\,\%, and the end-to-end p95 at 100/s fell by
 about 40\,\%. Dead letters on C4 at 100/s fell from 22 per run to 0 and 2. The
 fixed run that drained in 292\,s is the one with those 2 dead letters. Its
 reconciliation counter stayed at zero, so the saved data do not show which
@@ -761,7 +753,7 @@ Section~\ref{sec:slowdown}.
 \paragraph{After the fix.} Table~\ref{tab:confirmation} is the pilot-scale
 comparison on EC2 with the fix: two repeats per cell, C2 and C4 at 50 and
 100/s. At 100/s the end-to-end p95 falls by about 40\,\%, reconciliation falls
-to none and duplicates by 75--99\,\%. These are still pilot numbers; the
+to none and duplicates by 74--99.7\,\%. These are still pilot numbers; the
 official comparison of C1 to C4 at the fixed settings is in Chapter~6.
 
 
@@ -898,9 +890,8 @@ passed all four runs. At 50 requests/s both kept up: C1 answered in
 17/84\,ms (p50/p95) with the decision, C2 accepted in 25/43\,ms and Inventory
 decided about 1.8\,s later. At 200 requests/s C1 still decided about 161
 orders/s but answered in about 1.1\,s (JMeter's threads then offered it only
-160/s), while C2 accepted all 202 requests/s with a p95 under 61\,ms but its one
-Inventory consumer, which handles one message at a time, decided only about
-71/s, so decisions fell a minute behind. This single-machine, one-run result
+160/s), while C2 accepted all 202 requests/s with a p95 of 61\,ms but its one
+Inventory consumer, which handles one message at a time, decided only about 70/s, so decisions fell a minute behind. This single-machine, one-run result
 is preliminary; it names the bottleneck that C4 and the EC2 pilot
 must measure.\par
 
@@ -955,11 +946,12 @@ Random seeds & none: every key is a fresh UUID, pacing is deterministic \\
 \midrule
 Process Worker & 200\,ms per order, concurrency 20, prefetch 20 \\
 Gateway limit (C3, C4) & 200 requests/s, burst 100 \\
+Gateway limit (C1, C2) & 10,000 requests/s, burst 5,000 \\
 Admission & 64 concurrent new orders; Outbox backlog 2000; unfinished orders 0 (off) \\
 Queue bound (C3, C4) & 1000 messages, \texttt{reject-publish} \\
 Consumer concurrency & Order Service 4; Inventory Service 1 \\
 Retries & 4 attempts at 1, 2 and 4\,s; delayed requeue 2, 4 and 8\,s \\
-Reconciliation & stuck after 120\,s, polled every 30\,s, 3 attempts \\
+Reconciliation & \texttt{PendingStock} after 120\,s, \texttt{Confirmed} or \texttt{Processing} after 300\,s; polled every 30\,s, 3 attempts \\
 PostgreSQL connections & 200 \\
 \bottomrule
 \end{tabular}
@@ -1033,7 +1025,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 \label{app:evidence}
 % ============================================================
 
-The submitted source package includes all logs and raw data, including the results of the baseline runs. Records use the run's UTC time to preserve earlier
+The submitted source package includes the saved logs and raw data (exceptions are named where they occur), including the results of the baseline runs. Records use the run's UTC time to preserve earlier
 results. The package's evidence index maps every
 requirement in the brief to its test cases, status and logs. The test plan
 lists each case's records. Table~\ref{tab:app-evidence} identifies the records
@@ -1390,8 +1382,8 @@ Only the back-pressure fix below was re-measured on EC2. The final verification
 run repeated the regression tests and their negative controls.
 
 \textbf{Process Worker back-pressure.} After a negative acknowledgement from
-a full queue, the Worker waits and retries publication. It dead-letters the
-incoming message only if its retries are exhausted. Section~\ref{sec:results-bp}
+a full queue, the Worker waits and retries publication; these waits do not count as
+attempts, and the message is dead-lettered only after 600\,s of waiting. Section~\ref{sec:results-bp}
 measures how this changes the overload path.
 
 \textbf{Worker shutdown timeout.} The host's
@@ -1407,7 +1399,7 @@ start-up; the request path is unchanged.
 \textbf{Stored result lookup before \texttt{reserve.lua}.}
 Inventory now looks up the order's stored result first and runs
 \texttt{reserve.lua} only if no result exists. This closes the
-\texttt{NOT\_OPEN} gap (described after Table~\ref{tab:failure-modes}).
+\texttt{NOT\_OPEN} gap (described after Table~\ref{tab:failure-modes-2}).
 The fix changes the order of operations on the measured path without
 adding a query. The same lookup by order ID on the unique index already
 ran after the script. For an order seen for
@@ -1417,6 +1409,13 @@ queries are the same as before. It was not re-measured.
 Commits after the tag also added tests and tooling that do not run in the
 services: the Inventory unit tests, the CI workflow, a verifier update, the
 demo dashboard file and documentation.
+
+On 1~December 2026 the Outbox count in the analysis was changed from the sum
+of all gauges to the Order gauge plus the largest Inventory gauge, because
+every Inventory replica reports the same shared table;
+Tables~\ref{tab:results-recovery} and~\ref{tab:results-overload} and
+Figure~\ref{fig:results-recovery} were regenerated, and the reproduction
+record of 6~November predates the change.
 
 \section{Database Ownership Defects}
 % from report Section 4.2 (Database Design)
@@ -1461,8 +1460,9 @@ across three runs.
 The table reports totals per run. The Inbox absorbs retries and duplicates
 without applying additional business effects. The Process Worker's own
 counter matches the dead-letter totals, all of which came from that service.
-Reconciliation counts the job's re-triggers and give-ups. Each cell gives
-the median and range across three runs.
+Reconciliation counts the job's re-triggers and give-ups, read from the
+collector's last sample, taken as the drain ends, so it can miss the final
+re-triggers. Each cell gives the median and range across three runs.
 
 \FloatBarrier
 \section{Resource Use}
@@ -1478,7 +1478,8 @@ the median and range across three runs.
 CPU in load is the mean host CPU over the 60\,s load window. Peak is the
 highest CPU sample of the run. RAM and DB conns give the peak host memory
 in use and the peak number of PostgreSQL connections. Redis is the mean
-time per command. Each cell gives the median and range across three runs.
+time per command. CPU in load gives the median and range across three runs;
+the other columns give the median.
 
 \section{Supplementary Runs}
 % from report Section 6.5.1 (Supplementary Runs)
@@ -1612,12 +1613,10 @@ services run, every Order Service database session belongs to
 service connects as the admin account, and the Process Worker has no database
 at all. With the services' own credentials, each cross-schema read is refused
 (``permission denied for schema''), and each own-schema read succeeds. The
-check passed 61/61, including the ERD comparison. A negative control that
+check passed 61/61 on 13 October (64/64 on 23 October), including the ERD comparison. A negative control that
 switches Inventory to the admin account fails three checks.
 
-Run project commands from the repository root and resolve script paths relative to
-the script location. Do not rely on a machine-specific drive letter or an
-untracked setup checklist.
+All commands run from the repository root, and the scripts resolve their paths relative to their own location, so no machine-specific drive letter or untracked setup step is needed.
 
 \subsection{Database tables}
 
@@ -1935,7 +1934,7 @@ order also came back with different timestamps (no \texttt{Z}, different
 precision). On a fresh clone, an unknown order id returned 500 instead of 404,
 because ABP's themed error page needs website files that are not in the
 repository; the error page now applies only outside \texttt{/api}.
-The order API verifier fails 10 checks on the old code.
+According to the fix's commit record (no log of that run was kept), the order API verifier failed 10 checks on the old code.
 
 \paragraph{Result after the fix.} The order API verification log records
 30 of 30 checks. Every validation case returns 400 with no row stored. A
@@ -2007,8 +2006,10 @@ Full transition matrix of the six-state model ($5\times6$ pairs); duplicate, sta
 The order API verifier checks intake, polling, validation, replay, conflicts
 and concurrent requests against the running service. The state-transition
 checks are unit tests in
-\texttt{OrderStateBehaviourTests}. The whole unit suite passes, 43 of 43, in
-the saved unit-test results. The test plan lists the inputs, expected
+\texttt{OrderStateBehaviourTests}. The whole unit suite passes, 43 of 43, in the saved unit-test results of
+1 October 2026, before the six-state model; the Order Service suite passes
+104 of 104 in the full check of 25 November, and the six-state transition
+matrix passes in its own saved run. The test plan lists the inputs, expected
 outcomes and commands.
 
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize]
@@ -2430,7 +2431,7 @@ outstanding (\texttt{PendingStock}, \texttt{Confirmed}, \texttt{Processing}),
 and the two add up to the orders accepted. An outstanding order makes the
 check \texttt{INCONCLUSIVE}. The check lists its age and re-publish count,
 so no accepted order goes unnoticed. The broken-fixture test now also covers
-check 5 for the load-shedding design (16 of 16 checks).
+check 5 for the load-shedding design (16 of 16 checks on 20 October; 28 of 28 in its latest run).
 
 \sloppy\paragraph{Evidence} (fresh clone, with logs for the validator and the
 real runs). The verification script feeds the validator correct fixtures for
@@ -3064,9 +3065,9 @@ F12 & Published result lost (dead-lettered, DLQ purged) & Reconciliation re-trig
 F13 & Inventory down for a while & Work drains after restart, one outcome per order & Verified & Reconciliation \\
 F14 & Inventory down for good & 3 re-triggers, one Error alert and metrics; stays \texttt{PendingStock} & Verified & Reconciliation \\
 F15 & Order Service restarts while an order is stuck & Attempt count read from the database, not reset & Verified & Reconciliation \\
-F16 & Crash after broker confirm, before the Outbox row is marked & Re-published with the same \texttt{MessageId}; the consumer's Inbox absorbs it & Designed & -- \\
+F16 & Crash after broker confirm, before the Outbox row is marked & Re-published with the same \texttt{MessageId}; the consumer's Inbox absorbs it & Designed & TP-O03 (state recreated) \\
 F17 & PostgreSQL server outage & Same path as F4/F5; tests revoke privileges, never stop the server & Designed & -- \\
-F18 & Redis data loss or restart & Not automatic: re-run warm-up before reopening; persistence not verified & Not supported & -- \\
+F18 & Redis data loss or restart & Redis restarts from its last snapshot, which reopens the sale with older stock; stop the sale and reconcile by hand & Not supported & -- \\
 F19 & Overload beyond capacity & Nginx 429, admission 503 (concurrency and Outbox backlog) and bounded queues; backlog drains and the system recovers without a restart (local and EC2, pre-pilot) & Verified & Load shedding, backlog and recovery \\
 F20 & Downstream processing fails (\texttt{ProcessingFailed}) & The Process Worker is success-only; no event reaches this state & Out of scope & Brief \\
 F21 & Payment failure and compensation & Not part of the system & Out of scope & Brief \\
@@ -3091,7 +3092,7 @@ Two rows are only designed.
 
 \textbf{Crash after broker confirmation, before marking the Outbox row.}
 The delivery and delivery-ordering verifiers show that duplicates with the
-same \texttt{MessageId} are absorbed. A crash at exactly that point was not injected.
+same \texttt{MessageId} are absorbed. A crash at exactly that point was not injected; TP-O03 recreates the state it leaves, the row set back to unsent after a stop, and passes.
 
 \textbf{PostgreSQL server outage.} Every database fault in these tests was a revoked
 privilege, not a stopped PostgreSQL server.
@@ -3188,7 +3189,7 @@ the history.
 
 The Worker consumes \texttt{StockReserved} in parallel with Order Service, so
 its events often arrive before the order is \texttt{Confirmed}. They are then
-requeued on bounded delayed retry queues, never dropped. If the completion
+requeued on bounded delayed retry queues. If the main queue is full when the delay ends (load-shedding design), RabbitMQ drops the copy and reconciliation recovers the order after the 300\,s timeout; this was not observed in the measured runs. If the completion
 arrives before the start event, Order Service applies \texttt{Confirmed}
 $\to$ \texttt{Processing} $\to$ \texttt{Completed} in one transaction. It
 marks the \texttt{Processing} row as implied, and the start event later
@@ -3479,7 +3480,7 @@ only becomes durable slightly later.
 
 The \texttt{PublishedAt} timestamp is the time the confirmed publish was
 \emph{sent}. Until the external review it was the time the confirm
-came back; since the broker delivers before it confirms, 714 of 773
+came back; since the broker delivers before it confirms, 712 of 771
 publish-to-decision intervals in the first overload-and-recovery run were negative.
 With the send time there were none in the following runs. A negative
 interval would still be reported as an anomaly, never clamped to zero,
@@ -3517,10 +3518,7 @@ Service and at the broker, followed by their verification.
 
 The project brief calls for load shedding. This design applies controls at
 Nginx, in Order Service and in RabbitMQ. Nginx and Order Service refuse new
-requests at admission, and RabbitMQ bounds queues after admission. Every
-limit is off by default, so the event-driven
-design behaves exactly as before until the limits are enabled for the
-load-shedding design. The load-shedding design is documented. Figure~\ref{fig:load-shedding-layers} shows where each
+requests at admission, and RabbitMQ bounds queues after admission. Admission control, the in-flight bound and the queue policy are off by default; the gateway rate limit is always present and was set far above the offered rate (10,000 requests/s, burst 5,000) for the synchronous baseline and the event-driven design. The load-shedding design is documented. Figure~\ref{fig:load-shedding-layers} shows where each
 layer refuses work, and Table~\ref{tab:load-shedding} shows what each one
 refuses and where it is counted.
 
@@ -3611,8 +3609,8 @@ the exact path, the trailing-slash and upper-case check fails, as it should.
 The unit tests (91 at that point) and the earlier runtime test
 cases still pass.
 
-The same script covers the backlog bound and the accounting (29 of 29 checks
-in total). With the broker stopped and a bound of 5,
+The same script covers the backlog bound and the accounting (29 of 29 checks in total on 20 October;
+45 of 45 in its latest run). With the broker stopped and a bound of 5,
 the first 5 new orders were accepted and the next 5 were refused with 503 and
 \texttt{Retry-After}. The \texttt{backlog} counter rose by exactly 5, and no
 refused key left an order row, an Outbox row or any change to Redis stock or
@@ -3622,7 +3620,7 @@ completed, stock fell by exactly 5, and new orders were admitted again. The
 metrics collector recorded the backlog rising, the \texttt{backlog}
 rejections and the queue depth. The validator then passed the run with
 \texttt{-Config} set to the code for the load-shedding design
-(Table~\ref{tab:design-codes}, Section~\ref{sec:validation}). With the bound switched off,
+(Figure~\ref{fig:designs-overview}, Section~\ref{sec:validation}). With the bound switched off,
 all 10 orders were accepted and the case failed, as it should.
 
 A preliminary overload-and-recovery run before the pilot is in Section~\ref{app:ver-overload}.
@@ -3656,8 +3654,8 @@ identity: \texttt{terraform plan}, checks, and commands on the two tagged
 instances through Systems Manager. That identity can create, change or delete
 nothing.
 
-\sloppy\paragraph{Evidence.} In its latest run (1 November
-2026) the offline deployment checker passes 25 of 25 checks covering
+\sloppy\paragraph{Evidence.} In its latest runs (1 November
+2026 and the full check of 25 November) the offline deployment checker passes 25 of 25 checks covering
 configuration format and validity, ingress restrictions, permitted resources
 and instance types, the hosts' self-termination, pinned images, the Nginx
 routes and port exposure, container log limits and successful builds of all
@@ -3751,8 +3749,9 @@ three event-driven designs.
 \adjustbox{max width=\linewidth}{\withtabspec{crrrrrrl}{\input{figures/layout/tab-recovery.tex}}}
 \end{table}
 
-Unfinished and Outbox are measured at the end of the load. Outbox sums the
-unpublished rows from Order Service and all Inventory replicas. Queues is
+Unfinished and Outbox are measured at the end of the load. Outbox is the
+Order Service Outbox plus the shared Inventory Outbox, counted once (the
+largest replica gauge). Queues is
 the peak of the messages summed over the main queues after the load ends.
 99\,\% done is the time from the last submission until unfinished orders
 first fall to 1\,\% of their end-of-load count, at the collector's 5\,s
@@ -3772,8 +3771,8 @@ not read from the reconciliation counter.
 
 Peak queue is the maximum \texttt{OrderPlaced} depth, including ready and
 unacknowledged messages. Oldest is the oldest message age (s). Outbox peak
-is the maximum number of unpublished rows across Order Service and all
-Inventory replicas. Drain is the matrix's drain time (s).
+is the maximum of the Order Service Outbox plus the shared Inventory Outbox,
+counted once although every Inventory replica reports it. Drain is the matrix's drain time (s).
 
 \section{Resource Use}
 
