@@ -206,7 +206,7 @@ $c0InCorrectness = $correctness.Contains('naive baseline') -and $traceCorr.Conta
 $hasC1 = [regex]::IsMatch($results, '(?m)^\s*C1\b')
 $hasC2 = [regex]::IsMatch($results, '(?m)^\s*C2\b')
 $hasC3 = [regex]::IsMatch($results, '(?m)^\s*C3\b')
-$c4Digits = @([regex]::Matches($results, '(?m)^\s*C4[^\r\n]*\b([124])\b') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+$c4Digits = @([regex]::Matches($results, '(?m)^\s*C4,\s*([124])\s+cons\.') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
 $c4ok = ($c4Digits -contains '1') -and ($c4Digits -contains '2') -and ($c4Digits -contains '4')
 Check "Results cover C0 (correctness only), C1, C2, C3 and C4 with 1/2/4 consumers" ($c0InCorrectness -and $hasC1 -and $hasC2 -and $hasC3 -and $c4ok) "C0-in-correctness=$c0InCorrectness C1=$hasC1 C2=$hasC2 C3=$hasC3 C4-consumers=$($c4Digits -join ',')"
 
