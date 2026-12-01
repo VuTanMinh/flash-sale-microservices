@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Objectives and research questions, and where the report answers them</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 308" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="objectives-map-title objectives-map-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="objectives-map-title">Objectives and research questions, and where the report answers them</title>
+<desc id="objectives-map-desc">The five objectives O1 to O5 and the four research questions RQ1 to RQ4, each with the chapter sections and tables that address it; Section 7.1 answers all nine.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="348.00" y="14.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Chapter 4</text>
+<text x="348.00" y="28.00" font-size="11" text-anchor="middle" fill="#4a5568">System</text>
+<text x="348.00" y="42.00" font-size="11" text-anchor="middle" fill="#4a5568">Design</text>
+<text x="432.00" y="14.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Chapter 5</text>
+<text x="432.00" y="28.00" font-size="11" text-anchor="middle" fill="#4a5568">Development</text>
+<text x="432.00" y="42.00" font-size="11" text-anchor="middle" fill="#4a5568">and Testing</text>
+<text x="542.00" y="14.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Chapter 6</text>
+<text x="542.00" y="28.00" font-size="11" text-anchor="middle" fill="#4a5568">Deployment</text>
+<text x="542.00" y="42.00" font-size="11" text-anchor="middle" fill="#4a5568">and Evaluation</text>
+<line x1="0" y1="52" x2="604" y2="52" stroke="#1f2430" stroke-width="1"/>
+<text x="4.00" y="42.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Objectives (Section 1.2)</text>
+<line x1="312" y1="52" x2="312" y2="274" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<line x1="384" y1="52" x2="384" y2="274" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<line x1="480" y1="52" x2="480" y2="274" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="67.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">O1</text>
+<text x="40.00" y="67.00" font-size="12" text-anchor="start" fill="#1f2430">Build the event-driven system and both baselines</text>
+<text x="348.00" y="67.00" font-size="12" text-anchor="middle" fill="#4a5568">design</text>
+<text x="432.00" y="67.00" font-size="12" text-anchor="middle" fill="#4a5568">implementation</text>
+<text x="542.00" y="67.00" font-size="12" text-anchor="middle" fill="#4a5568">EC2 deployment</text>
+<line x1="0" y1="74" x2="604" y2="74" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="89.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">O2</text>
+<text x="40.00" y="89.00" font-size="12" text-anchor="start" fill="#1f2430">Compare the designs under the same workload</text>
+<rect x="522.7" y="76.0" width="38.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="542.00" y="89.00" font-size="12" text-anchor="middle" fill="#1f2430">6.3.6</text>
+<line x1="0" y1="96" x2="604" y2="96" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="111.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">O3</text>
+<text x="40.00" y="111.00" font-size="12" text-anchor="start" fill="#1f2430">Check the inventory invariants</text>
+<rect x="511.1" y="98.0" width="61.9" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="542.00" y="111.00" font-size="12" text-anchor="middle" fill="#1f2430">Table 6.3</text>
+<line x1="0" y1="118" x2="604" y2="118" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="133.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">O4</text>
+<text x="40.00" y="133.00" font-size="12" text-anchor="start" fill="#1f2430">Measure acceptance and completion separately</text>
+<rect x="527.7" y="120.0" width="28.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="542.00" y="133.00" font-size="12" text-anchor="middle" fill="#1f2430">6.4</text>
+<line x1="0" y1="140" x2="604" y2="140" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="155.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">O5</text>
+<text x="40.00" y="155.00" font-size="12" text-anchor="start" fill="#1f2430">Accepted orders reach a terminal state</text>
+<rect x="487.1" y="142.0" width="109.9" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="542.00" y="155.00" font-size="12" text-anchor="middle" fill="#1f2430">Table 6.3, check 5</text>
+<line x1="0" y1="162" x2="604" y2="162" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="178.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Research questions (Section 1.2.1)</text>
+<text x="4.00" y="201.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">RQ1</text>
+<text x="40.00" y="201.00" font-size="12" text-anchor="start" fill="#1f2430">Invariants under concurrent requests</text>
+<rect x="488.8" y="188.0" width="61.9" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="519.69" y="201.00" font-size="12" text-anchor="middle" fill="#1f2430">Table 6.3</text>
+<rect x="556.6" y="188.0" width="38.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="575.93" y="201.00" font-size="12" text-anchor="middle" fill="#1f2430">6.5.1</text>
+<line x1="0" y1="208" x2="604" y2="208" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="223.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">RQ2</text>
+<text x="40.00" y="223.00" font-size="12" text-anchor="start" fill="#1f2430">Synchronous baseline and event-driven design</text>
+<rect x="328.7" y="210.0" width="38.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="348.00" y="223.00" font-size="12" text-anchor="middle" fill="#1f2430">4.6.1</text>
+<rect x="522.7" y="210.0" width="38.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="542.00" y="223.00" font-size="12" text-anchor="middle" fill="#1f2430">6.6.3</text>
+<line x1="0" y1="230" x2="604" y2="230" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="245.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">RQ3</text>
+<text x="40.00" y="245.00" font-size="12" text-anchor="start" fill="#1f2430">Load shedding under overload, and recovery</text>
+<rect x="522.7" y="232.0" width="38.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="542.00" y="245.00" font-size="12" text-anchor="middle" fill="#1f2430">6.6.4</text>
+<line x1="0" y1="252" x2="604" y2="252" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="267.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">RQ4</text>
+<text x="40.00" y="267.00" font-size="12" text-anchor="start" fill="#1f2430">1, 2 and 4 Inventory Service replicas</text>
+<rect x="522.7" y="254.0" width="38.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="542.00" y="267.00" font-size="12" text-anchor="middle" fill="#1f2430">6.4.5</text>
+<line x1="0" y1="274" x2="604" y2="274" stroke="#1f2430" stroke-width="1"/>
+<rect x="4.0" y="285.0" width="38.6" height="18" rx="9" fill="#ffffff" stroke="rgba(31,36,48,0.35)" stroke-width="1"/><text x="23.31" y="298.00" font-size="12" text-anchor="middle" fill="#1f2430">6.3.6</text>
+<text x="50.62" y="298.00" font-size="11" text-anchor="start" fill="#4a5568">cited in Section 7.1</text>
+<rect x="165.5" y="285.0" width="28.6" height="18" rx="9" fill="rgba(180,68,28,0.08)" stroke="#b4441c" stroke-width="1"/><text x="179.81" y="298.00" font-size="12" text-anchor="middle" fill="#b4441c" font-weight="700">7.1</text>
+<text x="202.12" y="298.00" font-size="11" text-anchor="start" fill="#4a5568">Achieved Results answers all nine</text>
+<text x="391.25" y="298.00" font-size="12" text-anchor="start" fill="#4a5568">design</text>
+<text x="434.38" y="298.00" font-size="11" text-anchor="start" fill="#4a5568">O1: part of the build</text>
+</svg>
+</div>
+</body>
+</html>

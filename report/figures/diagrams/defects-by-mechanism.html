@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defects found during development, by mechanism</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="defects-by-mechanism-title defects-by-mechanism-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="defects-by-mechanism-title">Defects found during development, by mechanism</title>
+<desc id="defects-by-mechanism-desc">For each mechanism: the defects found while building it, the fix, and the check that now guards each fix.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8.00" y="20.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Mechanism</text>
+<text x="112.00" y="20.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Defect found</text>
+<text x="312.00" y="20.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Fix</text>
+<text x="474.00" y="20.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Guarding check</text>
+<line x1="4" y1="30" x2="600" y2="30" stroke="#4a5568" stroke-width="1"/>
+<rect x="4" y="30.0" width="596" height="42.0" fill="#f4f4f2"/>
+<text x="8.00" y="46.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Order intake</text>
+<text x="112.00" y="46.00" font-size="12" text-anchor="start" fill="#1f2430">Same-key requests that lost the</text>
+<text x="112.00" y="61.00" font-size="12" text-anchor="start" fill="#1f2430">unique-index race got HTTP 500</text>
+<text x="312.00" y="46.00" font-size="12" text-anchor="start" fill="#1f2430">Catch 23505 and re-read</text>
+<text x="312.00" y="61.00" font-size="12" text-anchor="start" fill="#1f2430">the winning order</text>
+<text x="474.00" y="46.00" font-size="12" text-anchor="start" fill="#1f2430">order-api</text>
+<text x="525.75" y="46.00" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">30</text>
+<text x="474.00" y="61.00" font-size="12" text-anchor="start" fill="#5a6478">TP-A05, A07</text>
+<text x="8.00" y="88.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Outbox and</text>
+<text x="8.00" y="103.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">publication</text>
+<text x="112.00" y="88.00" font-size="12" text-anchor="start" fill="#1f2430">A message with no binding was</text>
+<text x="112.00" y="103.00" font-size="12" text-anchor="start" fill="#1f2430">dropped, yet marked published</text>
+<text x="312.00" y="88.00" font-size="12" text-anchor="start" fill="#1f2430">Bind required queues;</text>
+<text x="312.00" y="103.00" font-size="12" text-anchor="start" fill="#1f2430">mandatory: true, confirms</text>
+<text x="474.00" y="88.00" font-size="12" text-anchor="start" fill="#1f2430">publication</text>
+<text x="535.00" y="88.00" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">18</text>
+<text x="474.00" y="103.00" font-size="12" text-anchor="start" fill="#5a6478">TP-O02</text>
+<rect x="4" y="114.0" width="596" height="84.0" fill="#f4f4f2"/>
+<text x="8.00" y="130.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Stock</text>
+<text x="8.00" y="145.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">reservation</text>
+<text x="112.00" y="130.00" font-size="12" text-anchor="start" fill="#1f2430">Any database error was taken as a</text>
+<text x="112.00" y="145.00" font-size="12" text-anchor="start" fill="#1f2430">duplicate; the result was lost</text>
+<text x="312.00" y="130.00" font-size="12" text-anchor="start" fill="#1f2430">Only a unique-key violation</text>
+<text x="312.00" y="145.00" font-size="12" text-anchor="start" fill="#1f2430">(23505) is a duplicate</text>
+<text x="474.00" y="130.00" font-size="12" text-anchor="start" fill="#1f2430">cross-store</text>
+<text x="537.25" y="130.00" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">11</text>
+<text x="474.00" y="145.00" font-size="12" text-anchor="start" fill="#5a6478">TP-I03</text>
+<line x1="112" y1="156" x2="600" y2="156" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="112.00" y="172.00" font-size="12" text-anchor="start" fill="#1f2430">A replay of a NOT_OPEN rejection</text>
+<text x="112.00" y="187.00" font-size="12" text-anchor="start" fill="#1f2430">could deduct stock after warm-up</text>
+<text x="312.00" y="172.00" font-size="12" text-anchor="start" fill="#1f2430">Look up the stored result</text>
+<text x="312.00" y="187.00" font-size="12" text-anchor="start" fill="#1f2430">before reserve.lua</text>
+<text x="474.00" y="172.00" font-size="12" text-anchor="start" fill="#1f2430">unit tests</text>
+<text x="526.00" y="172.00" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">3</text>
+<circle cx="538.6" cy="167.8" r="3.2" fill="#b4441c"/>
+<text x="474.00" y="187.00" font-size="12" text-anchor="start" fill="#5a6478">TP-I04</text>
+<text x="8.00" y="214.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Correctness</text>
+<text x="8.00" y="229.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">validator</text>
+<text x="112.00" y="214.00" font-size="12" text-anchor="start" fill="#1f2430">Two of its four checks could never</text>
+<text x="112.00" y="229.00" font-size="12" text-anchor="start" fill="#1f2430">fail: PASS on a double deduction</text>
+<text x="312.00" y="214.00" font-size="12" text-anchor="start" fill="#1f2430">Rewritten checks; no data is</text>
+<text x="312.00" y="229.00" font-size="12" text-anchor="start" fill="#1f2430">INCONCLUSIVE</text>
+<text x="474.00" y="214.00" font-size="12" text-anchor="start" fill="#1f2430">validator</text>
+<text x="523.12" y="214.00" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">28</text>
+<circle cx="542.4" cy="209.8" r="3.2" fill="#b4441c"/>
+<text x="474.00" y="229.00" font-size="12" text-anchor="start" fill="#5a6478">TP-W02</text>
+<rect x="4" y="240.0" width="596" height="42.0" fill="#f4f4f2"/>
+<text x="8.00" y="256.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Delivery</text>
+<text x="8.00" y="271.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">ordering</text>
+<text x="112.00" y="256.00" font-size="12" text-anchor="start" fill="#1f2430">OrderProcessed before the stock</text>
+<text x="112.00" y="271.00" font-size="12" text-anchor="start" fill="#1f2430">result was dead-lettered and lost</text>
+<text x="312.00" y="256.00" font-size="12" text-anchor="start" fill="#1f2430">Delayed retries of 2, 4 and</text>
+<text x="312.00" y="271.00" font-size="12" text-anchor="start" fill="#1f2430">8 s, then the DLQ</text>
+<text x="474.00" y="256.00" font-size="12" text-anchor="start" fill="#1f2430">delivery-ordering</text>
+<text x="566.88" y="256.00" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">44</text>
+<circle cx="586.1" cy="251.8" r="3.2" fill="#b4441c"/>
+<text x="474.00" y="271.00" font-size="12" text-anchor="start" fill="#5a6478">TP-M02</text>
+<text x="8.00" y="298.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Consumers and</text>
+<text x="8.00" y="313.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">reconciliation</text>
+<text x="112.00" y="298.00" font-size="12" text-anchor="start" fill="#1f2430">Serial result handling, short</text>
+<text x="112.00" y="313.00" font-size="12" text-anchor="start" fill="#1f2430">reconciliation timeout: long drains</text>
+<text x="312.00" y="298.00" font-size="12" text-anchor="start" fill="#1f2430">Consumers 1→4, timeout</text>
+<text x="312.00" y="313.00" font-size="12" text-anchor="start" fill="#1f2430">30→120 s, Worker 32→20</text>
+<text x="474.00" y="298.00" font-size="12" text-anchor="start" fill="#1f2430">EC2 confirmation</text>
+<text x="474.00" y="313.00" font-size="12" text-anchor="start" fill="#5a6478">TP-X07, X08</text>
+<rect x="4" y="324.0" width="596" height="42.0" fill="#f4f4f2"/>
+<text x="8.00" y="340.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Process Worker</text>
+<text x="112.00" y="340.00" font-size="12" text-anchor="start" fill="#1f2430">A full queue could outlast the retry</text>
+<text x="112.00" y="355.00" font-size="12" text-anchor="start" fill="#1f2430">ladder: message dead-lettered</text>
+<text x="312.00" y="340.00" font-size="12" text-anchor="start" fill="#1f2430">Wait for queue capacity on a</text>
+<text x="312.00" y="355.00" font-size="12" text-anchor="start" fill="#1f2430">refused publish</text>
+<text x="474.00" y="340.00" font-size="12" text-anchor="start" fill="#1f2430">unit tests</text>
+<text x="526.00" y="340.00" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">7</text>
+<text x="474.00" y="355.00" font-size="12" text-anchor="start" fill="#5a6478">TP-X14</text>
+<line x1="4" y1="366" x2="600" y2="366" stroke="#4a5568" stroke-width="1"/>
+<circle cx="11" cy="380" r="3.2" fill="#b4441c"/>
+<text x="19.00" y="384.00" font-size="11" text-anchor="start" fill="#4a5568">committed negative control: a deliberate break makes the check fail.  Green: checks or tests passed</text>
+</svg>
+</div>
+</body>
+</html>

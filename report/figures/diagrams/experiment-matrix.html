@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The official experiment matrix</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="experiment-matrix-title experiment-matrix-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="experiment-matrix-title">The official experiment matrix</title>
+<desc id="experiment-matrix-desc">C1, C2, C3 and C4 with 1, 2 and 4 Inventory consumers against offered rates of 50, 100, 200 and 400 requests/s: 22 cells run 3 times each, 66 official runs; C1 and C2 not run at 400/s. Below: the naive baseline outside the matrix, the 18 supplementary runs and the 18 post-freeze back-pressure runs, and the conditions fixed in every official run.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8.00" y="17.00" font-size="13" text-anchor="start" fill="#1f2430" font-weight="700">Official matrix</text>
+<text x="8.00" y="32.00" font-size="11" text-anchor="start" fill="#5a6478">design and Inventory consumers</text>
+<text x="356.00" y="17.00" font-size="11" text-anchor="middle" fill="#5a6478">Offered rate (requests/s)</text>
+<text x="242.00" y="32.00" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">50</text>
+<text x="318.00" y="32.00" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">100</text>
+<text x="394.00" y="32.00" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">200</text>
+<text x="470.00" y="32.00" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">400</text>
+<text x="554.00" y="32.00" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">Runs</text>
+<line x1="4" y1="36" x2="600" y2="36" stroke="#1f2430" stroke-width="0.8"/>
+<text x="8.00" y="52.00" font-size="12" text-anchor="start" fill="#1f2430">C1  Synchronous baseline</text>
+<rect x="209" y="41" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="242.00" y="52.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="285" y="41" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="318.00" y="52.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="361" y="41" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="394.00" y="52.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="437" y="41" width="66" height="14" rx="3" fill="none" stroke="#4a5568" stroke-width="0.8" stroke-dasharray="3,3"/>
+<text x="470.00" y="52.00" font-size="11" text-anchor="middle" fill="#5a6478">not run</text>
+<text x="554.00" y="52.00" font-size="12" text-anchor="middle" fill="#1f2430">9</text>
+<rect x="4" y="58" width="596" height="20" fill="#f4f4f2"/>
+<text x="8.00" y="72.00" font-size="12" text-anchor="start" fill="#1f2430">C2  Event-driven design</text>
+<rect x="209" y="61" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="242.00" y="72.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="285" y="61" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="318.00" y="72.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="361" y="61" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="394.00" y="72.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="437" y="61" width="66" height="14" rx="3" fill="none" stroke="#4a5568" stroke-width="0.8" stroke-dasharray="3,3"/>
+<text x="470.00" y="72.00" font-size="11" text-anchor="middle" fill="#5a6478">not run</text>
+<text x="554.00" y="72.00" font-size="12" text-anchor="middle" fill="#1f2430">9</text>
+<text x="8.00" y="92.00" font-size="12" text-anchor="start" fill="#1f2430">C3  Load-shedding design</text>
+<rect x="209" y="81" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="242.00" y="92.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="285" y="81" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="318.00" y="92.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="361" y="81" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="394.00" y="92.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="437" y="81" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="470.00" y="92.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<text x="554.00" y="92.00" font-size="12" text-anchor="middle" fill="#1f2430">12</text>
+<rect x="4" y="98" width="596" height="20" fill="#f4f4f2"/>
+<text x="8.00" y="112.00" font-size="12" text-anchor="start" fill="#1f2430">C4  Replica design, 1 consumer</text>
+<rect x="209" y="101" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="242.00" y="112.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="285" y="101" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="318.00" y="112.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="361" y="101" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="394.00" y="112.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="437" y="101" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="470.00" y="112.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<text x="554.00" y="112.00" font-size="12" text-anchor="middle" fill="#1f2430">12</text>
+<text x="8.00" y="132.00" font-size="12" text-anchor="start" fill="#1f2430">C4  Replica design, 2 consumers</text>
+<rect x="209" y="121" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="242.00" y="132.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="285" y="121" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="318.00" y="132.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="361" y="121" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="394.00" y="132.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="437" y="121" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="470.00" y="132.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<text x="554.00" y="132.00" font-size="12" text-anchor="middle" fill="#1f2430">12</text>
+<rect x="4" y="138" width="596" height="20" fill="#f4f4f2"/>
+<text x="8.00" y="152.00" font-size="12" text-anchor="start" fill="#1f2430">C4  Replica design, 4 consumers</text>
+<rect x="209" y="141" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="242.00" y="152.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="285" y="141" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="318.00" y="152.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="361" y="141" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="394.00" y="152.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<rect x="437" y="141" width="66" height="14" rx="3" fill="rgba(46,125,50,0.07)" stroke="#2e7d32" stroke-width="0.8"/>
+<text x="470.00" y="152.00" font-size="12" text-anchor="middle" fill="#1f2430">3 runs</text>
+<text x="554.00" y="152.00" font-size="12" text-anchor="middle" fill="#1f2430">12</text>
+<line x1="4" y1="158" x2="600" y2="158" stroke="#1f2430" stroke-width="0.8"/>
+<text x="8.00" y="172.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Total: 22 cells, each run 3 times</text>
+<text x="242.00" y="172.00" font-size="12" text-anchor="middle" fill="#1f2430">18</text>
+<text x="318.00" y="172.00" font-size="12" text-anchor="middle" fill="#1f2430">18</text>
+<text x="394.00" y="172.00" font-size="12" text-anchor="middle" fill="#1f2430">18</text>
+<text x="470.00" y="172.00" font-size="12" text-anchor="middle" fill="#1f2430">12</text>
+<text x="554.00" y="172.00" font-size="12" text-anchor="middle" fill="#b4441c" font-weight="700">66</text>
+<line x1="4" y1="176" x2="600" y2="176" stroke="#1f2430" stroke-width="0.8"/>
+<rect x="4" y="182" width="596" height="83" rx="5" fill="rgba(31,36,48,0.03)" stroke="#4a5568" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="14.0" y="198.0" font-size="12" fill="#1f2430" text-anchor="start"><tspan font-weight="700">C0 naive baseline: </tspan><tspan>not in the official matrix; race demonstration only (TP-B01)</tspan></text>
+<text x="14.0" y="213.0" font-size="12" fill="#1f2430" text-anchor="start"><tspan font-weight="700">Supplementary: </tspan><tspan>18 runs (6 cells × 3) on a second host pair, never pooled</tspan></text>
+<text x="26.0" y="228.0" font-size="12" fill="#1f2430" text-anchor="start"><tspan></tspan><tspan>C1 at 400/s; C1, C2, C3 at 200/s with stock 2,000; C2 at 100/s (anchor); C2 at 400/s</tspan></text>
+<text x="14.0" y="243.0" font-size="12" fill="#1f2430" text-anchor="start"><tspan font-weight="700">Post-freeze back-pressure: </tspan><tspan>18 runs, frozen against fixed Process Worker</tspan></text>
+<text x="26.0" y="258.0" font-size="12" fill="#1f2430" text-anchor="start"><tspan></tspan><tspan>on one host pair; C3 at 200 and 400/s, C4 with 1 consumer at 400/s; 3 runs per cell and version</tspan></text>
+<text x="8.0" y="279.0" font-size="11" fill="#4a5568" text-anchor="start"><tspan font-weight="700">Every official run: </tspan><tspan>60 s of submit-only load; full reset, seed and warm-up before the run;</tspan></text>
+<text x="8.0" y="292.0" font-size="11" fill="#4a5568" text-anchor="start"><tspan>stock 100,000 on one hot product; EC2 backend m7i-flex.large, JMeter c7i-flex.large</tspan></text>
+</svg>
+</div>
+</body>
+</html>

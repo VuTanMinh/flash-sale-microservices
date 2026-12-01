@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification coverage per mechanism</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 604px; max-width: 604px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 604 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="verification-coverage-title verification-coverage-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="verification-coverage-title">Verification coverage per mechanism</title>
+<desc id="verification-coverage-desc">For each mechanism: its unit tests, the runtime verifiers with the checks they passed, which of them have a committed negative control, and the test-plan cases they support.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8.00" y="20.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Mechanism</text>
+<text x="158.00" y="14.00" font-size="11" text-anchor="middle" fill="#5a6478" font-weight="700">Unit</text>
+<text x="158.00" y="27.00" font-size="11" text-anchor="middle" fill="#5a6478" font-weight="700">tests</text>
+<text x="188.00" y="20.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Runtime verifiers and the checks each passed</text>
+<text x="467.00" y="20.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Test-plan cases</text>
+<line x1="4" y1="34" x2="600" y2="34" stroke="#4a5568" stroke-width="1"/>
+<rect x="4" y="34.0" width="596" height="21" fill="#f4f4f2"/>
+<text x="8.00" y="48.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Order intake and states</text>
+<text x="158.00" y="48.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">76</text>
+<circle cx="170.6" cy="44.5" r="3.2" fill="#b4441c"/>
+<text x="188.00" y="48.70" font-size="12" text-anchor="start" fill="#1f2430">order-api</text>
+<text x="239.75" y="48.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">30</text>
+<text x="467.00" y="48.70" font-size="12" text-anchor="start" fill="#1f2430">TP-A01–A07, E03</text>
+<text x="8.00" y="69.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Outbox and publication</text>
+<text x="158.00" y="69.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">2</text>
+<text x="188.00" y="69.70" font-size="12" text-anchor="start" fill="#1f2430">outbox</text>
+<text x="227.88" y="69.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">12</text>
+<text x="253.12" y="69.70" font-size="12" text-anchor="start" fill="#1f2430">publication</text>
+<text x="314.12" y="69.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">18</text>
+<text x="339.38" y="69.70" font-size="12" text-anchor="start" fill="#1f2430">write-failures</text>
+<text x="411.12" y="69.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">40</text>
+<text x="467.00" y="69.70" font-size="12" text-anchor="start" fill="#1f2430">TP-O01–O03, W05, B05</text>
+<rect x="4" y="76.0" width="596" height="21" fill="#f4f4f2"/>
+<text x="8.00" y="90.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Stock reservation (Lua)</text>
+<text x="158.00" y="90.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">8</text>
+<circle cx="167.3" cy="86.5" r="3.2" fill="#b4441c"/>
+<text x="188.00" y="90.70" font-size="12" text-anchor="start" fill="#1f2430">inventory</text>
+<text x="240.50" y="90.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">36</text>
+<text x="265.75" y="90.70" font-size="12" text-anchor="start" fill="#1f2430">cross-store</text>
+<text x="329.00" y="90.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">11</text>
+<text x="467.00" y="90.70" font-size="12" text-anchor="start" fill="#1f2430">TP-I01–I04</text>
+<text x="8.00" y="111.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Order workflow</text>
+<text x="158.00" y="111.70" font-size="12" text-anchor="middle" fill="#5a6478">–</text>
+<text x="188.00" y="111.70" font-size="12" text-anchor="start" fill="#1f2430">workflow</text>
+<text x="238.50" y="111.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">66</text>
+<circle cx="257.8" cy="107.5" r="3.2" fill="#b4441c"/>
+<text x="272.75" y="111.70" font-size="12" text-anchor="start" fill="#1f2430">stock-results</text>
+<text x="344.00" y="111.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">10</text>
+<text x="369.25" y="111.70" font-size="12" text-anchor="start" fill="#1f2430">db-exceptions</text>
+<text x="447.62" y="111.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">7</text>
+<text x="467.00" y="111.70" font-size="12" text-anchor="start" fill="#1f2430">TP-W01, W03, W04</text>
+<rect x="4" y="118.0" width="596" height="21" fill="#f4f4f2"/>
+<text x="8.00" y="132.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Correctness validator</text>
+<text x="158.00" y="132.70" font-size="12" text-anchor="middle" fill="#5a6478">–</text>
+<text x="188.00" y="132.70" font-size="12" text-anchor="start" fill="#1f2430">validator</text>
+<text x="237.12" y="132.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">28</text>
+<circle cx="256.4" cy="128.5" r="3.2" fill="#b4441c"/>
+<text x="271.38" y="132.70" font-size="12" text-anchor="start" fill="#1f2430">real-runs</text>
+<text x="322.50" y="132.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">7</text>
+<text x="467.00" y="132.70" font-size="12" text-anchor="start" fill="#1f2430">TP-W02, X10, X11</text>
+<text x="8.00" y="153.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Inbox and ordering</text>
+<text x="158.00" y="153.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">5</text>
+<text x="188.00" y="153.70" font-size="12" text-anchor="start" fill="#1f2430">delivery</text>
+<text x="233.12" y="153.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">41</text>
+<circle cx="252.4" cy="149.5" r="3.2" fill="#b4441c"/>
+<text x="267.38" y="153.70" font-size="12" text-anchor="start" fill="#1f2430">delivery-ordering</text>
+<text x="360.25" y="153.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">44</text>
+<circle cx="379.5" cy="149.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="153.70" font-size="12" text-anchor="start" fill="#1f2430">TP-M01, M02</text>
+<rect x="4" y="160.0" width="596" height="21" fill="#f4f4f2"/>
+<text x="8.00" y="174.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Retries and DLQ</text>
+<text x="158.00" y="174.70" font-size="12" text-anchor="middle" fill="#5a6478">–</text>
+<text x="188.00" y="174.70" font-size="12" text-anchor="start" fill="#1f2430">failures</text>
+<text x="230.50" y="174.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">74</text>
+<circle cx="249.8" cy="170.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="174.70" font-size="12" text-anchor="start" fill="#1f2430">TP-F01</text>
+<text x="8.00" y="195.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Reconciliation</text>
+<text x="158.00" y="195.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">10</text>
+<text x="188.00" y="195.70" font-size="12" text-anchor="start" fill="#1f2430">reconciliation</text>
+<text x="261.62" y="195.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">35</text>
+<circle cx="280.9" cy="191.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="195.70" font-size="12" text-anchor="start" fill="#1f2430">TP-F02</text>
+<rect x="4" y="202.0" width="596" height="21" fill="#f4f4f2"/>
+<text x="8.00" y="216.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Process Worker</text>
+<text x="158.00" y="216.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">14</text>
+<text x="188.00" y="216.70" font-size="12" text-anchor="start" fill="#1f2430">worker</text>
+<text x="227.88" y="216.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">56</text>
+<circle cx="247.1" cy="212.5" r="3.2" fill="#b4441c"/>
+<text x="262.12" y="216.70" font-size="12" text-anchor="start" fill="#1f2430">processing</text>
+<text x="323.88" y="216.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">41</text>
+<circle cx="343.1" cy="212.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="216.70" font-size="12" text-anchor="start" fill="#1f2430">TP-P01, P02, X14</text>
+<text x="8.00" y="237.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Metrics and tracing</text>
+<text x="158.00" y="237.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">1</text>
+<text x="188.00" y="237.70" font-size="12" text-anchor="start" fill="#1f2430">metrics</text>
+<text x="230.62" y="237.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">17</text>
+<circle cx="249.9" cy="233.5" r="3.2" fill="#b4441c"/>
+<text x="264.88" y="237.70" font-size="12" text-anchor="start" fill="#1f2430">timestamps</text>
+<text x="330.12" y="237.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">40</text>
+<circle cx="349.4" cy="233.5" r="3.2" fill="#b4441c"/>
+<text x="364.38" y="237.70" font-size="12" text-anchor="start" fill="#1f2430">trace</text>
+<text x="395.00" y="237.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">28</text>
+<circle cx="414.2" cy="233.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="237.70" font-size="12" text-anchor="start" fill="#1f2430">TP-P03, P04, P06</text>
+<rect x="4" y="244.0" width="596" height="21" fill="#f4f4f2"/>
+<text x="8.00" y="258.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Run data extraction</text>
+<text x="158.00" y="258.70" font-size="12" text-anchor="middle" fill="#5a6478">–</text>
+<text x="188.00" y="258.70" font-size="12" text-anchor="start" fill="#1f2430">collector</text>
+<text x="236.50" y="258.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">30</text>
+<circle cx="255.8" cy="254.5" r="3.2" fill="#b4441c"/>
+<text x="270.75" y="258.70" font-size="12" text-anchor="start" fill="#1f2430">extract</text>
+<text x="310.75" y="258.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">57</text>
+<circle cx="330.0" cy="254.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="258.70" font-size="12" text-anchor="start" fill="#1f2430">TP-P07, P08</text>
+<text x="8.00" y="279.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Load shedding</text>
+<text x="158.00" y="279.70" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">3</text>
+<text x="188.00" y="279.70" font-size="12" text-anchor="start" fill="#1f2430">load-shedding</text>
+<text x="266.88" y="279.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">45</text>
+<circle cx="286.1" cy="275.5" r="3.2" fill="#b4441c"/>
+<text x="301.12" y="279.70" font-size="12" text-anchor="start" fill="#1f2430">replicas</text>
+<text x="346.25" y="279.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">5</text>
+<circle cx="358.9" cy="275.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="279.70" font-size="12" text-anchor="start" fill="#1f2430">TP-L01, L02, L04, L05</text>
+<rect x="4" y="286.0" width="596" height="37" fill="#f4f4f2"/>
+<text x="8.00" y="300.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Database ownership</text>
+<text x="158.00" y="300.70" font-size="12" text-anchor="middle" fill="#5a6478">–</text>
+<text x="188.00" y="300.70" font-size="12" text-anchor="start" fill="#1f2430">environment</text>
+<text x="257.75" y="300.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">49</text>
+<text x="283.00" y="300.70" font-size="12" text-anchor="start" fill="#1f2430">erd</text>
+<text x="304.25" y="300.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">32</text>
+<text x="329.50" y="300.70" font-size="12" text-anchor="start" fill="#1f2430">accounts</text>
+<text x="381.38" y="300.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">64</text>
+<circle cx="400.6" cy="296.5" r="3.2" fill="#b4441c"/>
+<text x="188.00" y="316.70" font-size="12" text-anchor="start" fill="#1f2430">reset-seed</text>
+<text x="248.50" y="316.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">8</text>
+<text x="467.00" y="300.70" font-size="12" text-anchor="start" fill="#1f2430">TP-E01, E02, E04, B03</text>
+<text x="8.00" y="337.70" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">EC2 deployment</text>
+<text x="158.00" y="337.70" font-size="12" text-anchor="middle" fill="#5a6478">–</text>
+<text x="188.00" y="337.70" font-size="12" text-anchor="start" fill="#1f2430">deployment</text>
+<text x="253.75" y="337.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">25</text>
+<circle cx="273.0" cy="333.5" r="3.2" fill="#b4441c"/>
+<text x="288.00" y="337.70" font-size="12" text-anchor="start" fill="#1f2430">ec2-stack</text>
+<text x="343.25" y="337.70" font-size="12" text-anchor="start" fill="#2e7d32" font-weight="700">89</text>
+<circle cx="362.5" cy="333.5" r="3.2" fill="#b4441c"/>
+<text x="467.00" y="337.70" font-size="12" text-anchor="start" fill="#1f2430">TP-L03, L06–L08,</text>
+<text x="467.00" y="353.70" font-size="12" text-anchor="start" fill="#1f2430">X04–X06</text>
+<line x1="4" y1="360" x2="600" y2="360" stroke="#4a5568" stroke-width="1"/>
+<text x="8.00" y="378.00" font-size="12" text-anchor="start" fill="#1f2430" font-weight="700">Total</text>
+<text x="158.00" y="378.00" font-size="12" text-anchor="middle" fill="#1f2430" font-weight="700">119</text>
+<circle cx="191" cy="374" r="3.2" fill="#b4441c"/>
+<text x="199.00" y="378.00" font-size="11" text-anchor="start" fill="#4a5568">committed negative control: a deliberate break makes the check fail</text>
+<text x="188.00" y="393.00" font-size="11" text-anchor="start" fill="#4a5568">Checks from the full check; runtime accounts from its latest run</text>
+</svg>
+</div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Published production flash-sale systems and this study</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #ffffff; color: #1f2430; padding: 24px; }
+  .diagram-container { width: 100%; overflow-x: auto; }
+  svg { width: 100%; min-width: 600px; max-width: 600px; display: block; }
+  @media print {
+    .diagram-container { overflow-x: visible; }
+    svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+<svg viewBox="0 0 600 324" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="production-systems-title production-systems-desc" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif">
+<title id="production-systems-title">Published production flash-sale systems and this study</title>
+<desc id="production-systems-desc">Which building blocks the published accounts of Alibaba, Shopify and Amazon describe, and what each reports, set against this study: only this study compares with a synchronous baseline and states its correctness invariants.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5568"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2430"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b4441c"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4a5568" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="484" y="40" width="116" height="250.0" fill="rgba(180,68,28,0.08)"/>
+<text x="224.00" y="16.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Alibaba</text>
+<text x="224.00" y="31.00" font-size="11" text-anchor="middle" fill="#4a5568">[19], [2]</text>
+<text x="330.00" y="16.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Shopify</text>
+<text x="330.00" y="31.00" font-size="11" text-anchor="middle" fill="#4a5568">[40], [41]</text>
+<text x="433.00" y="16.00" font-size="13" text-anchor="middle" fill="#1f2430" font-weight="700">Amazon</text>
+<text x="433.00" y="31.00" font-size="11" text-anchor="middle" fill="#4a5568">[43]</text>
+<text x="542.00" y="16.00" font-size="13" text-anchor="middle" fill="#b4441c" font-weight="700">This study</text>
+<line x1="0" y1="40" x2="600" y2="40" stroke="#1f2430" stroke-width="1"/>
+<line x1="170" y1="40" x2="170" y2="290.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<line x1="278" y1="40" x2="278" y2="290.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<line x1="382" y1="40" x2="382" y2="290.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<line x1="484" y1="40" x2="484" y2="290.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="55.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">Building blocks described</text>
+<text x="4.00" y="75.00" font-size="12" text-anchor="start" fill="#1f2430">Atomic in-memory reservation</text>
+<circle cx="184.9" cy="71.0" r="3.5" fill="#1f2430"/>
+<text x="192.94" y="75.00" font-size="11" text-anchor="start" fill="#1f2430">Redis + Lua [2]</text>
+<text x="330.00" y="75.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<text x="433.00" y="75.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="500.6" cy="71.0" r="3.5" fill="#b4441c"/>
+<text x="508.56" y="75.00" font-size="11" text-anchor="start" fill="#1f2430">Redis Lua script</text>
+<line x1="0" y1="82.0" x2="600" y2="82.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="97.00" font-size="12" text-anchor="start" fill="#1f2430">Processing behind a queue</text>
+<circle cx="188.5" cy="93.0" r="3.5" fill="#1f2430"/>
+<text x="196.50" y="97.00" font-size="11" text-anchor="start" fill="#1f2430">RocketMQ [2]</text>
+<text x="330.00" y="97.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<text x="433.00" y="97.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="515.2" cy="93.0" r="3.5" fill="#b4441c"/>
+<text x="523.25" y="97.00" font-size="11" text-anchor="start" fill="#1f2430">RabbitMQ</text>
+<line x1="0" y1="104.0" x2="600" y2="104.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="119.00" font-size="12" text-anchor="start" fill="#1f2430">Admission control at the edge</text>
+<circle cx="177.8" cy="115.0" r="3.5" fill="#1f2430"/>
+<text x="185.81" y="119.00" font-size="11" text-anchor="start" fill="#1f2430">traffic limitation [2]</text>
+<circle cx="286.8" cy="115.0" r="3.5" fill="#1f2430"/>
+<text x="294.81" y="119.00" font-size="11" text-anchor="start" fill="#1f2430">leaky bucket [40]</text>
+<text x="433.00" y="119.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="501.1" cy="115.0" r="3.5" fill="#b4441c"/>
+<text x="509.12" y="119.00" font-size="11" text-anchor="start" fill="#1f2430">Nginx rate limit,</text>
+<text x="509.12" y="133.00" font-size="11" text-anchor="start" fill="#1f2430">admission limits</text>
+<line x1="0" y1="140.0" x2="600" y2="140.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="155.00" font-size="12" text-anchor="start" fill="#1f2430">Idempotent retries</text>
+<text x="224.00" y="155.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="286.8" cy="151.0" r="3.5" fill="#1f2430"/>
+<text x="294.75" y="155.00" font-size="11" text-anchor="start" fill="#1f2430">idempotency key</text>
+<text x="294.75" y="169.00" font-size="11" text-anchor="start" fill="#1f2430">per payment [41]</text>
+<text x="433.00" y="155.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="494.5" cy="151.0" r="3.5" fill="#b4441c"/>
+<text x="502.50" y="155.00" font-size="11" text-anchor="start" fill="#1f2430">idempotency keys,</text>
+<text x="502.50" y="169.00" font-size="11" text-anchor="start" fill="#1f2430">Inbox tables</text>
+<line x1="0" y1="176.0" x2="600" y2="176.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="191.00" font-size="11" text-anchor="start" fill="#5a6478" font-weight="700">What the account reports</text>
+<text x="4.00" y="211.00" font-size="12" text-anchor="start" fill="#1f2430">Peak rates</text>
+<circle cx="181.5" cy="207.0" r="3.5" fill="#1f2430"/>
+<text x="189.50" y="211.00" font-size="11" text-anchor="start" fill="#1f2430">491,000 tx/s [19]</text>
+<text x="189.50" y="225.00" font-size="11" text-anchor="start" fill="#1f2430">583,000 tx/s [2]</text>
+<text x="330.00" y="211.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="395.1" cy="207.0" r="3.5" fill="#1f2430"/>
+<text x="403.06" y="211.00" font-size="11" text-anchor="start" fill="#1f2430">146 million</text>
+<text x="403.06" y="225.00" font-size="11" text-anchor="start" fill="#1f2430">requests/s [43]</text>
+<circle cx="492.8" cy="207.0" r="3.5" fill="#b4441c"/>
+<text x="500.81" y="211.00" font-size="11" text-anchor="start" fill="#1f2430">up to 400/s offered,</text>
+<text x="500.81" y="225.00" font-size="11" text-anchor="start" fill="#1f2430">one EC2 host</text>
+<line x1="0" y1="232.0" x2="600" y2="232.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="247.00" font-size="12" text-anchor="start" fill="#1f2430">Comparison with a</text>
+<text x="4.00" y="261.00" font-size="12" text-anchor="start" fill="#1f2430">synchronous baseline</text>
+<text x="224.00" y="247.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<text x="330.00" y="247.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<text x="433.00" y="247.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="504.6" cy="243.0" r="3.5" fill="#b4441c"/>
+<text x="512.56" y="247.00" font-size="11" text-anchor="start" fill="#1f2430">66 official runs</text>
+<line x1="0" y1="268.0" x2="600" y2="268.0" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+<text x="4.00" y="283.00" font-size="12" text-anchor="start" fill="#1f2430">Correctness invariants stated</text>
+<text x="224.00" y="283.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<text x="330.00" y="283.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<text x="433.00" y="283.00" font-size="11" text-anchor="middle" fill="#7a8394">not described</text>
+<circle cx="495.1" cy="279.0" r="3.5" fill="#b4441c"/>
+<text x="503.12" y="283.00" font-size="11" text-anchor="start" fill="#1f2430">checked every run</text>
+<line x1="0" y1="290.0" x2="600" y2="290.0" stroke="#1f2430" stroke-width="1"/>
+<circle cx="8" cy="308" r="3.5" fill="#1f2430"/>
+<text x="16.00" y="312.00" font-size="11" text-anchor="start" fill="#4a5568">described in the published account (citation)</text>
+<text x="252.50" y="312.00" font-size="11" text-anchor="start" fill="#7a8394">not described</text>
+<text x="326.50" y="312.00" font-size="11" text-anchor="start" fill="#4a5568">in that account</text>
+<text x="422.88" y="312.00" font-size="11" text-anchor="start" fill="#4a5568">tx/s = transactions per second</text>
+</svg>
+</div>
+</body>
+</html>
