@@ -41,6 +41,7 @@ if (-not (Test-Path -LiteralPath $report)) {
     exit 1
 }
 $tex = Get-Content -LiteralPath $report -Raw -Encoding UTF8
+$tex += "`n" + (Get-Content (Join-Path (Split-Path -Parent $report) "supplement-body.tex") -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)
 $srcFiles = @(Get-ChildItem -Path (Join-Path $root 'src') -Recurse -Filter '*.cs' -File)
 
 # ------------------------------------------------------------------ 1. timestamp schema

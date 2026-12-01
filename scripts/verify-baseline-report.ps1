@@ -13,6 +13,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $tex = Get-Content (Join-Path $repoRoot "report\report.tex") -Raw -Encoding UTF8
+$tex += "`n" + (Get-Content (Join-Path $repoRoot "report\supplement-body.tex") -Raw -Encoding UTF8)
 $start = $tex.IndexOf("\label{sec:c0-c1}")
 $end = $tex.IndexOf("\section{Order Service}", $start)
 $section = $tex.Substring($start, $end - $start)

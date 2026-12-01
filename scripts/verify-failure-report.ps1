@@ -58,6 +58,7 @@ function Expand-TpIds([string]$text) {
 # --- report text -------------------------------------------------------
 $report = if ($ReportPath -match '^[A-Za-z]:[\\/]|^[\\/]') { $ReportPath } else { Join-Path $root $ReportPath }
 $tex = Get-Content $report -Raw -Encoding UTF8
+$tex += "`n" + (Get-Content (Join-Path (Split-Path -Parent $report) "supplement-body.tex") -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)
 $s = $tex.IndexOf('\section{Failure Handling and Recovery}')
 $e = $tex.IndexOf('\section{', $s + 1)
 Check "Week 10 chapter found" ($s -ge 0 -and $e -gt $s)

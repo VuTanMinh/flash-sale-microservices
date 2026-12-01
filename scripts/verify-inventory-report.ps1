@@ -16,6 +16,7 @@ function Check([string]$name, [bool]$ok) {
     if ($ok) { Write-Host "PASS  $name" -ForegroundColor Green } else { Write-Host "FAIL  $name" -ForegroundColor Red; $script:failures++ }
 }
 $tex = Get-Content (Join-Path $root "report\report.tex") -Raw -Encoding UTF8
+$tex += "`n" + (Get-Content (Join-Path $root "report\supplement-body.tex") -Raw -Encoding UTF8)
 $s = $tex.IndexOf("\label{sec:inventory}")
 $e = $tex.IndexOf("\section{Stock Results and Order State}", $s)
 Check "Inventory Service section found" ($s -gt 0 -and $e -gt $s)

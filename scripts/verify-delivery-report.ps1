@@ -34,6 +34,7 @@ function ReadLog([string]$rel) {
 if ($ReportPath) { $report = (Resolve-Path $ReportPath).Path }
 else { $report = Join-Path $root "report\report.tex" }
 $tex = Get-Content $report -Raw -Encoding UTF8
+$tex += "`n" + (Get-Content (Join-Path (Split-Path -Parent $report) "supplement-body.tex") -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)
 $s = $tex.IndexOf('\section{Reliability and Idempotency}')
 $e = $tex.IndexOf('\section{', $s + 1)
 Check "Week 9 chapter found" ($s -ge 0 -and $e -gt $s)
