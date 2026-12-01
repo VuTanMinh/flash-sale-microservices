@@ -3,7 +3,7 @@
 A post-freeze experiment. The official 66 runs measured the code frozen at `9d00bea`
 and stay as they are. This plan measures one change to that code, the Process Worker's
 back-pressure on a full queue, against the frozen code **on the same host pair in the
-same session**, so the difference between host pairs (Appendix C.5 of the report)
+same session**, so the difference between host pairs (Supplement S2.5 of the report)
 cannot bias the comparison.
 
 ## The defect and the fix
