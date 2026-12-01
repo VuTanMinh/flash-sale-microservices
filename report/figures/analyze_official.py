@@ -120,6 +120,7 @@ def plain_runs(src, dst):
         n = sum(codes.values())
         refused = codes.get("429", 0) + codes.get("503", 0)
         ob, q = defaultdict(float), defaultdict(float)
+        inv_ob = {}  # each Inventory replica reports the whole shared Outbox table: keep the largest, do not add
         if os.path.exists(os.path.join(d, "samples.csv")):
             with open(os.path.join(d, "samples.csv"), encoding="utf-8-sig", newline="") as f:
                 for row in csv.DictReader(f):
@@ -127,11 +128,16 @@ def plain_runs(src, dst):
                     if v is None:
                         continue
                     if row["name"] == "flashsale_outbox_unpublished":
-                        ob[row["utc_time"]] += v
+                        if "service=inventory-service" in row["labels"]:
+                            inv_ob[row["utc_time"]] = max(inv_ob.get(row["utc_time"], 0.0), v)
+                        else:
+                            ob[row["utc_time"]] += v
                     elif row["name"] in ("messages_ready", "messages_unacknowledged") and row["labels"].startswith("queue="):
                         qn = row["labels"][6:]
                         if not qn.endswith(".dlq") and ".retry." not in qn:
                             q[row["utc_time"]] += v
+        for t, v in inv_ob.items():
+            ob[t] += v
         r = dict(run_id=rid, config=m["config"], replicas=m["replicas"], requested_per_s=m["requested_per_s"],
                  status=m["status"], achieved_per_s=m["load"]["achieved_per_s"], submissions=n, accepted=len(ok),
                  refused=refused, other=n - len(ok) - refused, api_p50=pct(ok, 50), api_p95=pct(ok, 95), api_p99=pct(ok, 99),
@@ -303,8 +309,10 @@ for rep in ("rep1", "rep2", "rep3"):
         for key in ("publish", "deliver_get", "ack"):
             v = br.get(key) if isinstance(br, dict) else None
             r["broker_" + key] = num(v.get("mean")) if isinstance(v, dict) else num(v)
-        # from the samples: Outbox backlog (summed over services and replicas), Worker dead letters
+        # from the samples: Outbox backlog (Order Service plus the largest Inventory gauge, because every
+        # Inventory replica reports the whole shared table), Worker dead letters
         ob = defaultdict(float)
+        inv_ob2 = {}
         wdl = []
         bpw = []
         load_cpu = []
@@ -317,7 +325,10 @@ for rep in ("rep1", "rep2", "rep3"):
                     continue
                 t = row["utc_time"]
                 if row["name"] == "flashsale_outbox_unpublished":
-                    ob[t] += v
+                    if "service=inventory-service" in row["labels"]:
+                        inv_ob2[t] = max(inv_ob2.get(t, 0.0), v)
+                    else:
+                        ob[t] += v
                 elif row["name"] == "flashsale_process_worker_dead_lettered_total":
                     wdl.append(v)
                 elif row["name"] == "flashsale_consumer_backpressure_waits_total":
@@ -341,6 +352,8 @@ for rep in ("rep1", "rep2", "rep3"):
                     tt = datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() * 1000
                     if m["load"]["first_ms"] <= tt <= m["load"]["last_ms"]:
                         load_cpu.append(v)
+        for t, v in inv_ob2.items():
+            ob[t] += v
         r["outbox_peak"] = max(ob.values()) if ob else None
         r["cpu_load_mean"] = statistics.mean(load_cpu) if load_cpu else None
         # where the CPU goes during the load window: each process's CPU-seconds counter

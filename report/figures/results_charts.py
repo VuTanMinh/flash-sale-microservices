@@ -109,6 +109,14 @@ axes[0].set_title("Stock decision p95")
 axes[0].set_ylabel("s (log scale)")
 lines_per_rate(axes[1], "comp_p95", ED, scale=1000.0, log=True)
 axes[1].set_title("Completion p95")
+# labelled ticks at 1-2-5 steps inside the existing log range, so values below 10 s can be read
+from matplotlib.ticker import NullFormatter
+lo, hi = axes[0].get_ylim()
+ticks = [t for t in (0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500) if lo <= t <= hi]
+axes[0].set_yticks(ticks)
+axes[0].set_yticklabels([f"{t:g}" for t in ticks])
+axes[0].yaxis.set_minor_formatter(NullFormatter())
+axes[0].set_ylim(lo, hi)
 h, l = axes[0].get_legend_handles_labels()
 fig.legend(h, l, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, -0.08), fontsize=10)
 fig.tight_layout(rect=(0, 0.06, 1, 1))
@@ -198,6 +206,26 @@ lines += [r"\bottomrule", r"\end{tabular}"]
 open(os.path.join(out, "tab-headline.tex"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
 print("headline table written")
 
+# 6b. the same headline values at 200 requests/s offered only, for the report (the other rates are in the figures
+# and, per cell with ranges, in the supplement)
+HEAD_RATE = 200
+lines = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
+         r"\rowcolor{gray!15} \textbf{CONFIG.} & \textbf{ACHIEVED} & \textbf{\stk{API P95}{(ms)}} & "
+         r"\textbf{\stk{COMPLETION}{P95 (s)}} & \textbf{\stk{DONE/s}{IN LOAD}} & \textbf{\stk{REFUSED}{\%}} & "
+         r"\textbf{\stk{DRAIN}{(s)}} \\",
+         r"\midrule"]
+for cfg, n, lab, *_r in SERIES:
+    c = cellrows.get((cfg, n, HEAD_RATE))
+    if not c:
+        continue
+    comp = fmt(c.get("comp_p95_median"), 1, 1000.0) if cfg != "C1" else "n/a"
+    lines.append(f"{lab} & {fmt(c.get('achieved_median'), 1)} & {fmt(c.get('api_p95_median'))} & {comp} & "
+                 f"{fmt(c.get('done_load_per_s_median'), 1)} & {fmt(c.get('overload_pct_median'), 1)} & "
+                 f"{fmt(c.get('drain_s_median'))} " + "\\\\")
+lines += [r"\bottomrule", r"\end{tabular}"]
+open(os.path.join(out, "tab-headline-200.tex"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
+print("headline table at 200/s written")
+
 
 # 7. backlog recovery after the overload cells (200 and 400/s, event-driven designs): one row per rate, one panel per
 # backlog measure, one line per run in the colour of its design; dashed = the run waited for the 300 s reconciliation.
@@ -231,6 +259,7 @@ def recovery(rep, rid):
     m = json.load(open(os.path.join(tmp, "manifests", rep, rid, "manifest.json"), encoding="utf-8-sig"))
     end = m["load"]["last_ms"] / 1000.0
     ob, acc, done, mq = defaultdict(float), {}, {}, {}
+    inv_ob = {}  # each Inventory replica reports the whole shared Outbox table: keep the largest, do not add
     with open(os.path.join(tmp, rep, "backend", rid, "samples.csv"), encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             v = num(row["value"])
@@ -238,7 +267,10 @@ def recovery(rep, rid):
                 continue
             t = row["utc_time"]
             if row["name"] == "flashsale_outbox_unpublished":
-                ob[t] += v
+                if "service=inventory-service" in row["labels"]:
+                    inv_ob[t] = max(inv_ob.get(t, 0.0), v)
+                else:
+                    ob[t] += v
             elif row["name"] in ("messages_ready", "messages_unacknowledged") and row["labels"].startswith("queue="):
                 q = row["labels"][6:]
                 if not q.endswith(".dlq") and ".retry." not in q:
@@ -247,6 +279,8 @@ def recovery(rep, rid):
                 acc[t] = acc.get(t, 0) + v
             elif row["name"] == "flashsale_orders_outcome_total" and re.search(r'outcome="?(Completed|Rejected)"?(;|$)', row["labels"]):
                 done[t] = done.get(t, 0) + v
+    for t, v in inv_ob.items():
+        ob[t] += v
     ts = sorted(set(acc) & set(done))
     rec = []
     if ts:
@@ -272,7 +306,10 @@ for rowi, rate in enumerate((200, 400)):
             for coli, (idx, _) in enumerate(measures):
                 xs = [p[0] for p in pts if p[idx] is not None]
                 ys = [p[idx] for p in pts if p[idx] is not None]
-                axes[rowi][coli].plot(xs, ys, color=colr, linewidth=1.1, alpha=0.9, linestyle="--" if waited else "-")
+                # sparse series markers, so the two greens (C3 and C4 with 4 consumers) can be told apart
+                axes[rowi][coli].plot(xs, ys, color=colr, linewidth=1.1, alpha=0.9, linestyle="--" if waited else "-",
+                                      marker=mk, markersize=3.6, markevery=(coli % 3, 7), markerfacecolor=colr,
+                                      markeredgewidth=0)
     for coli in range(3):
         ax = axes[rowi][coli]
         style(ax)
@@ -281,10 +318,40 @@ for rowi, rate in enumerate((200, 400)):
 for coli, (_, title) in enumerate(measures):
     axes[0][coli].set_title(title, fontsize=11)
     axes[1][coli].set_xlabel("s after the load")
-handles = [Line2D([0], [0], color=c, linewidth=1.8, label=lab) for cfg, n, lab, c, mk in SERIES if cfg != "C1"] + \
+handles = [Line2D([0], [0], color=c, linewidth=1.8, marker=mk, markersize=5, markeredgewidth=0, label=lab)
+           for cfg, n, lab, c, mk in SERIES if cfg != "C1"] + \
           [Line2D([0], [0], color="#5c5b56", linewidth=1.4, linestyle="--", label="waited for reconciliation"),
            Line2D([0], [0], color="#c3c2b7", linewidth=1, linestyle=":", label="300 s after the load")]
 fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.01), fontsize=10)
 fig.tight_layout(rect=(0, 0.1, 1, 1))
 save(fig, "fig-recovery-rates")
 print("recovery chart written")
+
+
+# 7. results summary for the Conclusion: the headline values at 200 requests/s offered (cells.csv medians)
+SUM_RATE = 200
+sum_panels = [("accepted_per_s_median", "Accepted per second", 1.0, "{:.0f}"),
+              ("done_load_per_s_median", "Completed per second during the load", 1.0, "{:.0f}"),
+              ("api_p95_median", "API p95 (s)", 0.001, "{:.2f}"),
+              ("overload_pct_median", "Requests refused (%)", 1.0, "{:.0f}")]
+fig, axes = plt.subplots(2, 2, figsize=(7.4, 4.3))
+for ax, (field, title, scale, form) in zip(axes.flat, sum_panels):
+    labs, vs, cs = [], [], []
+    for cfg, n, lab, colr, mk in SERIES:
+        row = cellrows.get((cfg, n, SUM_RATE))
+        if row is None:
+            continue
+        labs.append(lab.replace(", ", "\n").replace(" cons.", ""))
+        vs.append((row.get(field) or 0) * scale)
+        cs.append(colr)
+    bars = ax.bar(range(len(vs)), vs, color=cs, width=0.68)
+    for b, v in zip(bars, vs):
+        ax.text(b.get_x() + b.get_width() / 2, b.get_height(), form.format(v), ha="center", va="bottom", fontsize=9.5)
+    ax.set_title(title)
+    ax.set_xticks(range(len(labs)))
+    ax.set_xticklabels(labs, fontsize=9.5)
+    ax.set_ylim(0, max(vs) * 1.2 if vs and max(vs) else 1)
+    style(ax)
+fig.tight_layout()
+save(fig, "fig-summary")
+print("summary chart written")
