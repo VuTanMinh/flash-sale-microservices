@@ -17,11 +17,13 @@ committed run of that verifier, the full check of 25
 November 2026 (\texttt{tests/evidence/20261125T083042Z-full-check}). Each verifier that needs a broker, Redis or a database starts its own
 throwaway one (the offline deployment check and the static code checks need
 none), and all of them except runtime accounts (23 October) were run again on the
-final code in the full check of 25 November. Fourteen of them also have a committed
+final code in the full check of 25 November. Eighteen of these runtime verifiers also have a committed
 negative control, a run against a deliberately broken build in which they must
 fail: failure handling, workflow, runtime accounts, Process Worker,
 extraction, load shedding, delivery ordering, delivery, processing state,
-message timestamps, reconciliation, run collector, metrics and validator. The
+message timestamps, reconciliation, run collector, metrics, validator, trace,
+replicas, deployment and EC2 stack; with the report checks that have one, 24 of
+the 42 verifier scripts do. The
 review fixes and how each was checked are in Part~\ref{sec:review-fixes}.
 
 A GitHub Actions workflow builds the solution and runs the three
@@ -965,8 +967,8 @@ for each value.
 \label{app:commands}
 % ============================================================
 
-The repository is \url{https://github.com/VuTanMinh/flash-sale-microservices};
-its README names the branch to check out. All commands run from the
+The repository branch, whose README gives the clone command, is\\
+{\small\url{https://github.com/VuTanMinh/flash-sale-microservices/tree/main-test-bug-fix}}. All commands run from the
 repository root in Windows PowerShell 5.1. The
 prerequisites and the full procedure are in \nolinkurl{docs/reproduction.md}
 (local) and \nolinkurl{docs/deployment.md} (EC2).
@@ -1383,7 +1385,9 @@ run repeated the regression tests and their negative controls.
 
 \textbf{Process Worker back-pressure.} After a negative acknowledgement from
 a full queue, the Worker waits and retries publication; these waits do not count as
-attempts, and the message is dead-lettered only after 600\,s of waiting. Section~\ref{sec:results-bp}
+attempts until 600\,s of refusals, when the publish counts as one failed attempt
+and the next attempt waits again, so a message refused throughout is
+dead-lettered only after about 2,400 to 4,800\,s. Section~\ref{sec:results-bp}
 measures how this changes the overload path.
 
 \textbf{Worker shutdown timeout.} The host's
@@ -1399,7 +1403,9 @@ start-up; the request path is unchanged.
 \textbf{Stored result lookup before \texttt{reserve.lua}.}
 Inventory now looks up the order's stored result first and runs
 \texttt{reserve.lua} only if no result exists. This closes the
-\texttt{NOT\_OPEN} gap (described after Table~\ref{tab:failure-modes-2}).
+\texttt{NOT\_OPEN} gap (described after Table~\ref{tab:failure-modes-2}) for a
+re-sent order, but not for two copies of one order handled at once as warm-up
+opens the sale.
 The fix changes the order of operations on the measured path without
 adding a query. The same lookup by order ID on the unique index already
 ran after the script. For an order seen for
@@ -2423,9 +2429,9 @@ reserved orders (no double deduction), and the Inbox \texttt{MessageId}
 uniqueness must exist in both services. A run with no data, or with a reserved
 order still \texttt{PendingStock}, is \texttt{INCONCLUSIVE}; an unreachable
 store or a failed query is \texttt{SETUP ERROR}. Both exit non-zero, so
-nothing unchecked is ever reported as a pass. The load-shedding design is
-validated from the same evidence as the event-driven design, and a fifth check
-accounts for every accepted order: each
+nothing unchecked is ever reported as a pass. The load-shedding and replica
+designs are validated from the same evidence as the event-driven design, and
+for all three a fifth check accounts for every accepted order: each
 order row is either terminal (\texttt{Completed}, \texttt{Rejected}) or
 outstanding (\texttt{PendingStock}, \texttt{Confirmed}, \texttt{Processing}),
 and the two add up to the orders accepted. An outstanding order makes the
@@ -2487,7 +2493,7 @@ Outbox insert leaves no order. & Order API, state transitions, Outbox atomicity 
 5--9 & Publish up to 50 unpublished rows at a time (oldest first), the next
 batch at once while batches are full and otherwise after a 2\,s poll, after
 checking queue \texttt{OrderPlaced}; mark published after the routed
-confirm. & Not marked published; retried after 1, 2, 4\,s, then next poll;
+confirm. & Not marked published; retried at once and after 1, 2, 4\,s, then next poll;
 same \texttt{MessageId}. & Outbox atomicity, publication \\
 10--15 & Inventory checks its Inbox, runs \texttt{reserve.lua}, then writes
 the result's Outbox row and its Inbox row in one transaction, then acks. &
@@ -3110,7 +3116,11 @@ unit while it stayed \texttt{Rejected}: an undersell of one unit, never an
 oversell. It could not
 occur in the official runs, where warm-up precedes every order. The fix
 moves the lookup of the stored result before the script, so
-an order that already has a result never reaches Redis again. Three unit tests
+an order that already has a result never reaches Redis again. The lookup and
+the script are not one atomic step, so two copies of one order handled at once
+as warm-up opens the sale can still leave one unit held by an order that ends
+\texttt{Rejected}: an undersell of one unit, never an oversell, and not
+reachable in the official runs. Three unit tests
 in the Inventory Service test suite check this with a Redis
 connection that fails on any use; with the old order restored, the two
 stored-result tests fail. The full-check run on the fixed code includes the
@@ -3673,7 +3683,7 @@ the reviewed code.\par
 \chapter{Detailed Results}
 \label{app:results}
 
-This part holds the exact values behind the charts of the Deployment and Evaluation chapter, with the range across the three runs of each cell. Each result cell gives the median of three runs, with the range in parentheses when the runs differ. Percentiles are nearest-rank.
+This part holds the exact values behind the charts of the Deployment and Evaluation chapter, with the range across the three runs of each cell. Each result cell gives the median of three runs, with the range in parentheses when the runs differ. The 99\,\% done column uses the runs that have a sample at or below 1\,\%; in seven cells (C2 at 100 and 200/s, C3 at 100 and 200/s, C4 with one consumer at 200/s, and C4 with two consumers at 200 and 400/s) one or two runs cleared between samples and are not in the median. Percentiles are nearest-rank.
 
 \section{Latency}
 

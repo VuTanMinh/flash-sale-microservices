@@ -32,7 +32,7 @@ GROUPS = [
     ]),
     ('What the account reports', [
         (['Peak rates'],
-         [['491,000 tx/s [19]', '583,000 tx/s [2]'], ND, ['146 million', 'requests/s [43]'],
+         [['491,000 sales/s [19]', '583,000 tx/s [2]'], ND, ['146 million', 'requests/s [43]'],
           ['up to 400/s offered,', 'one EC2 host']]),
         (['Comparison with a', 'synchronous baseline'],
          [ND, ND, ND, ['66 official runs']]),

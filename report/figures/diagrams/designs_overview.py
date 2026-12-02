@@ -1,5 +1,5 @@
 """Figure in Chapter 1: the five designs and how they are compared -> diagrams/designs-overview.html.
-Left: the five designs with their codes and what each adds (wording of Table 2.2); the event-driven, load-shedding
+Left: the five designs with their codes and what each adds (wording of Section 2.3.8); the event-driven, load-shedding
 and replica designs build on each other, and C1 to C4 form the official runs. Right: the same workload drives the
 official runs, and the same measurements are taken in every run. Only facts the report states."""
 import os
@@ -27,7 +27,7 @@ def build():
         ('C3  Load-shedding design', ['C2 plus the Nginx rate limit, admission', 'limits in Order Service and bounded queues'], 'backend'),
         ('C4  Replica design', ['C3 with 1, 2 or 4 Inventory Service', 'replicas on the same host'], 'backend'),
     ]
-    labels.append(D.label(L_CX, 16, ['Five designs (Table 2.2)'], size=S.TAG, fill=S.SOFT))
+    labels.append(D.label(L_CX, 16, ['Five designs'], size=S.TAG, fill=S.SOFT))
     boxes = [add(D.plain(L_CX, 26 + H / 2, L_W, H, [designs[0][0]] + designs[0][1], kind=designs[0][2], bold_first=True))]
     labels.append(D.label(L_CX, boxes[0][3] + 15, ['not in the official runs'], size=S.TAG, fill=S.SOFT))
     # the official runs: C1 to C4 inside one dashed frame
