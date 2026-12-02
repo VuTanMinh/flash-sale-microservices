@@ -68,8 +68,9 @@ branch and work from its head.
    `powershell -ExecutionPolicy Bypass -Command "& .\scripts\verify-ec2-stack.ps1 -Cases A,G"`.
    It runs the same matrix runner as the official runs, with reset, seed,
    warm-up, open-loop load, drain and the correctness validator.
-   Then `python report/figures/analyze_official.py --runs "$env:TEMP\ec2v-matrix" reproduction`
-   draws those runs' own table and figures.
+   Then switch back to the branch (`git checkout main-test-bug-fix`; the analysis script is not in the tag)
+   and run `python report/figures/analyze_official.py --runs "$env:TEMP\ec2v-matrix" reproduction`,
+   which draws those runs' own table and figures.
 3. **Repeat the official matrix on EC2** (needs an AWS account), from the tag
    `w14-official`: the plan is
    [docs/week14-official-runs.md](docs/week14-official-runs.md) and the account
