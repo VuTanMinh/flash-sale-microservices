@@ -2,14 +2,14 @@ Negative control: no-log-cap. Verifier: scripts\verify-ec2-stack.ps1 -Cases A. S
 == Environment
 == Build + up (project flashsale-ec2v)
 powershell.exe : docker.exe :  Image flashsale-inventory-service:10.0 Building 
-At C:\Users\Lenovo\AppData\Local\Temp\work\D--DACNTT\bdf7f23c-5d79-5373-a4ec-c84a32a595e7\scratchpad\neg.ps1:26 
+At %TEMP%\neg.ps1:26 
 char:5
 +     & powershell -NoProfile -File $verifier @vArgs *>> $log
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (docker.exe :  I...:10.0 Building :String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-At E:\Agent_Memory\DACNTT\scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
+At scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Image flashsal...:10.0 Building :String) [], RemoteException
@@ -210,7 +210,7 @@ At E:\Agent_Memory\DACNTT\scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:
  Image flashsale-order-service:10.0 Built 
 0
 docker.exe :  Volume flashsale-ec2v_promdata Creating 
-At E:\Agent_Memory\DACNTT\scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
+At scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Volume flashsa...mdata Creating :String) [], RemoteException

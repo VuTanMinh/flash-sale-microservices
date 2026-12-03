@@ -1,4 +1,4 @@
-Verifier: scripts\verify-deployment.ps1 -TerraformExe E:\terraform_1.16.6_windows_amd64\terraform.exe
+Verifier: scripts\verify-deployment.ps1 -TerraformExe terraform.exe
 Clean clone of main-test-bug-fix at commit a791d719b5e6358f5b626512873f612fec99015d; fresh database (verify-env-pg on port 56432; 55432 is inside a Windows excluded port range on this PC); stamp 20261031T160755Z.
 PASS  region is ap-southeast-2 (var.aws_region default)
 PASS  no 0.0.0.0/0 ingress

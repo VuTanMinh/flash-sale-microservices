@@ -1,4 +1,4 @@
-﻿# verify-validator.ps1 -Container verify-env-pg; repo E:\Agent_Memory\DACNTT\tmp\negscratch\validator-check5-pass at b451b4c+validator-check5-pass; started 2026-11-22T17:26:59.0517730Z
+﻿# verify-validator.ps1 -Container verify-env-pg; repo tmp\negscratch\validator-check5-pass at b451b4c+validator-check5-pass; started 2026-11-22T17:26:59.0517730Z
 PASS  C1 correct run (5 units, 3 sold, 4 rejected) -> passes; invariant 4 NOT APPLICABLE
 PASS  C1 oversold (stock -1, 6 sold of 5) -> fails invariants 1 and 2
 PASS  C1 deduction without a Confirmed decision (3 taken, 2 logged) -> fails invariant 3

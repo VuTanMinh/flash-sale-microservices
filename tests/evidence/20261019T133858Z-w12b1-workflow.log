@@ -1,4 +1,4 @@
-== Static: diagrams against code and configuration (E:\Agent_Memory\DACNTT\scratch\w12b1\docs\sequence-diagrams.md)
+== Static: diagrams against code and configuration (scratch\w12b1\docs\sequence-diagrams.md)
 PASS  doc has a happy-path, a rejection and a processing-hop diagram
 PASS  report/figures/seq-happy-path.mmd is identical to the diagram in the doc
 PASS  report/figures/seq-rejection.mmd is identical to the diagram in the doc

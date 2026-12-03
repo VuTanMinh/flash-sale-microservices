@@ -1,4 +1,4 @@
-﻿# verify-message-timestamps.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\regress at 88be225; started 2026-11-14T13:50:09.7316141Z
+﻿# verify-message-timestamps.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\regress at 88be225; started 2026-11-14T13:50:09.7316141Z
 == Environment
 PASS  all three services up; every main and retry queue declared -- OrderPlaced=True,StockReserved=True,StockRejected=True,ProcessWorker.StockReserved=True,OrderProcessingStarted=True,OrderProcessed=True,OrderProcessed.retry.1=True,OrderProcessed.retry.2=True,OrderProcessed.retry.3=True,OrderProcessingStarted.retry.1=True,OrderProcessingStarted.retry.2=True,OrderProcessingStarted.retry.3=True
 PASS  warm-up: ts-135010 has 20 units

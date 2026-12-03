@@ -1,10 +1,10 @@
-﻿dotnet test tests/FlashSale.OrderService.Tests (run from an unlabelled copy at E:\Agent_Memory\DACNTT\tmp\unit-run of the D:\DACNTT working tree; FLASHSALE_TEST_PG = the verify-env-pg container on port 55432)
+﻿dotnet test tests/FlashSale.OrderService.Tests (run from an unlabelled copy at tmp\unit-run of the . working tree; FLASHSALE_TEST_PG = the verify-env-pg container on port 55432)
   Determining projects to restore...
   All projects are up-to-date for restore.
-  FlashSale.EventContracts -> E:\Agent_Memory\DACNTT\tmp\unit-run\src\FlashSale.EventContracts\bin\Debug\net10.0\FlashSale.EventContracts.dll
-  FlashSale.OrderService -> E:\Agent_Memory\DACNTT\tmp\unit-run\src\FlashSale.OrderService\bin\Debug\net10.0\FlashSale.OrderService.dll
-  FlashSale.OrderService.Tests -> E:\Agent_Memory\DACNTT\tmp\unit-run\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll
-Test run for E:\Agent_Memory\DACNTT\tmp\unit-run\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll (.NETCoreApp,Version=v10.0)
+  FlashSale.EventContracts -> tmp\unit-run\src\FlashSale.EventContracts\bin\Debug\net10.0\FlashSale.EventContracts.dll
+  FlashSale.OrderService -> tmp\unit-run\src\FlashSale.OrderService\bin\Debug\net10.0\FlashSale.OrderService.dll
+  FlashSale.OrderService.Tests -> tmp\unit-run\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll
+Test run for tmp\unit-run\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 [xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.8)
 [xUnit.net 00:00:00.16]   Discovering: FlashSale.OrderService.Tests

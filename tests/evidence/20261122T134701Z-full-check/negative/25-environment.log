@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\tmp\negscratch\extract-old-extractor at b451b4c+extract-old-extractor; started 2026-11-22T17:28:34.4496264Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo tmp\negscratch\extract-old-extractor at b451b4c+extract-old-extractor; started 2026-11-22T17:28:34.4496264Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

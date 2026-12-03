@@ -1,6 +1,6 @@
 TP-X03: README reproduction on a fresh clone from GitHub, 6 November 2026.
 
-Environment and limitation: the same PC that built the project (Windows 11, Docker Desktop 29.8.1, .NET SDK 10.0.300, JMeter 5.6.3 at D:\tools\apache-jmeter-5.6.3, Python 3.14), not a different machine. What was new: a fresh clone from GitHub in a new folder (E:\Agent_Memory\DACNTT\scratch\repro-gh-20261106t074827z), every pinned third-party image pulled again, the three service images rebuilt with --no-cache --pull just before the run, new compose volumes, and run folders cleared beforehand. The verifier's compose project name (flashsale-ec2v) is fixed in the frozen script.
+Environment and limitation: the same PC that built the project (Windows 11, Docker Desktop 29.8.1, .NET SDK 10.0.300, JMeter 5.6.3 at D:\tools\apache-jmeter-5.6.3, Python 3.14), not a different machine. What was new: a fresh clone from GitHub in a new folder (scratch\repro-gh-20261106t074827z), every pinned third-party image pulled again, the three service images rebuilt with --no-cache --pull just before the run, new compose volumes, and run folders cleared beforehand. The verifier's compose project name (flashsale-ec2v) is fixed in the frozen script.
 
 Driver log (the README steps; PowerShell's native-command banners removed):
 
@@ -15,7 +15,7 @@ compose 5.5.1
 jmeter present at D:\tools\apache-jmeter-5.6.3: True
 python Python 3.14.2
 == path 1: rebuild the Results from the saved runs (README step 1) 07:48:37Z
-runs 66 cells 22 -> E:\Agent_Memory\DACNTT\scratch\repro-gh-20261106t074827z\report\figures\official
+runs 66 cells 22 -> scratch\repro-gh-20261106t074827z\report\figures\official
 analyze exit 0
 files changed under report/figures/official: 0
 latexmk exit 0
@@ -54,7 +54,7 @@ verify-ec2-stack exit 0
    PASS  G: C2 ran after C3 with the bound gone, admission off and the open gateway -- gate='Bound as expected: max-length 0 (0 = no policy).' admission=false gateway=10000r/s
    PASS  G: both runs open-loop: submissions and no poll rows -- c3=55/0 c2=56/0
    PASS  G: both runs drained, validated, accounted and dumped -- c3_accepted=55 c2_accepted=56
-   PASS  G: the C2 validator log shows check 6 PASS -- log=E:\Agent_Memory\DACNTT\tmp\ec2v-matrix\20261106T075127Z-C2-r1-5rps-rep1
+   PASS  G: the C2 validator log shows check 6 PASS -- log=tmp\ec2v-matrix\20261106T075127Z-C2-r1-5rps-rep1
    PASS  G: no queue on the broker carries the policy after the matrix -- queues_with_policy=0
    PASS  G: run-matrix refuses the local infra project -- exit=2
    All checks passed: the EC2 stack builds, the C1 route and C4 replicas hold, RabbitMQ rates come from Prometheus, every workload profile runs clean, open-loop mode reaches its requested rate, and the matrix leaves no queue bound behind.

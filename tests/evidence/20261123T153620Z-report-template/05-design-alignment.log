@@ -1,4 +1,4 @@
-﻿# verify-design-alignment.ps1 ; repo D:\DACNTT at a400f1c+template; started 2026-11-23T15:36:43.9692138Z
+﻿# verify-design-alignment.ps1 ; repo . at a400f1c+template; started 2026-11-23T15:36:43.9692138Z
 PASS  class diagram Order properties = code (9)
 PASS  class diagram OrderStatusHistory properties = code (8)
 PASS  class diagram OutboxEvent properties = code (7)

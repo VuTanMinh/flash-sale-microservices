@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\tmp\negscratch\worker-shutdown-fix-reverted at b451b4c+worker-shutdown-fix-reverted; started 2026-11-22T16:35:29.8126269Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo tmp\negscratch\worker-shutdown-fix-reverted at b451b4c+worker-shutdown-fix-reverted; started 2026-11-22T16:35:29.8126269Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

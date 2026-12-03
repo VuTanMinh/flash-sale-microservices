@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:40:26.4208937Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:40:26.4208937Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

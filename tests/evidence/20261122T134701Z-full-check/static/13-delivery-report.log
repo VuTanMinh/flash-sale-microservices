@@ -1,4 +1,4 @@
-﻿# verify-delivery-report.ps1 -DeliveryStamp 20261002T183238Z -OrderingStamp 20261003T181814Z; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:49:15.0620743Z
+﻿# verify-delivery-report.ps1 -DeliveryStamp 20261002T183238Z -OrderingStamp 20261003T181814Z; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:49:15.0620743Z
 PASS  Week 9 chapter found
 PASS  subsection title present: Message delivery semantics
 PASS  subsection title present: Idempotent consumer

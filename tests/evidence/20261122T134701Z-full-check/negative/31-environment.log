@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token at b451b4c+unit; started 2026-11-22T17:36:01.9151405Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo tmp\negscratch\unit-no-concurrency-token at b451b4c+unit; started 2026-11-22T17:36:01.9151405Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)
@@ -10,13 +10,13 @@ PASS  initdb created schemas with service owners
 
 == Migrations with the dedicated accounts
 PASS  FlashSale.OrderService migrations (as its own account)
-FAIL  FlashSale.InventoryService migrations exit=1; see C:\Users\Lenovo\AppData\Local\Temp\FlashSale.InventoryService-migrate.log
+FAIL  FlashSale.InventoryService migrations exit=1; see %TEMP%\FlashSale.InventoryService-migrate.log
 Using launch settings from FlashSale.InventoryService\Properties\launchSettings.json...
-dotnet : Unhandled exception: An error occurred trying to start process 'E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-
+dotnet : Unhandled exception: An error occurred trying to start process 'tmp\negscratch\unit-no-
 concurrency-token\src\FlashSale.InventoryService\bin\Debug\net10.0\FlashSale.InventoryService.exe' with working 
-directory 'E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\src\FlashSale.InventoryService'. The system 
+directory 'tmp\negscratch\unit-no-concurrency-token\src\FlashSale.InventoryService'. The system 
 cannot find the file specified.
-At E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\scripts\verify-environment.ps1:52 char:9
+At tmp\negscratch\unit-no-concurrency-token\scripts\verify-environment.ps1:52 char:9
 +         dotnet run --project $project --no-build --migrate-database * ...
 +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (Unhandled excep...file specified.:String) [], RemoteException
@@ -36,7 +36,7 @@ PASS  order_service_user: UPDATE order_service.inventory SET stock = stock WHERE
 PASS  order_service_user: SELECT count(*) FROM public."AbpUsers" -> allowed
 PASS  order_service_user: SELECT count(*) FROM inventory_service.outbox_events -> denied
 FAIL  inventory_service_user: SELECT count(*) FROM inventory_service.outbox_events -> allowed (got: docker : psql:<stdin>:1: ERROR:  relation "inventory_service.outbox_events" does not exist
-At E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\scripts\verify-environment.ps1:41 char:19
+At tmp\negscratch\unit-no-concurrency-token\scripts\verify-environment.ps1:41 char:19
 + ... ut = $sql | docker exec -i -e "PGPASSWORD=$password" $container psql  ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (psql:<stdin>:1:... does not exist:String) [], RemoteException
@@ -97,7 +97,7 @@ psql:<stdin>:1: ERROR:  relation "inventory_service.__EFMigrationsHistory" does 
 LINE 1: SELECT "MigrationId" FROM inventory_service."__EFMigrationsH...
                                   ^
 psql failed: SELECT "MigrationId" FROM inventory_service."__EFMigrationsHistory"
-At E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\scripts\verify-erd.ps1:26 char:32
+At tmp\negscratch\unit-no-concurrency-token\scripts\verify-erd.ps1:26 char:32
 +     if ($LASTEXITCODE -ne 0) { throw "psql failed: $sql" }
 +                                ~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : OperationStopped: (psql failed: SE...rationsHistory":String) [], RuntimeException

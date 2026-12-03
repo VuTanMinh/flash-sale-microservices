@@ -39,7 +39,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Out,
     [ValidateSet("official", "supplementary", "backpressure")][string]$Plan = "official",
     [int[]]$Rounds = @(1, 2, 3),
-    [string]$AwsExe = "C:\Users\Lenovo\AppData\Local\Programs\Amazon\AWSCLIV2\aws.exe",
+    [string]$AwsExe = "%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2\aws.exe",
     [switch]$DryRun,
     [switch]$SkipC2At400
 )

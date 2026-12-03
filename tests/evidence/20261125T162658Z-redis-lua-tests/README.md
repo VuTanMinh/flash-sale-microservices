@@ -4,7 +4,7 @@ New tests: `tests/FlashSale.InventoryService.Tests/ReserveLuaRedisTests.cs` (5 c
 `InventoryReservationService.ReserveAsync`). They run when `FLASHSALE_TEST_REDIS` is set and
 are skipped otherwise. CI runs them against a `redis:7` service container.
 
-Run on a fresh clone on E: (`E:\Agent_Memory\DACNTT\fix-redis`, HEAD a79315b plus the new test
+Run on a fresh clone on E: (`fix-redis`, HEAD a79315b plus the new test
 file and the ci.yml change), throwaway container `redis:7` on port 6421.
 
 | Run | Result |
@@ -21,7 +21,7 @@ marker: NotOpen, stock unchanged, order not recorded; (e) stock 3, 10 concurrent
 3 Reserved and 7 Rejected, stock 0, processed set of 3.
 
 Note on the negative control: a first attempt wrote the break through a relative path that
-.NET resolved against the shell's start folder, so it changed `D:\DACNTT\scripts\redis\reserve.lua`
+.NET resolved against the shell's start folder, so it changed `scripts\redis\reserve.lua`
 instead of the scratch copy, and the scratch tests (correctly) still passed. The repository file
 was restored with `git checkout` before any commit and is identical to HEAD. The control was then
 rerun with absolute paths, with the result above.

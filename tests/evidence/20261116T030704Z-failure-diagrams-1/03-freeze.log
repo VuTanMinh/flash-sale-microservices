@@ -1,4 +1,4 @@
-﻿# verify-freeze.ps1 ; repo D:\DACNTT at 88be225; started 2026-11-16T03:07:12.5619388Z
+﻿# verify-freeze.ps1 ; repo . at 88be225; started 2026-11-16T03:07:12.5619388Z
 == 1. source
 PASS  1: the tag's tree unpacked -- tag=w14-official
 PASS  1: frozen commit is a full 40-hex SHA -- cell='9d00beafdef229418112abce26a48899e4b04ba8, tagged w14-official (the freeze was closed on 6 November; 6ad3b00, the last re-freeze, differs from it only in report verifiers)'

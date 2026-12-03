@@ -1,10 +1,10 @@
 ﻿  Determining projects to restore...
-  Restored E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\src\FlashSale.EventContracts\FlashSale.EventContracts.csproj (in 625 ms).
-  Restored E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\src\FlashSale.OrderService\FlashSale.OrderService.csproj (in 804 ms).
-  Restored E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\tests\FlashSale.OrderService.Tests\FlashSale.OrderService.Tests.csproj (in 804 ms).
-  FlashSale.EventContracts -> E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\src\FlashSale.EventContracts\bin\Debug\net10.0\FlashSale.EventContracts.dll
-  FlashSale.OrderService -> E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\src\FlashSale.OrderService\bin\Debug\net10.0\FlashSale.OrderService.dll
-  FlashSale.OrderService.Tests -> E:\Agent_Memory\DACNTT\tmp\negscratch\unit-no-concurrency-token\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll
+  Restored tmp\negscratch\unit-no-concurrency-token\src\FlashSale.EventContracts\FlashSale.EventContracts.csproj (in 625 ms).
+  Restored tmp\negscratch\unit-no-concurrency-token\src\FlashSale.OrderService\FlashSale.OrderService.csproj (in 804 ms).
+  Restored tmp\negscratch\unit-no-concurrency-token\tests\FlashSale.OrderService.Tests\FlashSale.OrderService.Tests.csproj (in 804 ms).
+  FlashSale.EventContracts -> tmp\negscratch\unit-no-concurrency-token\src\FlashSale.EventContracts\bin\Debug\net10.0\FlashSale.EventContracts.dll
+  FlashSale.OrderService -> tmp\negscratch\unit-no-concurrency-token\src\FlashSale.OrderService\bin\Debug\net10.0\FlashSale.OrderService.dll
+  FlashSale.OrderService.Tests -> tmp\negscratch\unit-no-concurrency-token\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll
 
 Build succeeded.
     0 Warning(s)

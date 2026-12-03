@@ -1,4 +1,4 @@
-﻿# verify-failures.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at 4fb353f; started 2026-11-25T11:13:24.2128455Z
+﻿# verify-failures.ps1 -Container verify-env-pg -DbPort 56432; repo fullcheck-20261125T083042Z at 4fb353f; started 2026-11-25T11:13:24.2128455Z
 == Environment
 PASS  all three services up; every queue and DLQ declared
 PASS  warm-up: fl-111324 has 20 units

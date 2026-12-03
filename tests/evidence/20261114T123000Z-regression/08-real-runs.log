@@ -1,4 +1,4 @@
-﻿# verify-real-runs.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\regress at 88be225; started 2026-11-14T12:49:56.5426007Z
+﻿# verify-real-runs.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\regress at 88be225; started 2026-11-14T12:49:56.5426007Z
 PASS  all three services up; all five consumer queues declared
 PASS  C1: 30 concurrent requests all answered 200
 Validating C1 for product 'rr-c1-124957' (initial stock 20)

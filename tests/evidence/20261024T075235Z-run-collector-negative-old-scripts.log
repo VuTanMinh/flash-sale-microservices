@@ -3,7 +3,7 @@
 PASS  all three services up; every queue and DLQ declared -- OrderPlaced=True,StockReserved=True,StockRejected=True,OrderProcessingStarted=True,OrderProcessed=True,ProcessWorker.StockReserved=True,OrderPlaced.dlq=True,StockReserved.dlq=True,StockRejected.dlq=True,OrderProcessingStarted.dlq=True,OrderProcessed.dlq=True,ProcessWorker.StockReserved.dlq=True
 PASS  warm-up: rc-rc-075235 has 50 units
 == Start the run-time collector
-PASS  collector started and wrote collector.json -- json=C:\Users\Lenovo\AppData\Local\Temp\verify-rc-rc-075235\collector.json
+PASS  collector started and wrote collector.json -- json=%TEMP%\verify-rc-rc-075235\collector.json
 == Analyse samples.csv
 PASS  samples.csv has rows -- rows=1223
 PASS  rows from every source (rabbitmq, redis, postgres, service, host) -- present=rabbitmq,redis,postgres,service,host
@@ -20,7 +20,7 @@ PASS  collector.json records run id, interval and git commit -- run_id=rc-075235
 == Container-mode collector + set-queue-bounds (no published management port)
 PASS  container-mode broker up: OrderPlaced and OrderPlaced.dlq declared (no 15672 published) -- queues=OrderPlaced.dlq OrderPlaced
 PASS  container-mode publish: OrderPlaced holds at least one message -- messages_ready=1
-FAIL  container-mode collector started and wrote collector.json -- json=C:\Users\Lenovo\AppData\Local\Temp\verify-rc2-rc-075235\collector.json
+FAIL  container-mode collector started and wrote collector.json -- json=%TEMP%\verify-rc2-rc-075235\collector.json
 FAIL  container-mode: OrderPlaced messages_ready rows exist and peak >= 1 -- rows=0 peak=0
 FAIL  container-mode: publish/deliver/ack rate rows are unavailable with the reason -- ; ; ; 
 FAIL  container-mode: collector.json rabbitmq mode = container -- mode=

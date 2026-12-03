@@ -8,7 +8,7 @@ through the drive letter T:, which is the path recorded in the log and the trx f
 Packages were restored from the local NuGet cache only (`--source` set to that cache), and the
 tests use in-memory SQLite, so no container was started.
 
-Command (from T:\, after `dotnet restore`):
+Command (from , after `dotnet restore`):
 
     dotnet test tests\FlashSale.OrderService.Tests\FlashSale.OrderService.Tests.csproj --no-restore
       --filter "FullyQualifiedName~OrderStateBehaviourTests" --logger "trx;LogFileName=tp-a06.trx"

@@ -11,8 +11,8 @@ exit=0
 # input, and states what the old code got wrong.
 param([string]$Container = "verify-env-pg")
 $ErrorActionPreference = "Continue"
-$repo = "D:\DACNTT"
-$work = "E:\Agent_Memory\DACNTT\tmp\extract-negctl"
+$repo = "."
+$work = "tmp\extract-negctl"
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $work | Out-Null
 $old = Join-Path $work "extract-old.ps1"

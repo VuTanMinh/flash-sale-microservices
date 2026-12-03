@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$ScriptFile,
     [int]$TimeoutSeconds = 1800,
     [string]$OutFile = "",
-    [string]$AwsExe = "C:\Users\Lenovo\AppData\Local\Programs\Amazon\AWSCLIV2\aws.exe",
+    [string]$AwsExe = "$env:LOCALAPPDATA\Programs\Amazon\AWSCLIV2\aws.exe",
     [string]$AwsProfile = "flashsale-plan"
 )
 # Runs a bash script on an EC2 instance via SSM Run Command (read-only profile

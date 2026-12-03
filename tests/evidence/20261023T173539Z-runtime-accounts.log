@@ -1,4 +1,4 @@
-﻿Run from an unlabelled copy of HEAD (E:\Agent_Memory\DACNTT\tmp\new-head): D:\DACNTT carries an inherited Low integrity label, so binaries built there cannot open the user certificate store that OpenIddict needs in Development.
+﻿Run from an unlabelled copy of HEAD (tmp\new-head): . carries an inherited Low integrity label, so binaries built there cannot open the user certificate store that OpenIddict needs in Development.
 == Preflight (see docs/infrastructure.md if any of these fail)
 PASS  Compose containers are running (infra-postgres-1, infra-redis-1, infra-rabbitmq-1) -- postgres=True redis=True rabbitmq=True (see docs/infrastructure.md)
 PASS  both service roles exist -- roles=2 (see docs/infrastructure.md)
@@ -32,7 +32,7 @@ PASS  Inventory Inbox grew by 3 (one OrderPlaced per order) -- delta=3
 PASS  Order Inbox rows landed in order_service.processed_messages -- delta=9
 == Cross-schema denial (credentials parsed from checked-in appsettings.json)
 PASS  order_service_user reading inventory_service.outbox_events is denied -- postgres: docker : psql:<stdin>:1: ERROR:  permission denied for schema inventory_service
-At E:\Agent_Memory\DACNTT\tmp\new-head\scripts\verify-runtime-accounts.ps1:82 char:19
+At tmp\new-head\scripts\verify-runtime-accounts.ps1:82 char:19
 + ... ut = $sql | docker exec -i -e "PGPASSWORD=$password" $pg psql -h loca ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (psql:<stdin>:1:...ventory_service:String) [], RemoteException
@@ -41,7 +41,7 @@ At E:\Agent_Memory\DACNTT\tmp\new-head\scripts\verify-runtime-accounts.ps1:82 ch
 LINE 1: SELECT count(*) FROM inventory_service.outbox_events
                              ^
 PASS  inventory_service_user reading order_service.orders is denied -- postgres: docker : psql:<stdin>:1: ERROR:  permission denied for schema order_service
-At E:\Agent_Memory\DACNTT\tmp\new-head\scripts\verify-runtime-accounts.ps1:82 char:19
+At tmp\new-head\scripts\verify-runtime-accounts.ps1:82 char:19
 + ... ut = $sql | docker exec -i -e "PGPASSWORD=$password" $pg psql -h loca ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (psql:<stdin>:1:...a order_service:String) [], RemoteException
@@ -50,7 +50,7 @@ At E:\Agent_Memory\DACNTT\tmp\new-head\scripts\verify-runtime-accounts.ps1:82 ch
 LINE 1: SELECT count(*) FROM order_service.orders
                              ^
 PASS  inventory_service_user reading public."AbpUsers" is denied -- postgres: docker : psql:<stdin>:1: ERROR:  permission denied for schema public
-At E:\Agent_Memory\DACNTT\tmp\new-head\scripts\verify-runtime-accounts.ps1:82 char:19
+At tmp\new-head\scripts\verify-runtime-accounts.ps1:82 char:19
 + ... ut = $sql | docker exec -i -e "PGPASSWORD=$password" $pg psql -h loca ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (psql:<stdin>:1:...r schema public:String) [], RemoteException

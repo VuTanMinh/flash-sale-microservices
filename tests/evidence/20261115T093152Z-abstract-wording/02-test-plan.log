@@ -1,4 +1,4 @@
-﻿# verify-test-plan.ps1 ; repo D:\DACNTT at 88be225; started 2026-11-15T09:31:53.9911009Z
+﻿# verify-test-plan.ps1 ; repo . at 88be225; started 2026-11-15T09:31:53.9911009Z
 PASS  test plan has cases (67)
 PASS  case IDs are unique
 PASS  TP-E01 has all eight fields

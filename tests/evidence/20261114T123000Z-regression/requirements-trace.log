@@ -1,4 +1,4 @@
-﻿# verify-requirements-trace.ps1 ; repo D:\DACNTT at 88be225; started 2026-11-14T12:29:30.1357947Z
+﻿# verify-requirements-trace.ps1 ; repo . at 88be225; started 2026-11-14T12:29:30.1357947Z
 PASS  Tiep nhan va luu order / tra order ID
 PASS  Tra cuu trang thai qua polling API
 PASS  Reserve inventory atomically

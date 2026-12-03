@@ -1,4 +1,4 @@
-Negative control: no-log-cap-offline. Verifier: scripts\verify-deployment.ps1 -TerraformExe E:\terraform_1.16.6_windows_amd64\terraform.exe. Stamp 20261031T155848Z. Base commit e95b1568a5a7a3cffac2a7d7785d7004fc7377ba plus the working tree.
+Negative control: no-log-cap-offline. Verifier: scripts\verify-deployment.ps1 -TerraformExe terraform.exe. Stamp 20261031T155848Z. Base commit e95b1568a5a7a3cffac2a7d7785d7004fc7377ba plus the working tree.
 PASS  region is ap-southeast-2 (var.aws_region default)
 PASS  no 0.0.0.0/0 ingress
 PASS  no SSH (port 22) ingress

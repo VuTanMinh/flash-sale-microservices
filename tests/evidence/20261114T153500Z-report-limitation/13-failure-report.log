@@ -1,4 +1,4 @@
-﻿# verify-failure-report.ps1 -FailuresStamp 20261011T084521Z -ReconciliationStamp 20261011T102304Z; repo D:\DACNTT at 88be225; started 2026-11-14T15:15:21.2818611Z
+﻿# verify-failure-report.ps1 -FailuresStamp 20261011T084521Z -ReconciliationStamp 20261011T102304Z; repo . at 88be225; started 2026-11-14T15:15:21.2818611Z
 PASS  Week 10 chapter found
 PASS  subsection title present: Classify, then retry a bounded number of times
 PASS  subsection title present: A dead-letter queue per service, and replay

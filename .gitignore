@@ -51,9 +51,6 @@ report/progress/*.pdf
 tests/jmeter/results/*.log
 tests/jmeter/*-results/
 
-/AGENTS.md
-# Local plugin state (groundwork bypass records; contains an email address)
-/.groundwork/
 
 # OS
 Thumbs.db

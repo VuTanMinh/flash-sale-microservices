@@ -1,4 +1,4 @@
-﻿# verify-delivery-ordering.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T14:21:56.2816443Z
+﻿# verify-delivery-ordering.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T14:21:56.2816443Z
 == Environment
 PASS  Order Service and Inventory Service are up; every run queue they declare exists
 PASS  ProcessWorker.StockReserved is pre-declared (no consumer) so Inventory can publish StockReserved while the Worker is absent

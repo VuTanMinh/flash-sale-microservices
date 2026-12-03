@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\negscratch-20261125T083042Z\trace-no-messageid at 4fb353f+no-messageid; started 2026-11-25T14:07:34.9584141Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo negscratch-20261125T083042Z\trace-no-messageid at 4fb353f+no-messageid; started 2026-11-25T14:07:34.9584141Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

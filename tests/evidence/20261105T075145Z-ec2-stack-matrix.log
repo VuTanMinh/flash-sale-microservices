@@ -9,7 +9,7 @@ At line:1 char:426
     + CategoryInfo          : NotSpecified: (docker.exe :  I...:10.0 Building :String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-At E:\Agent_Memory\DACNTT\scratch\w14p1\scripts\verify-ec2-stack.ps1:85 char:5
+At scratch\w14p1\scripts\verify-ec2-stack.ps1:85 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Image flashsal...:10.0 Building :String) [], RemoteException
@@ -273,7 +273,7 @@ At E:\Agent_Memory\DACNTT\scratch\w14p1\scripts\verify-ec2-stack.ps1:85 char:5
  Image flashsale-process-worker:10.0 Built 
 0
 docker.exe :  Volume flashsale-ec2v_promdata Creating 
-At E:\Agent_Memory\DACNTT\scratch\w14p1\scripts\verify-ec2-stack.ps1:85 char:5
+At scratch\w14p1\scripts\verify-ec2-stack.ps1:85 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Volume flashsa...mdata Creating :String) [], RemoteException
@@ -380,7 +380,7 @@ PASS  G: C3 ran with its bound, admission on and the shedding gateway -- gate='B
 PASS  G: C2 ran after C3 with the bound gone, admission off and the open gateway -- gate='Bound as expected: max-length 0 (0 = no policy).' admission=false gateway=10000r/s
 PASS  G: both runs open-loop: submissions and no poll rows -- c3=57/0 c2=57/0
 PASS  G: both runs drained, validated, accounted and dumped -- c3_accepted=57 c2_accepted=57
-PASS  G: the C2 validator log shows check 6 PASS -- log=C:\Users\Lenovo\AppData\Local\Temp\ec2v-matrix\20261105T075302Z-C2-r1-5rps-rep1
+PASS  G: the C2 validator log shows check 6 PASS -- log=%TEMP%\ec2v-matrix\20261105T075302Z-C2-r1-5rps-rep1
 PASS  G: no queue on the broker carries the policy after the matrix -- queues_with_policy=0
 PASS  G: run-matrix refuses the local infra project -- exit=2
 All checks passed: the EC2 stack builds, the C1 route and C4 replicas hold, RabbitMQ rates come from Prometheus, every workload profile runs clean, open-loop mode reaches its requested rate, and the matrix leaves no queue bound behind.

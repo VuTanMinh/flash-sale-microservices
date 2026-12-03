@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\tmp\negscratch\metrics-no-duplicate-counter at b451b4c+metrics-no-duplicate-counter; started 2026-11-22T16:53:39.8356446Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo tmp\negscratch\metrics-no-duplicate-counter at b451b4c+metrics-no-duplicate-counter; started 2026-11-22T16:53:39.8356446Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

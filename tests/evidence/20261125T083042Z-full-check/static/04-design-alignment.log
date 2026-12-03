@@ -1,4 +1,4 @@
-﻿# verify-design-alignment.ps1 ; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:31:40.7031174Z
+﻿# verify-design-alignment.ps1 ; repo fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:31:40.7031174Z
 PASS  class diagram Order properties = code (9)
 PASS  class diagram OrderStatusHistory properties = code (8)
 PASS  class diagram OutboxEvent properties = code (7)

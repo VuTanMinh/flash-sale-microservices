@@ -1,8 +1,8 @@
-﻿  FlashSale.EventContracts -> T:\src\FlashSale.EventContracts\bin\Debug\net10.0\FlashSale.EventContracts.dll
-  FlashSale.OrderService -> T:\src\FlashSale.OrderService\bin\Debug\net10.0\FlashSale.OrderService.dll
-  FlashSale.OrderService.Tests -> T:\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll
-Test run for T:\tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll (.NETCoreApp,Version=v10.0)
+﻿  FlashSale.EventContracts -> src\FlashSale.EventContracts\bin\Debug\net10.0\FlashSale.EventContracts.dll
+  FlashSale.OrderService -> src\FlashSale.OrderService\bin\Debug\net10.0\FlashSale.OrderService.dll
+  FlashSale.OrderService.Tests -> tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll
+Test run for tests\FlashSale.OrderService.Tests\bin\Debug\net10.0\FlashSale.OrderService.Tests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
-Results File: T:\tp-a06-20261201T024046Z\tp-a06.trx
+Results File: tp-a06-20261201T024046Z\tp-a06.trx
 
 Passed!  - Failed:     0, Passed:    48, Skipped:     0, Total:    48, Duration: 12 s - FlashSale.OrderService.Tests.dll (net10.0)

@@ -10,7 +10,7 @@
 #       -FailuresStamp 20261011T084521Z -ReconciliationStamp 20261011T102304Z
 #
 # -ReportPath  points the checker at a different report.tex (negative control
-#              against .agent-tasks/W10-box3-report-before.tex).
+#              against an older copy of report.tex).
 # -BuildPdf    also builds the PDF with latexmk.
 # -SelfTest    writes a copy of the chapter with one number changed to $env:TEMP
 #              and expects the checks to fail.

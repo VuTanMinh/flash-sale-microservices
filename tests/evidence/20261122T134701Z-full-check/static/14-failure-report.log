@@ -1,4 +1,4 @@
-﻿# verify-failure-report.ps1 -FailuresStamp 20261011T084521Z -ReconciliationStamp 20261011T102304Z; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:49:16.0353990Z
+﻿# verify-failure-report.ps1 -FailuresStamp 20261011T084521Z -ReconciliationStamp 20261011T102304Z; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:49:16.0353990Z
 PASS  Week 10 chapter found
 PASS  subsection title present: Classify, then retry a bounded number of times
 PASS  subsection title present: A dead-letter queue per service, and replay

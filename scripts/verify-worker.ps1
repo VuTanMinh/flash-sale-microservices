@@ -100,7 +100,7 @@ function Mq([string]$method, [string]$path, $body = $null) {
     try { return Invoke-RestMethod @req } catch { return $null }
 }
 # Queue counts come from rabbitmqctl in the broker, not the management API
-# statistics, which lag (AGENTS.md Part B / verify-failures.ps1 QueueDepth).
+# statistics, which lag (see verify-failures.ps1 QueueDepth).
 function QueueDepth([string]$q) {
     $line = docker exec $mq rabbitmqctl -q list_queues name messages --no-table-headers 2>$null | Where-Object { ($_ -split "`t")[0] -eq $q }
     if ($line) { return [int](($line -split "`t")[1]) } else { return -1 }

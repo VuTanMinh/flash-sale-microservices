@@ -1,4 +1,4 @@
-﻿# verify-design-chapter.ps1 ; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:31:26.8464669Z
+﻿# verify-design-chapter.ps1 ; repo fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:31:26.8464669Z
 PASS  section: Entity-Relationship Diagram
 PASS  section: Class Diagram
 PASS  section: API Contract

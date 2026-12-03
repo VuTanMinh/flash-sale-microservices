@@ -1,6 +1,6 @@
 ﻿  Determining projects to restore...
-  Restored E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z\tests\BrokerProbe\BrokerProbe.csproj (in 447 ms).
-  BrokerProbe -> E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z\tests\BrokerProbe\bin\Debug\net10.0\BrokerProbe.dll
+  Restored tmp\fullcheck-git-20261122T134701Z\tests\BrokerProbe\BrokerProbe.csproj (in 447 ms).
+  BrokerProbe -> tmp\fullcheck-git-20261122T134701Z\tests\BrokerProbe\bin\Debug\net10.0\BrokerProbe.dll
 
 Build succeeded.
     0 Warning(s)

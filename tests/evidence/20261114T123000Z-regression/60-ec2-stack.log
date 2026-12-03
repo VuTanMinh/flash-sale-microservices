@@ -1,8 +1,8 @@
-﻿# verify-ec2-stack.ps1 ; repo E:\Agent_Memory\DACNTT\tmp\regress-git at 88be225; started 2026-11-14T14:37:30.4680884Z
+﻿# verify-ec2-stack.ps1 ; repo tmp\regress-git at 88be225; started 2026-11-14T14:37:30.4680884Z
 == Environment
 == Build + up (project flashsale-ec2v)
 docker.exe :  Image flashsale-order-service:10.0 Building 
-At E:\Agent_Memory\DACNTT\tmp\regress-git\scripts\verify-ec2-stack.ps1:85 char:5
+At tmp\regress-git\scripts\verify-ec2-stack.ps1:85 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Image flashsal...:10.0 Building :String) [], RemoteException
@@ -220,7 +220,7 @@ At E:\Agent_Memory\DACNTT\tmp\regress-git\scripts\verify-ec2-stack.ps1:85 char:5
 0
 docker.exe : time="2026-11-14T21:37:43+07:00" level=warning msg="volume \"flashsale-ec2v_grafanadata\" already exists 
 but was not created by Docker Compose. Use `external: true` to use an existing volume"
-At E:\Agent_Memory\DACNTT\tmp\regress-git\scripts\verify-ec2-stack.ps1:85 char:5
+At tmp\regress-git\scripts\verify-ec2-stack.ps1:85 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (time="2026-11-1...xisting volume":String) [], RemoteException
@@ -332,7 +332,7 @@ PASS  C: replicas=4 pg_stat_activity peak (40) stays below max_connections (200)
 PASS  C: replicas=4 every replica consumed >= 1 message -- consumed_all=True
 PASS  C: replicas=4 Prometheus reports 4 inventory targets -- targets=4
 == D. RabbitMQ rates via -RabbitMqMetricsUrl during a load
-PASS  D: rates collector started against 15692 -- json=C:\Users\Lenovo\AppData\Local\Temp\ec2v-collector-d\collector.json
+PASS  D: rates collector started against 15692 -- json=%TEMP%\ec2v-collector-d\collector.json
 PASS  D: first sample is unavailable (no previous counter) -- first_rows=ack_rate=unavailable,deliver_get_rate=unavailable,publish_rate=unavailable
 PASS  D: rate rows numeric and > 0 at some sample (publish/deliver/ack) -- publish_max=18 deliver_max=22.5555555555556 ack_max=22.6666666666667
 == E. workload profiles
@@ -400,7 +400,7 @@ PASS  G: C3 ran with its bound, admission on and the shedding gateway -- gate='B
 PASS  G: C2 ran after C3 with the bound gone, admission off and the open gateway -- gate='Bound as expected: max-length 0 (0 = no policy).' admission=false gateway=10000r/s
 PASS  G: both runs open-loop: submissions and no poll rows -- c3=56/0 c2=55/0
 PASS  G: both runs drained, validated, accounted and dumped -- c3_accepted=56 c2_accepted=55
-PASS  G: the C2 validator log shows check 6 PASS -- log=C:\Users\Lenovo\AppData\Local\Temp\ec2v-matrix\20261114T150426Z-C2-r1-5rps-rep1
+PASS  G: the C2 validator log shows check 6 PASS -- log=%TEMP%\ec2v-matrix\20261114T150426Z-C2-r1-5rps-rep1
 PASS  G: no queue on the broker carries the policy after the matrix -- queues_with_policy=0
 PASS  G: run-matrix refuses the local infra project -- exit=2
 All checks passed: the EC2 stack builds, the C1 route and C4 replicas hold, RabbitMQ rates come from Prometheus, every workload profile runs clean, open-loop mode reaches its requested rate, and the matrix leaves no queue bound behind.

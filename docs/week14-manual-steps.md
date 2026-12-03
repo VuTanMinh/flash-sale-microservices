@@ -49,9 +49,9 @@ powercfg /change hibernate-timeout-ac 0
 ### Step 4. Open the Terraform folder
 
 ```powershell
-cd D:\DACNTT\infra\terraform
-$tf = "E:\terraform_1.16.6_windows_amd64\terraform.exe"
-$aws = "C:\Users\Lenovo\AppData\Local\Programs\Amazon\AWSCLIV2\aws.exe"
+cd infra\terraform
+$tf = "terraform.exe"
+$aws = "$env:LOCALAPPDATA\Programs\Amazon\AWSCLIV2\aws.exe"
 & $tf version
 ```
 

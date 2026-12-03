@@ -10,7 +10,7 @@
     "product":  "flash-product-1",
     "stock":  1000,
     "transport":  "Local",
-    "host_dir":  "E:\\Agent_Memory\\DACNTT\\tmp\\ec2v-matrix\\20261101T181011Z-C3-r1-5rps-rep1",
+    "host_dir":  "tmp\\ec2v-matrix\\20261101T181011Z-C3-r1-5rps-rep1",
     "jmeter_plan":  "tests/jmeter/workload.jmx",
     "jmeter_mode":  "open",
     "jmeter_args":  "-n -t tests/jmeter/workload.jmx -Jhost=localhost -Jport=18080 -Jpath=/api/orders -JproductsFile=products.csv -Jmode=open -Jthreads1=10 -Jrate1=5 -Jduration1=10 -Jsample_variables=idempotencyKey -Jthreads2=0 -Jduration2=0 -Jthreads3=0 -Jduration3=0 -Jthreads4=0 -Jduration4=0 -Jthreads5=0 -Jduration5=0",

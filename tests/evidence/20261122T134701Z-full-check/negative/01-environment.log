@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\tmp\negscratch\workflow-no-queue at b451b4c+workflow-no-queue; started 2026-11-22T16:05:43.2401250Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo tmp\negscratch\workflow-no-queue at b451b4c+workflow-no-queue; started 2026-11-22T16:05:43.2401250Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

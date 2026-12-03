@@ -1,5 +1,5 @@
 ﻿PASS  Week 10 chapter found
-SELFTEST  chapter copy with one number changed written to C:\Users\Lenovo\AppData\Local\Temp\W10-box3-report-selftest.tex
+SELFTEST  chapter copy with one number changed written to %TEMP%\W10-box3-report-selftest.tex
 PASS  subsection title present: Classify, then retry a bounded number of times
 PASS  subsection title present: A dead-letter queue per service, and replay
 PASS  subsection title present: Reconciliation: stuck orders, a bound and an alert
@@ -102,6 +102,6 @@ PASS  no stale text: 'Step 10.'
 PASS  no stale text: 'Proposal §5'
 SKIP  PDF build (pass -BuildPdf to enable)
 
-SELFTEST PASS  the one-number copy (C:\Users\Lenovo\AppData\Local\Temp\W10-box3-report-selftest.tex) failed 1 check(s).
+SELFTEST PASS  the one-number copy (%TEMP%\W10-box3-report-selftest.tex) failed 1 check(s).
 
 Exit code: 0

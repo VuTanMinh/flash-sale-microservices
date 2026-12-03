@@ -1,4 +1,4 @@
-﻿# verify-design-decisions.ps1 ; repo D:\DACNTT at a400f1c+template; started 2026-11-23T15:36:46.3823291Z
+﻿# verify-design-decisions.ps1 ; repo . at a400f1c+template; started 2026-11-23T15:36:46.3823291Z
 PASS  cited: OrdersController.CreateOrderAsync (src\FlashSale.OrderService\Controllers\OrdersController.cs)
 PASS  cited: 409 on reused key (src\FlashSale.OrderService\Controllers\OrdersController.cs)
 PASS  cited: unique IdempotencyKey (src\FlashSale.OrderService\Data\OrderServiceDbContext.cs)

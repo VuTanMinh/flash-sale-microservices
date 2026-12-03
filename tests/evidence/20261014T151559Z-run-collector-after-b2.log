@@ -1,5 +1,5 @@
 # scripts/verify-run-collector.ps1 (TP-P07) after task B2 (Linux fixes)
-# Clone: week1-2 at e4cf2e5 plus the B2 fix, rebuilt on E:, TEMP/TMP on E:\Agent_Memory\DACNTT	mp
+# Clone: week1-2 at e4cf2e5 plus the B2 fix, rebuilt on E:, TEMP/TMP on .	mp
 # Database: verify-env-pg:55432
 # Stamp: 20261014T151559Z (UTC)
 
@@ -7,7 +7,7 @@
 PASS  all three services up; every queue and DLQ declared -- OrderPlaced=True,StockReserved=True,StockRejected=True,OrderProcessingStarted=True,OrderProcessed=True,ProcessWorker.StockReserved=True,OrderPlaced.dlq=True,StockReserved.dlq=True,StockRejected.dlq=True,OrderProcessingStarted.dlq=True,OrderProcessed.dlq=True,ProcessWorker.StockReserved.dlq=True
 PASS  warm-up: rc-rc-151426 has 50 units
 == Start the run-time collector
-PASS  collector started and wrote collector.json -- json=E:\Agent_Memory\DACNTT\tmp\verify-rc-rc-151426\collector.json
+PASS  collector started and wrote collector.json -- json=tmp\verify-rc-rc-151426\collector.json
 == Analyse samples.csv
 PASS  samples.csv has rows -- rows=1173
 PASS  rows from every source (rabbitmq, redis, postgres, service, host) -- present=rabbitmq,redis,postgres,service,host

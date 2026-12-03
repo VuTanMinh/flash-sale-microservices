@@ -1,4 +1,4 @@
-﻿# verify-reset-seed.ps1 -Container verify-env-pg; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:35:24.8763467Z
+﻿# verify-reset-seed.ps1 -Container verify-env-pg; repo fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:35:24.8763467Z
 PASS  reset-and-seed run 1 exited 0
 PASS  snapshot after run 1 matches the expected starting state
 Dirtying every baseline table on purpose...

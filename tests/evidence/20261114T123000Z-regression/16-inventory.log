@@ -1,4 +1,4 @@
-﻿# verify-inventory.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\regress at 88be225; started 2026-11-14T12:57:15.4219154Z
+﻿# verify-inventory.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\regress at 88be225; started 2026-11-14T12:57:15.4219154Z
 PASS  hot-product: reservation before warm-up answers NOT_OPEN
 PASS  hot-product: stock untouched (5) and nothing recorded
 PASS  TP-I01 warm-up exits 0 and confirms all 6 products

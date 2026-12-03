@@ -1,4 +1,4 @@
-﻿# verify-extract.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\negscratch-20261125T083042Z\extract-old-extractor at 4fb353f+extract-old-extractor; started 2026-11-25T14:03:09.1911278Z
+﻿# verify-extract.ps1 -Container verify-env-pg -DbPort 56432; repo negscratch-20261125T083042Z\extract-old-extractor at 4fb353f+extract-old-extractor; started 2026-11-25T14:03:09.1911278Z
 == Environment
 == Part 1: known answers (no services)
 PASS  extract ran (exit 0) and wrote summary.json + stage-intervals.csv -- exit=0
@@ -48,12 +48,12 @@ FAIL  recovery (e): missing Inventory Outbox series with max_total_backlog is no
 FAIL  recovery (g): two Inventory replicas' Outbox backlogs are summed (60 + 60 > 100), recovery = 3 -- got=0
 PASS  fixture i: throwaway PostgreSQL with no order_service schema started
 Get-Content : Cannot find path 
-'C:\Users\Lenovo\AppData\Local\Temp\verify-extract-known-56d0c21614c9434abfb6e508872b12d0\dbfail\summary.json' because 
+'%TEMP%\verify-extract-known-56d0c21614c9434abfb6e508872b12d0\dbfail\summary.json' because 
 it does not exist.
-At E:\Agent_Memory\DACNTT\negscratch-20261125T083042Z\extract-old-extractor\scripts\verify-extract.ps1:560 char:22
+At negscratch-20261125T083042Z\extract-old-extractor\scripts\verify-extract.ps1:560 char:22
 + ...  $failSum = Get-Content -LiteralPath (Join-Path $failDir "summary.jso ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : ObjectNotFound: (C:\Users\Lenovo...il\summary.json:String) [Get-Content], ItemNotFoundEx 
+    + CategoryInfo          : ObjectNotFound: (%USERPROFILE%...il\summary.json:String) [Get-Content], ItemNotFoundEx 
    ception
     + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
  

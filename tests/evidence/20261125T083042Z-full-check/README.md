@@ -1,7 +1,7 @@
 # Full project check after the 25 November code fixes
 
 Regression and negative controls for the code changes of 25 November 2026, before the
-code lock of 27 November. Run on a fresh clone on E: (`E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z`),
+code lock of 27 November. Run on a fresh clone on E: (`fullcheck-20261125T083042Z`),
 because builds on D: run at low integrity; logs are written here.
 
 ## Code under test
@@ -98,7 +98,7 @@ pass (same names), and `negative/progress.txt` keeps both. Every break was detec
 | unit-no-concurrency-token | OrderService unit tests | 6 of 54 |
 
 **Negative control for the Inventory fix (`e4375f5`)**, run by hand on 25 November in a
-scratch copy (`E:\Agent_Memory\DACNTT\negfix2`), not in this folder: the old order was put back
+scratch copy (`negfix2`), not in this folder: the old order was put back
 by inserting `await reservationService.ReserveAsync(...)` before the stored-result lookup. Then
 `tests/FlashSale.InventoryService.Tests` gave 2 failed / 1 passed; both failures were
 `InvalidOperationException: Redis must not be used in this test.` (the two stored-result tests;

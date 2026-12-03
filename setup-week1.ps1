@@ -20,26 +20,26 @@ docker --version
 
 # --- 2. Repo & folder structure ---
 # The repo already exists (github.com/VuTanMinh/flash-sale-microservices,
-# cloned to D:\DACNTT, branch "week1") -- no `git init` here, just use it.
-Set-Location D:\DACNTT
+# cloned locally, branch "week1") -- no `git init` here, just use it.
+Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force -Path src, infra\terraform | Out-Null
 
 # --- 3. Scaffold the three ABP services ---
-Set-Location D:\DACNTT\src
+Set-Location "$PSScriptRoot\src"
 abp new FlashSale.InventoryService -t app-nolayers -u none --database-provider ef -csf
 abp new FlashSale.OrderService -t app-nolayers -u none --database-provider ef -csf
 abp new FlashSale.WorkerService -t console -csf
 
 # Verify each builds standalone
-Set-Location D:\DACNTT\src\FlashSale.InventoryService
+Set-Location "$PSScriptRoot\src\FlashSale.InventoryService"
 dotnet build
-Set-Location D:\DACNTT\src\FlashSale.OrderService
+Set-Location "$PSScriptRoot\src\FlashSale.OrderService"
 dotnet build
-Set-Location D:\DACNTT\src\FlashSale.WorkerService
+Set-Location "$PSScriptRoot\src\FlashSale.WorkerService"
 dotnet build
 
 # --- 4. Provision infra with Terraform ---
-Set-Location D:\DACNTT\infra\terraform
+Set-Location "$PSScriptRoot\infra\terraform"
 New-Item -ItemType Directory -Force -Path modules\rabbitmq, modules\redis, modules\postgres, environments | Out-Null
 
 @'
@@ -225,7 +225,7 @@ docker exec -it flashsale-postgres psql -U postgres -d flashsale_local -c "\l"
 # --- 6. Wire each service to its infra dependency ---
 
 # 6.1 Inventory Service — Redis
-Set-Location D:\DACNTT\src\FlashSale.InventoryService
+Set-Location "$PSScriptRoot\src\FlashSale.InventoryService"
 dotnet add package StackExchange.Redis
 
 $json = Get-Content appsettings.json -Raw | ConvertFrom-Json
@@ -239,7 +239,7 @@ $json | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 appsettings.json
 #   Console.WriteLine(db.StringGet("healthcheck")); // should print "ok"
 
 # 6.2 Order Service — RabbitMQ event bus (publisher)
-Set-Location D:\DACNTT\src\FlashSale.OrderService
+Set-Location "$PSScriptRoot\src\FlashSale.OrderService"
 abp add-package Volo.Abp.EventBus.RabbitMQ
 
 $json = Get-Content appsettings.json -Raw | ConvertFrom-Json
@@ -253,7 +253,7 @@ $json | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 appsettings.json
 #   [DependsOn(typeof(AbpEventBusRabbitMqModule))]
 
 # 6.3 Worker Service — RabbitMQ event bus (consumer)
-Set-Location D:\DACNTT\src\FlashSale.WorkerService
+Set-Location "$PSScriptRoot\src\FlashSale.WorkerService"
 abp add-package Volo.Abp.EventBus.RabbitMQ
 
 $json = Get-Content appsettings.json -Raw | ConvertFrom-Json
@@ -268,7 +268,7 @@ $json | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 appsettings.json
 # Worker receives what the Order Service publishes.
 
 # --- Local commit only (no remote push — push it yourself when ready) ---
-Set-Location D:\DACNTT
+Set-Location $PSScriptRoot
 git add .
 git commit -m "chore: scaffold 3 ABP services + terraform infra provisioning"
 # git push origin week1

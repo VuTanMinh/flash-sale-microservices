@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\negscratch-20261125T083042Z\delivery-no-inbox-check at 4fb353f+delivery-no-inbox-check; started 2026-11-25T12:45:40.2171484Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo negscratch-20261125T083042Z\delivery-no-inbox-check at 4fb353f+delivery-no-inbox-check; started 2026-11-25T12:45:40.2171484Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

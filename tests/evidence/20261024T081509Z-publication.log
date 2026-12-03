@@ -12,13 +12,13 @@ PASS  E recovery: after space frees up the row is published and delivered once
 PASS  F return: unroutable mandatory publish raises PublishException(IsReturn=true)
 PASS  G only StockReserved queue exists: row stays unpublished (Process Worker queue missing)
 powershell : ConvertFrom-Json : Cannot bind argument to parameter 'InputObject' because it is null.
-At E:\Agent_Memory\DACNTT\tmp\regression-batch.ps1:21 char:9
+At tmp\regression-batch.ps1:21 char:9
 +         powershell -NoProfile -File $script -Container verify-env-pg  ...
 +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (ConvertFrom-Jso...use it is null.:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-At D:\DACNTT\scripts\verify-publication.ps1:78 char:99
+At scripts\verify-publication.ps1:78 char:99
 + ... Id) { @($msgs | Where-Object { ($_.payload | ConvertFrom-Json).OrderI ...
 +                                                  ~~~~~~~~~~~~~~~~
     + CategoryInfo          : InvalidData: (:) [ConvertFrom-Json], ParameterBindingValidationException

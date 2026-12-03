@@ -1,4 +1,4 @@
-﻿# verify-failures.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\regress at 88be225; started 2026-11-14T13:16:21.5273058Z
+﻿# verify-failures.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\regress at 88be225; started 2026-11-14T13:16:21.5273058Z
 == Environment
 PASS  all three services up; every queue and DLQ declared
 PASS  warm-up: fl-131622 has 20 units

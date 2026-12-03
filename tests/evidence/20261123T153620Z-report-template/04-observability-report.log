@@ -1,4 +1,4 @@
-﻿# verify-observability-report.ps1 ; repo D:\DACNTT at a400f1c+template; started 2026-11-23T15:36:39.6546830Z
+﻿# verify-observability-report.ps1 ; repo . at a400f1c+template; started 2026-11-23T15:36:39.6546830Z
 PASS  timestamp schema table found
 INFO  timestamp table columns: RequestAcceptedAt, PublishedAt, CreatedAt, ConfirmedOrRejectedAt, At, CompletedAt
 PASS  timestamp table names exactly the six code columns -- missing: ; extra: 

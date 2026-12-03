@@ -15,18 +15,18 @@ param(
     [string]$OrderCpus = ""
 )
 $ErrorActionPreference = "Continue"
-$env:TEMP = 'E:\Agent_Memory\DACNTT\tmp'; $env:TMP = $env:TEMP
+$env:TEMP = 'tmp'; $env:TMP = $env:TEMP
 $project = "flashsale-bp"; $port = 18080; $promPort = 15792
-$clone = "E:\Agent_Memory\DACNTT\scratch\bp-$Version"
-if (-not $Out) { $Out = "E:\Agent_Memory\DACNTT\tmp\w15bp\out-$Version" }
+$clone = "scratch\bp-$Version"
+if (-not $Out) { $Out = "tmp\w15bp\out-$Version" }
 "== $Version clone $(Get-Date -Format HH:mm:ss)"
 if (Test-Path $clone) { Remove-Item -Recurse -Force $clone }
-git clone -q --branch main-test-bug-fix D:\DACNTT $clone
+git clone -q --branch main-test-bug-fix . $clone
 Set-Location $clone
 if ($Version -eq "frozen") {
     git checkout -q 9d00beafdef229418112abce26a48899e4b04ba8
 } else {
-    robocopy D:\DACNTT\src\FlashSale.ProcessWorker (Join-Path $clone "src\FlashSale.ProcessWorker") /E /XD bin obj Logs /NFL /NDL /NJH /NJS | Out-Null
+    robocopy src\FlashSale.ProcessWorker (Join-Path $clone "src\FlashSale.ProcessWorker") /E /XD bin obj Logs /NFL /NDL /NJH /NJS | Out-Null
 }
 "commit $(git rev-parse HEAD); worker files differing from HEAD: $((git status --porcelain src/FlashSale.ProcessWorker | Measure-Object).Count)"
 $pfx = Join-Path $clone "infra\openiddict.pfx"

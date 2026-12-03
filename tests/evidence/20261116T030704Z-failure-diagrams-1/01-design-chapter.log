@@ -1,4 +1,4 @@
-﻿# verify-design-chapter.ps1 ; repo D:\DACNTT at 88be225; started 2026-11-16T03:07:04.6129722Z
+﻿# verify-design-chapter.ps1 ; repo . at 88be225; started 2026-11-16T03:07:04.6129722Z
 PASS  section: Entity-Relationship Diagram
 PASS  section: Class Diagram
 PASS  section: API Contract

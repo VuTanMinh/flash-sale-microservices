@@ -1,5 +1,5 @@
-﻿# verify-workflow.ps1 ; repo D:\DACNTT at 88be225; started 2026-11-14T12:29:32.9752334Z
-== Static: diagrams against code and configuration (D:\DACNTT\docs\sequence-diagrams.md)
+﻿# verify-workflow.ps1 ; repo . at 88be225; started 2026-11-14T12:29:32.9752334Z
+== Static: diagrams against code and configuration (docs\sequence-diagrams.md)
 PASS  doc has a happy-path, a rejection and a processing-hop diagram
 PASS  report/figures/seq-happy-path.mmd is identical to the diagram in the doc
 PASS  report/figures/seq-rejection.mmd is identical to the diagram in the doc

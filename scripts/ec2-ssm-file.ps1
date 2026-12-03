@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$InstanceId,
     [Parameter(Mandatory = $true)][string]$RemotePath,
     [Parameter(Mandatory = $true)][string]$LocalPath,
-    [string]$AwsExe = "C:\Users\Lenovo\AppData\Local\Programs\Amazon\AWSCLIV2\aws.exe",
+    [string]$AwsExe = "$env:LOCALAPPDATA\Programs\Amazon\AWSCLIV2\aws.exe",
     [string]$AwsProfile = "flashsale-plan"
 )
 # Copies one file to or from an EC2 instance through SSM Run Command only (no

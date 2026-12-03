@@ -3,13 +3,13 @@
 # verify-ec2-stack.ps1 does (project flashsale-ec2v, port 18080), then run-matrix.ps1
 # with CLI values only: a sell-out cell for C1, C2 and C3 (-Stock 1000, 100/s for
 # 20 s = about 2000 requests) and C1 and C2 at 400/s. The stack is removed at the end.
-param([string]$Clone = "E:\Agent_Memory\DACNTT\scratch\supp-dry", [string]$Out = "E:\Agent_Memory\DACNTT\tmp\w15supp\out")
+param([string]$Clone = "scratch\supp-dry", [string]$Out = "tmp\w15supp\out")
 $ErrorActionPreference = "Continue"
-$env:TEMP = 'E:\Agent_Memory\DACNTT\tmp'; $env:TMP = $env:TEMP
+$env:TEMP = 'tmp'; $env:TMP = $env:TEMP
 $project = "flashsale-ec2v"; $port = 18080; $promPort = 15792
 "== clone $(Get-Date -Format HH:mm:ss)"
 if (Test-Path $Clone) { Remove-Item -Recurse -Force $Clone }
-git clone -q --branch main-test-bug-fix D:\DACNTT $Clone
+git clone -q --branch main-test-bug-fix . $Clone
 Set-Location $Clone
 # the git-ignored certificate, made the way verify-ec2-stack.ps1 makes it
 $pfx = Join-Path $Clone "infra\openiddict.pfx"

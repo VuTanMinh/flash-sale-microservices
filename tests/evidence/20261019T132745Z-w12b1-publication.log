@@ -12,7 +12,7 @@ PASS  E recovery: after space frees up the row is published and delivered once
 PASS  F return: unroutable mandatory publish raises PublishException(IsReturn=true)
 PASS  G only StockReserved queue exists: row stays unpublished (Process Worker queue missing)
 ConvertFrom-Json : Cannot bind argument to parameter 'InputObject' because it is null.
-At E:\Agent_Memory\DACNTT\scratch\w12b1\scripts\verify-publication.ps1:78 char:99
+At scratch\w12b1\scripts\verify-publication.ps1:78 char:99
 + ... Id) { @($msgs | Where-Object { ($_.payload | ConvertFrom-Json).OrderI ...
 +                                                  ~~~~~~~~~~~~~~~~
     + CategoryInfo          : InvalidData: (:) [ConvertFrom-Json], ParameterBindingValidationException

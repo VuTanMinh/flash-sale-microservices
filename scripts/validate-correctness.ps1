@@ -55,7 +55,7 @@ foreach ($prod in $productsToCheck) {
 # Optional run filter (Week 14 P1): -RunStartUtc marks when this run started, so
 # any row written before it is data from an earlier run and makes the run
 # INCONCLUSIVE (check 0b). Parsed as UTC with AdjustToUniversal+AssumeUniversal
-# (Part E pitfall: [DateTime]::Parse("...Z") alone returns local time).
+# (pitfall: [DateTime]::Parse("...Z") alone returns local time).
 $hasRunStart = -not [string]::IsNullOrWhiteSpace($RunStartUtc)
 $runStart = [DateTime]::MinValue
 if ($hasRunStart) {

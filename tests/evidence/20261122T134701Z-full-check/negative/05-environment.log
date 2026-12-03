@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\tmp\negscratch\delivery-ack-before-commit at b451b4c+delivery-ack-before-commit; started 2026-11-22T16:15:00.6875341Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo tmp\negscratch\delivery-ack-before-commit at b451b4c+delivery-ack-before-commit; started 2026-11-22T16:15:00.6875341Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

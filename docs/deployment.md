@@ -30,10 +30,10 @@ password — a known value — so keeping that UI behind a 404 is intentional.
   attached guardrail policy). The Session Manager plugin
   (`session-manager-plugin`) must be installed locally.
 - Terraform ≥ 1.9 (validated with
-  `E:\terraform_1.16.6_windows_amd64\terraform.exe`; use `-TerraformExe` in the
+  `terraform.exe` 1.16.6; use `-TerraformExe` in the
   verifier).
 - The instance profile `flashsale-ec2-ssm` already exists (owner-created).
-- The `main-test-bug-fix` branch is pushed to GitHub (per Part A4 the owner pushes when
+- The `main-test-bug-fix` branch is pushed to GitHub (the owner pushes when
   they say so). Both EC2 hosts clone from there.
 
 ## 0a. Day-of checklist (owner, before each session)
@@ -341,7 +341,7 @@ backend's internal ports (5432, 5672, 15672, 6379, 9090, 3000) must be
 
 ## 7. Evidence to save
 
-Copy into `tests/evidence/` and commit (Part A4: `git add -f` for the log):
+Copy into `tests/evidence/` and commit (`git add -f` for the log):
 
 - the JMeter JTL and log (`/tmp/deploy-smoke.jtl`, `/tmp/deploy-smoke.log`);
 - `terraform plan` output and the `terraform output` listing;

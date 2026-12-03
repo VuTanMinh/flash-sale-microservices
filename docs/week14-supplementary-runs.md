@@ -115,7 +115,7 @@ from a fresh clone of the committed HEAD:
 - a sell-out cell for C1, C2 and C3 (100/s for 20 s against `-Stock 1000`);
 - C1 and C2 at 400/s.
 
-The script is `E:\Agent_Memory\DACNTT\tmp\w15supp\dry.ps1`, a scratch harness
+The script is `tmp\w15supp\dry.ps1`, a scratch harness
 like the README's case G. Its result is in
 `tests/evidence/20261106T134454Z-supplementary-dry-run/`:
 

@@ -1,4 +1,4 @@
-﻿# verify-real-runs.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:56:58.8306070Z
+﻿# verify-real-runs.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:56:58.8306070Z
 PASS  all three services up; all five consumer queues declared
 PASS  C1: 30 concurrent requests all answered 200
 Validating C1 for product 'rr-c1-135659' (initial stock 20)

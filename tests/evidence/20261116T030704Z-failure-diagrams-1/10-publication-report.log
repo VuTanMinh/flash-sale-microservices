@@ -1,4 +1,4 @@
-﻿# verify-publication-report.ps1 -OutboxStamp 20261001T163530Z -PublicationStamp 20261001T163055Z; repo D:\DACNTT at 88be225; started 2026-11-16T03:07:22.8201265Z
+﻿# verify-publication-report.ps1 -OutboxStamp 20261001T163530Z -PublicationStamp 20261001T163055Z; repo . at 88be225; started 2026-11-16T03:07:22.8201265Z
 PASS  Event Publication Reliability section found
 PASS  outbox log: exit 0, 11 PASS, 0 FAIL
 PASS  report states 11 of 11 checks for outbox and cites the log

@@ -4,12 +4,12 @@
 # record the image id and whether /metrics carries the back-pressure counter's HELP line
 # (registered at start-up by the fix only), then one short C3 run (5/s, 20 s, stock 1000)
 # through run-matrix with the same override. Finally the Prometheus targets.
-param([string]$Out = "E:\Agent_Memory\DACNTT\tmp\w15ab\live2")
+param([string]$Out = "tmp\w15ab\live2")
 $ErrorActionPreference = "Continue"
-$env:TEMP = 'E:\Agent_Memory\DACNTT\tmp'; $env:TMP = $env:TEMP
+$env:TEMP = 'tmp'; $env:TMP = $env:TEMP
 $B = "i-02e9e76e8e3ab2290"; $J = "i-0cf4df00d23fdfd4e"; $ip = "172.31.7.163"
-$aws = 'C:\Users\Lenovo\AppData\Local\Programs\Amazon\AWSCLIV2\aws.exe'
-$ssm = 'D:\DACNTT\scripts\ec2-ssm-run.ps1'
+$aws = '%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2\aws.exe'
+$ssm = 'scripts\ec2-ssm-run.ps1'
 New-Item -ItemType Directory -Force $Out | Out-Null
 function Host-Run([string]$name, [string]$body, [int]$t = 600) {
     $f = Join-Path $Out "$name.sh"; [IO.File]::WriteAllText($f, ("set -uo pipefail`nexec 2>&1`n" + $body).Replace("`r", ""))
@@ -29,7 +29,7 @@ echo "image fix `$(docker image inspect -f '{{.Id}}' flashsale-process-worker:fi
 "== prepare $(Get-Date -Format HH:mm:ss)"
 $p = Host-Run "prepare-ab" $prep 1800
 ($p -split "`n" | Where-Object { $_ -match '^(head|image|status)' }) | ForEach-Object { "   $_" }
-Set-Location D:\DACNTT
+Set-Location .
 $res = @()
 foreach ($v in "frozen", "fix") {
     "== $v $(Get-Date -Format HH:mm:ss)"
@@ -47,7 +47,7 @@ echo "help_lines `$(docker exec infra-nginx-1 curl -s http://process-worker:8080
     $help = ([regex]::Match($o, 'help_lines (\d+)')).Groups[1].Value
     "   image $img consumers $cons backpressure_help_lines $help"
     $dir = Join-Path $Out $v
-    & D:\DACNTT\scripts\run-matrix.ps1 -Transport Ssm -BackendInstance $B -JMeterInstance $J -BackendHost $ip -AwsExe $aws `
+    & scripts\run-matrix.ps1 -Transport Ssm -BackendInstance $B -JMeterInstance $J -BackendHost $ip -AwsExe $aws `
         -Configs C3 -Rates 5 -DurationSeconds 20 -Stock 1000 -Repeats 1 -OutDir $dir 2>&1 | ForEach-Object { "   $_" }
     $m = Get-ChildItem $dir -Recurse -Filter manifest.json | Select-Object -First 1 | ForEach-Object { Get-Content -Raw $_.FullName | ConvertFrom-Json }
     $mimg = "$($m.prepare.images.'infra-process-worker-1')"

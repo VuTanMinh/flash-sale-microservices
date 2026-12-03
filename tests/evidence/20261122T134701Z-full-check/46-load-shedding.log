@@ -1,4 +1,4 @@
-﻿# verify-load-shedding.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T15:10:32.9684415Z
+﻿# verify-load-shedding.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T15:10:32.9684415Z
 == Environment
 PASS  all three services up; every queue and DLQ declared -- OrderPlaced=0,StockReserved=0,StockRejected=0,OrderProcessingStarted=0,OrderProcessed=0,ProcessWorker.StockReserved=0,OrderPlaced.dlq=0,StockReserved.dlq=0,StockRejected.dlq=0,OrderProcessingStarted.dlq=0,OrderProcessed.dlq=0,ProcessWorker.StockReserved.dlq=0
 PASS  warm-up: pA=100, pB=50, pC=20, pD=20, pE=30
@@ -43,8 +43,8 @@ PASS  I: once the accepted orders finish, a new order is admitted again (201) --
 == H. Overload, drain and recovery (TP-L04, JMeter overload-recovery.jmx)
 PASS  H: product pF warmed with 10000 units
 H: jmeter exit=0 drain=True jtlRows=4155 429=2428 503=936 recovery-errors=0 backlogDrain=20.461 finalDrain=10.695 recovery=6
-H: summary.json = C:\Users\Lenovo\AppData\Local\Temp\verify-ls-collector-h-38b95320509a492888c39e4b0579ffd0\summary.json
-H: collector out dir = C:\Users\Lenovo\AppData\Local\Temp\verify-ls-collector-h-38b95320509a492888c39e4b0579ffd0
+H: summary.json = %TEMP%\verify-ls-collector-h-38b95320509a492888c39e4b0579ffd0\summary.json
+H: collector out dir = %TEMP%\verify-ls-collector-h-38b95320509a492888c39e4b0579ffd0
 PASS  H: overload phase produced 429s (gateway) and/or 503s (admission) -- 429=2428 503=936
 PASS  H: gateway 429s are counted in the Nginx access log and admission 503s in the admission metric -- nginx429=2459 jtl429=2459 admissionDelta=1078 (concurrency=6 backlog=25 inflight=1047) jtl503=1078
 PASS  H: validator -Config C3 passes after the drain (check 5 PASS) -- exit=0

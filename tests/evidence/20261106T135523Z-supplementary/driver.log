@@ -10,17 +10,17 @@
    too many clients: 0
    RESULT rep1 20261106T135523Z-C1-r1-400rps-rep1 PASS ach=203.8 2xx=12364 acc=12364 drain=0s val=0 step=
 == rep1 #2 C1 r1 200/s stock 2000 20:57:44
-powershell : D:\DACNTT\scripts\run-matrix.ps1 : Cannot validate argument on parameter 'Step'. The argument "-Stock" 
+powershell : scripts\run-matrix.ps1 : Cannot validate argument on parameter 'Step'. The argument "-Stock" 
 does not belong 
 At line:1 char:302
-+ ... tch {} } }; powershell -NoProfile -ExecutionPolicy Bypass -File E:\Ag ...
++ ... tch {} } }; powershell -NoProfile -ExecutionPolicy Bypass -File ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (D:\DACNTT\scrip...oes not belong :String) [], RemoteException
+    + CategoryInfo          : NotSpecified: (scrip...oes not belong :String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
 to the set "matrix,prepare,collect-start,post" specified by the ValidateSet attribute. Supply an argument that is in 
 the set and then try the command again.
-At E:\Agent_Memory\DACNTT\tmp\w14off\official.ps1:65 char:82
+At tmp\w14off\official.ps1:65 char:82
 + ... plicas "$n" -Rates $rate -Repeats 1 -OutDir $repDir @stockArg 2>&1 |  ...
 +                                                         ~~~~~~~~~
     + CategoryInfo          : InvalidData: (:) [run-matrix.ps1], ParameterBindingValidationException
@@ -90,8 +90,8 @@ status Success exit 0
 --- stdout (last 24000 chars) ---
  2168765 Nov  6 14:15 /tmp/w14-rep1-jtl.tgz
 
-   got /tmp/w14-rep1-backend.tgz -> E:\Agent_Memory\DACNTT\tmp\w15supp\session\bundles\w14-rep1-backend.tgz (1381996 bytes, sha256 016cec051bc7e434d9c83e944be80805df69324401cc0a345e6a3abc61bbea74, 92 chunks)
-   got /tmp/w14-rep1-jtl.tgz -> E:\Agent_Memory\DACNTT\tmp\w15supp\session\bundles\w14-rep1-jtl.tgz (2168765 bytes, sha256 40ff0db1de13521309f54db03059e98f530ca809274717b7af6aa54a2f8f6db6, 145 chunks)
+   got /tmp/w14-rep1-backend.tgz -> tmp\w15supp\session\bundles\w14-rep1-backend.tgz (1381996 bytes, sha256 016cec051bc7e434d9c83e944be80805df69324401cc0a345e6a3abc61bbea74, 92 chunks)
+   got /tmp/w14-rep1-jtl.tgz -> tmp\w15supp\session\bundles\w14-rep1-jtl.tgz (2168765 bytes, sha256 40ff0db1de13521309f54db03059e98f530ca809274717b7af6aa54a2f8f6db6, 145 chunks)
 == copy-back rep1 done 21:34:09
 == rep2 #1 C1 r1 400/s 21:34:09
    Matrix 20261106T143409Z: 1 run(s), 60 s each, transport Ssm
@@ -164,8 +164,8 @@ status Success exit 0
 --- stdout (last 24000 chars) ---
  2177604 Nov  6 14:53 /tmp/w14-rep2-jtl.tgz
 
-   got /tmp/w14-rep2-backend.tgz -> E:\Agent_Memory\DACNTT\tmp\w15supp\session\bundles\w14-rep2-backend.tgz (1434693 bytes, sha256 6b1a149bef8b10ce55e3757d3799c85d2eb36e490209306f518dc574a627ff0e, 95 chunks)
-   got /tmp/w14-rep2-jtl.tgz -> E:\Agent_Memory\DACNTT\tmp\w15supp\session\bundles\w14-rep2-jtl.tgz (2177604 bytes, sha256 02a6cd8b970a7d1439fa5a67ae109420e80ef4f1ab653d1e4529b45b3e7f7ed1, 146 chunks)
+   got /tmp/w14-rep2-backend.tgz -> tmp\w15supp\session\bundles\w14-rep2-backend.tgz (1434693 bytes, sha256 6b1a149bef8b10ce55e3757d3799c85d2eb36e490209306f518dc574a627ff0e, 95 chunks)
+   got /tmp/w14-rep2-jtl.tgz -> tmp\w15supp\session\bundles\w14-rep2-jtl.tgz (2177604 bytes, sha256 02a6cd8b970a7d1439fa5a67ae109420e80ef4f1ab653d1e4529b45b3e7f7ed1, 146 chunks)
 == copy-back rep2 done 22:13:35
 == rep3 #1 C1 r1 400/s 22:13:35
    Matrix 20261106T151335Z: 1 run(s), 60 s each, transport Ssm
@@ -244,7 +244,7 @@ status Success exit 0
 --- stdout (last 24000 chars) ---
  2182490 Nov  6 15:40 /tmp/w14-rep3-jtl.tgz
 
-   got /tmp/w14-rep3-backend.tgz -> E:\Agent_Memory\DACNTT\tmp\w15supp\session\bundles\w14-rep3-backend.tgz (1471701 bytes, sha256 2f4b5469f48238037b77f56c79112735b947d1d23aefd7ca51f9c2c1e881f1dc, 98 chunks)
-   got /tmp/w14-rep3-jtl.tgz -> E:\Agent_Memory\DACNTT\tmp\w15supp\session\bundles\w14-rep3-jtl.tgz (2182490 bytes, sha256 7babbd6f890adf585170ecd07eb9ae44d8b9081b08adf5d3956081959f9f6384, 146 chunks)
+   got /tmp/w14-rep3-backend.tgz -> tmp\w15supp\session\bundles\w14-rep3-backend.tgz (1471701 bytes, sha256 2f4b5469f48238037b77f56c79112735b947d1d23aefd7ca51f9c2c1e881f1dc, 98 chunks)
+   got /tmp/w14-rep3-jtl.tgz -> tmp\w15supp\session\bundles\w14-rep3-jtl.tgz (2182490 bytes, sha256 7babbd6f890adf585170ecd07eb9ae44d8b9081b08adf5d3956081959f9f6384, 146 chunks)
 == copy-back rep3 done 23:02:35
 SESSION DONE 23:02:35

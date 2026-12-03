@@ -1,5 +1,5 @@
-﻿# verify-workflow.ps1 ; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:49:10.2928108Z
-== Static: diagrams against code and configuration (E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z\docs\sequence-diagrams.md)
+﻿# verify-workflow.ps1 ; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:49:10.2928108Z
+== Static: diagrams against code and configuration (tmp\fullcheck-git-20261122T134701Z\docs\sequence-diagrams.md)
 PASS  doc has a happy-path, a rejection and a processing-hop diagram
 PASS  report/figures/seq-happy-path.mmd is identical to the diagram in the doc
 PASS  report/figures/seq-rejection.mmd is identical to the diagram in the doc

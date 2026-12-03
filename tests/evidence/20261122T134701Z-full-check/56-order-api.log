@@ -1,4 +1,4 @@
-﻿# verify-order-api.ps1 -BaseUrl http://localhost:5100 -Container verify-env-pg; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T16:05:06.1842458Z
+﻿# verify-order-api.ps1 -BaseUrl http://localhost:5100 -Container verify-env-pg; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T16:05:06.1842458Z
 PASS  TP-A01 new order -> 201 PendingStock
 PASS  TP-A01 one order row and one OrderPlaced Outbox row
 PASS  TP-A01 timestamps are UTC (Z suffix)

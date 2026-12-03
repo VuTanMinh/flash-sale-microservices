@@ -2,14 +2,14 @@ Negative control: wrong-rabbit-url. Verifier: scripts\verify-ec2-stack.ps1 -Case
 == Environment
 == Build + up (project flashsale-ec2v)
 powershell.exe : docker.exe :  Image flashsale-order-service:10.0 Building 
-At C:\Users\Lenovo\AppData\Local\Temp\work\D--DACNTT\bdf7f23c-5d79-5373-a4ec-c84a32a595e7\scratchpad\neg.ps1:26 
+At %TEMP%\neg.ps1:26 
 char:5
 +     & powershell -NoProfile -File $verifier @vArgs *>> $log
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (docker.exe :  I...:10.0 Building :String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-At E:\Agent_Memory\DACNTT\scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
+At scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Image flashsal...:10.0 Building :String) [], RemoteException
@@ -216,7 +216,7 @@ At E:\Agent_Memory\DACNTT\scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:
  Image flashsale-inventory-service:10.0 Built 
 0
 docker.exe :  Volume flashsale-ec2v_pgdata Creating 
-At E:\Agent_Memory\DACNTT\scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
+At scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Volume flashsale-ec2v_pgdata Creating :String) [], RemoteException
@@ -307,7 +307,7 @@ At E:\Agent_Memory\DACNTT\scratch\w13clean\scripts\verify-ec2-stack.ps1:74 char:
  Container flashsale-ec2v-grafana-1 Started 
 0
 == D. RabbitMQ rates via -RabbitMqMetricsUrl during a load
-PASS  D: rates collector started against 15692 -- json=E:\Agent_Memory\DACNTT\tmp\ec2v-collector-d\collector.json
+PASS  D: rates collector started against 15692 -- json=tmp\ec2v-collector-d\collector.json
 PASS  D: first sample is unavailable (no previous counter) -- first_rows=ack_rate=unavailable,deliver_get_rate=unavailable,publish_rate=unavailable
 FAIL  D: rate rows numeric and > 0 at some sample (publish/deliver/ack) -- publish_max=0 deliver_max=0 ack_max=0
 1 check(s) failed.

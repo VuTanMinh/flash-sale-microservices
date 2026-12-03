@@ -1,4 +1,4 @@
-﻿# verify-publication.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\regress at 88be225; started 2026-11-14T12:54:20.1686420Z
+﻿# verify-publication.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\regress at 88be225; started 2026-11-14T12:54:20.1686420Z
 PASS  A valid route: row published and exactly one message in OrderPlaced
 PASS  B queue missing: row stays unpublished
 PASS  B queue missing: publisher logged the failure and keeps retrying
@@ -13,7 +13,7 @@ PASS  E recovery: after space frees up the row is published and delivered once
 PASS  F return: unroutable mandatory publish raises PublishException(IsReturn=true)
 PASS  G only StockReserved queue exists: row stays unpublished (Process Worker queue missing)
 ConvertFrom-Json : Cannot bind argument to parameter 'InputObject' because it is null.
-At E:\Agent_Memory\DACNTT\tmp\regress\scripts\verify-publication.ps1:78 char:99
+At tmp\regress\scripts\verify-publication.ps1:78 char:99
 + ... Id) { @($msgs | Where-Object { ($_.payload | ConvertFrom-Json).OrderI ...
 +                                                  ~~~~~~~~~~~~~~~~
     + CategoryInfo          : InvalidData: (:) [ConvertFrom-Json], ParameterBindingValidationException

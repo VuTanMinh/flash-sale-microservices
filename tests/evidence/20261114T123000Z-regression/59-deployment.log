@@ -1,4 +1,4 @@
-﻿# verify-deployment.ps1 ; repo D:\DACNTT at 88be225; started 2026-11-14T14:35:28.4717920Z
+﻿# verify-deployment.ps1 ; repo . at 88be225; started 2026-11-14T14:35:28.4717920Z
 PASS  region is ap-southeast-2 (var.aws_region default)
 PASS  no 0.0.0.0/0 ingress
 PASS  no SSH (port 22) ingress

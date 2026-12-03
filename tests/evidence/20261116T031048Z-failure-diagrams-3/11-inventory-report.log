@@ -1,4 +1,4 @@
-﻿# verify-inventory-report.ps1 -InventoryStamp 20261002T051418Z -CrossStoreStamp 20261002T052244Z; repo D:\DACNTT at 88be225; started 2026-11-16T03:11:02.8754600Z
+﻿# verify-inventory-report.ps1 -InventoryStamp 20261002T051418Z -CrossStoreStamp 20261002T052244Z; repo . at 88be225; started 2026-11-16T03:11:02.8754600Z
 PASS  Inventory Service section found
 PASS  Lua statement in both script and report: SISMEMBER', KEYS[2], ARGV[1]) == 1
 PASS  Lua statement in both script and report: EXISTS', KEYS[3]) == 0

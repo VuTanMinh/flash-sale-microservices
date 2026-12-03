@@ -1,4 +1,4 @@
-﻿# verify-validator.ps1 -Container verify-env-pg; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:54:25.5791774Z
+﻿# verify-validator.ps1 -Container verify-env-pg; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T13:54:25.5791774Z
 PASS  C1 correct run (5 units, 3 sold, 4 rejected) -> passes; invariant 4 NOT APPLICABLE
 PASS  C1 oversold (stock -1, 6 sold of 5) -> fails invariants 1 and 2
 PASS  C1 deduction without a Confirmed decision (3 taken, 2 logged) -> fails invariant 3

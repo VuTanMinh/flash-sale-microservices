@@ -1,4 +1,4 @@
-﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo E:\Agent_Memory\DACNTT\negscratch-20261125T083042Z\validator-check5-pass at 4fb353f+validator-check5-pass; started 2026-11-25T13:58:19.9822297Z
+﻿# verify-environment.ps1 -Mode Fresh -Keep -Port 56432 -SkipBuild; repo negscratch-20261125T083042Z\validator-check5-pass at 4fb353f+validator-check5-pass; started 2026-11-25T13:58:19.9822297Z
 
 == SDK and build
 PASS  .NET SDK 10.0.300 matches global.json 10.0.300 (latestPatch)

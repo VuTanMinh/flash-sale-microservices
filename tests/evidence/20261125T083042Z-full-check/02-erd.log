@@ -1,4 +1,4 @@
-﻿# verify-erd.ps1 -Container verify-env-pg; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:34:33.1315835Z
+﻿# verify-erd.ps1 -Container verify-env-pg; repo fullcheck-20261125T083042Z at cbc3f59; started 2026-11-25T08:34:33.1315835Z
 PASS  order_service has exactly the documented tables
 PASS  inventory_service has exactly the documented tables
 PASS  order_service.orders columns

@@ -1,4 +1,4 @@
-﻿# verify-write-failures.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T15:30:32.4180319Z
+﻿# verify-write-failures.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T15:30:32.4180319Z
 PASS  all three services up; every queue and DLQ declared 
 PASS  warm-up: wf-153032 has 50 units 
 == A. C1: log insert fails after the stock UPDATE (TP-B05, A-03)

@@ -81,7 +81,7 @@ function Mq([string]$method, [string]$path, $body = $null) {
     try { return Invoke-RestMethod @req } catch { return $null }
 }
 # Queue counts come back as -1 when the queue does not exist yet, which must
-# never be mistaken for "empty" (AGENTS.md Part A5: no check passes by default).
+# never be mistaken for "empty" (no check passes by default).
 function QueueCount([string]$q) { $r = Mq Get "/queues/%2F/$q"; if ($r) { return [int]$r.messages } else { return -1 } }
 function QueueExists([string]$q) { return ($null -ne (Mq Get "/queues/%2F/$q")) }
 function Wait-Until([scriptblock]$cond, [int]$seconds = 30) { for ($i = 0; $i -lt $seconds; $i++) { if (& $cond) { return $true }; Start-Sleep 1 }; return (& $cond) }
@@ -138,7 +138,7 @@ function OrderProcessedPayload([string]$orderId) {
 # Background jobs are separate PowerShell processes: a native call under
 # $ErrorActionPreference="Stop" would throw on stderr, and the *> $null plus a
 # redirect inside the job keeps the child's output away from PowerShell's own
-# stderr stream (AGENTS.md Part E pitfalls). Start-Job is also why this script
+# stderr stream. Start-Job is also why this script
 # can run where `dotnet test` cannot: the vstest test host talks to its parent
 # over a named pipe, while a background job is a normal child process.
 function Publish-Parallel([string]$eventType, [string[]]$payloads) {
@@ -167,7 +167,7 @@ try {
     Write-Host "== Environment"
     # Fail fast and explicitly when Docker is not answering, rather than letting
     # every later `docker exec` return an empty string that a Check could read as
-    # a real value (Part A5: a check must never pass by default).
+    # a real value (a check must never pass by default).
     $dockerOk = $false
     for ($i = 1; $i -le 5; $i++) { docker info *> $null; if ($LASTEXITCODE -eq 0) { $dockerOk = $true; break }; Start-Sleep 3 }
     if (-not $dockerOk) { throw "SETUP ERROR: docker is not reachable (docker info failed); this verifier needs Docker" }

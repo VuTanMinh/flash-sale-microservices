@@ -2,7 +2,7 @@
 # TP-L03 + TP-L04 (EC2 half): offline deployment checks (Week 12 boxes 3 and 4).
 #
 #   powershell -File .\scripts\verify-deployment.ps1 `
-#       -TerraformExe E:\terraform_1.16.6_windows_amd64\terraform.exe
+#       -TerraformExe <folder>\terraform.exe
 #
 # Offline checks only -- no AWS account is needed and none of the commands below
 # touches AWS. It checks the Terraform (fmt/validate, region, security-group

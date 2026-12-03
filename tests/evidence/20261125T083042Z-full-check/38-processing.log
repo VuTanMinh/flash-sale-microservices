@@ -1,4 +1,4 @@
-﻿# verify-processing.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at 4fb353f; started 2026-11-25T11:25:02.9341574Z
+﻿# verify-processing.ps1 -Container verify-env-pg -DbPort 56432; repo fullcheck-20261125T083042Z at 4fb353f; started 2026-11-25T11:25:02.9341574Z
 == Environment
 PASS  all three services up; every queue and DLQ declared -- OrderPlaced=0,StockReserved=0,StockRejected=0,OrderProcessingStarted=0,OrderProcessed=0,ProcessWorker.StockReserved=0,OrderPlaced.dlq=0,StockReserved.dlq=0,StockRejected.dlq=0,OrderProcessingStarted.dlq=0,OrderProcessed.dlq=0,ProcessWorker.StockReserved.dlq=0
 PASS  warm-up: pr-112503 has 20 units

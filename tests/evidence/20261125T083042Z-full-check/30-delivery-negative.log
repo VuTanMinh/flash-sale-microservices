@@ -1,4 +1,4 @@
-﻿# verify-delivery.ps1 -Container verify-env-pg -DbPort 56432 -NegativeControlForgetReservation; repo E:\Agent_Memory\DACNTT\fullcheck-20261125T083042Z at 4fb353f; started 2026-11-25T11:04:50.5387214Z
+﻿# verify-delivery.ps1 -Container verify-env-pg -DbPort 56432 -NegativeControlForgetReservation; repo fullcheck-20261125T083042Z at 4fb353f; started 2026-11-25T11:04:50.5387214Z
 == Inbox uniqueness
 PASS  order_service.processed_messages has a unique index on MessageId
 PASS  a second Inbox row with the same MessageId is refused for order_service_user (unique violation)

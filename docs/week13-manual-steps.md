@@ -18,7 +18,7 @@ pushed. Tell the operator "push" and wait for the new hash before step 2.
 ## Step 2. Open a terminal in the Terraform folder
 
 ```powershell
-cd D:\DACNTT\infra\terraform
+cd infra\terraform
 ```
 
 ## Step 3. Create the settings file
@@ -95,7 +95,7 @@ achieved rate as a limitation against the 2,000/s target.
 servers is lost here.
 
 ```powershell
-cd D:\DACNTT\infra\terraform
+cd infra\terraform
 $env:AWS_PROFILE = "flashsale-deploy-tf"
 terraform destroy "-var-file=terraform.tfvars"
 ```

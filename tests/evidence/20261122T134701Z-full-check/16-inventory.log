@@ -1,4 +1,4 @@
-﻿# verify-inventory.ps1 -Container verify-env-pg -DbPort 56432; repo E:\Agent_Memory\DACNTT\tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T14:05:43.3240499Z
+﻿# verify-inventory.ps1 -Container verify-env-pg -DbPort 56432; repo tmp\fullcheck-git-20261122T134701Z at b451b4c; started 2026-11-22T14:05:43.3240499Z
 PASS  hot-product: reservation before warm-up answers NOT_OPEN
 PASS  hot-product: stock untouched (5) and nothing recorded
 PASS  TP-I01 warm-up exits 0 and confirms all 6 products

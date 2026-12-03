@@ -9,7 +9,7 @@
 PASS  all three services up; every queue and DLQ declared -- OrderPlaced=True,StockReserved=True,StockRejected=True,OrderProcessingStarted=True,OrderProcessed=True,ProcessWorker.StockReserved=True,OrderPlaced.dlq=True,StockReserved.dlq=True,StockRejected.dlq=True,OrderProcessingStarted.dlq=True,OrderProcessed.dlq=True,ProcessWorker.StockReserved.dlq=True
 PASS  warm-up: rc-rc-114926 has 50 units
 == Start the run-time collector
-PASS  collector started and wrote collector.json -- json=C:\Users\Lenovo\AppData\Local\Temp\verify-rc-rc-114926\collector.json
+PASS  collector started and wrote collector.json -- json=%TEMP%\verify-rc-rc-114926\collector.json
 == Analyse samples.csv
 PASS  samples.csv has rows -- rows=1187
 PASS  rows from every source (rabbitmq, redis, postgres, service, host) -- present=rabbitmq,redis,postgres,service,host

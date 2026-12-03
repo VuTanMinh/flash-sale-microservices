@@ -1,13 +1,13 @@
 == Environment
 == Build + up (project flashsale-ec2v)
 powershell : docker.exe :  Image flashsale-order-service:10.0 Building 
-At E:\Agent_Memory\DACNTT\tmp\w14repro\repro.ps1:58 char:1
+At tmp\w14repro\repro.ps1:58 char:1
 + powershell -ExecutionPolicy Bypass -Command "& .\scripts\verify-ec2-s ...
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (docker.exe :  I...:10.0 Building :String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-At E:\Agent_Memory\DACNTT\scratch\repro-gh-20261106t074827z\scripts\verify-ec2-stack.ps1:85 char:5
+At scratch\repro-gh-20261106t074827z\scripts\verify-ec2-stack.ps1:85 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Image flashsal...:10.0 Building :String) [], RemoteException
@@ -222,7 +222,7 @@ At E:\Agent_Memory\DACNTT\scratch\repro-gh-20261106t074827z\scripts\verify-ec2-s
  Image flashsale-order-service:10.0 Built 
 0
 docker.exe :  Volume flashsale-ec2v_redisdata Creating 
-At E:\Agent_Memory\DACNTT\scratch\repro-gh-20261106t074827z\scripts\verify-ec2-stack.ps1:85 char:5
+At scratch\repro-gh-20261106t074827z\scripts\verify-ec2-stack.ps1:85 char:5
 +     & docker compose -p $project --env-file $envFile -f $composeFile  ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ( Volume flashsa...sdata Creating :String) [], RemoteException
@@ -333,7 +333,7 @@ PASS  G: C3 ran with its bound, admission on and the shedding gateway -- gate='B
 PASS  G: C2 ran after C3 with the bound gone, admission off and the open gateway -- gate='Bound as expected: max-length 0 (0 = no policy).' admission=false gateway=10000r/s
 PASS  G: both runs open-loop: submissions and no poll rows -- c3=55/0 c2=56/0
 PASS  G: both runs drained, validated, accounted and dumped -- c3_accepted=55 c2_accepted=56
-PASS  G: the C2 validator log shows check 6 PASS -- log=E:\Agent_Memory\DACNTT\tmp\ec2v-matrix\20261106T075127Z-C2-r1-5rps-rep1
+PASS  G: the C2 validator log shows check 6 PASS -- log=tmp\ec2v-matrix\20261106T075127Z-C2-r1-5rps-rep1
 PASS  G: no queue on the broker carries the policy after the matrix -- queues_with_policy=0
 PASS  G: run-matrix refuses the local infra project -- exit=2
 All checks passed: the EC2 stack builds, the C1 route and C4 replicas hold, RabbitMQ rates come from Prometheus, every workload profile runs clean, open-loop mode reaches its requested rate, and the matrix leaves no queue bound behind.

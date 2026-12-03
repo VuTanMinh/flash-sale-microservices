@@ -38,8 +38,8 @@ PASS  F: validator C3 with an outstanding order is INCONCLUSIVE (check 5 lists i
 == H. Overload, drain and recovery (TP-L04, JMeter overload-recovery.jmx)
 PASS  H: product pF warmed with 10000 units
 H: jmeter exit=0 drain=True jtlRows=4156 429=2382 503=702 recovery-errors=0 backlogDrain=104.598 finalDrain=54.651 recovery=5
-H: summary.json = C:\Users\Lenovo\AppData\Local\Temp\verify-ls-collector-h-3ad6584d563145a682ebaac537d3e982\summary.json
-H: collector out dir = C:\Users\Lenovo\AppData\Local\Temp\verify-ls-collector-h-3ad6584d563145a682ebaac537d3e982
+H: summary.json = %TEMP%\verify-ls-collector-h-3ad6584d563145a682ebaac537d3e982\summary.json
+H: collector out dir = %TEMP%\verify-ls-collector-h-3ad6584d563145a682ebaac537d3e982
 PASS  H: overload phase produced 429s (gateway) and/or 503s (admission) -- 429=2382 503=702
 PASS  H: gateway 429s are counted in the Nginx access log and admission 503s in the admission metric -- nginx429=2403 jtl429=2403 admissionDelta=816 jtl503=816
 PASS  H: validator -Config C3 passes after the drain (check 5 PASS) -- exit=0

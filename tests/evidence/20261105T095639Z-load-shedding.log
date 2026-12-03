@@ -44,8 +44,8 @@ PASS  I: once the accepted orders finish, a new order is admitted again (201) --
 == H. Overload, drain and recovery (TP-L04, JMeter overload-recovery.jmx)
 PASS  H: product pF warmed with 10000 units
 H: jmeter exit=0 drain=True jtlRows=4158 429=2455 503=921 recovery-errors=0 backlogDrain=0.869 finalDrain=11.129 recovery=6
-H: summary.json = C:\Users\Lenovo\AppData\Local\Temp\verify-ls-collector-h-d62e687141b84e4586b07ff194e1f899\summary.json
-H: collector out dir = C:\Users\Lenovo\AppData\Local\Temp\verify-ls-collector-h-d62e687141b84e4586b07ff194e1f899
+H: summary.json = %TEMP%\verify-ls-collector-h-d62e687141b84e4586b07ff194e1f899\summary.json
+H: collector out dir = %TEMP%\verify-ls-collector-h-d62e687141b84e4586b07ff194e1f899
 PASS  H: overload phase produced 429s (gateway) and/or 503s (admission) -- 429=2455 503=921
 PASS  H: gateway 429s are counted in the Nginx access log and admission 503s in the admission metric -- nginx429=2479 jtl429=2479 admissionDelta=1066 (concurrency=0 backlog=15 inflight=1051) jtl503=1066
 PASS  H: validator -Config C3 passes after the drain (check 5 PASS) -- exit=0

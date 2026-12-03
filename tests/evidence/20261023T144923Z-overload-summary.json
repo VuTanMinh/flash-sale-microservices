@@ -4,7 +4,7 @@
     "window_to_utc":  "2026-10-23T14:56:24.0920000Z",
     "percentile_method":  "nearest-rank",
     "jtl":  {
-                "source":  "raw.jtl (C:\\Users\\Lenovo\\AppData\\Local\\Temp\\verify-ls-collector-h-8c3a6466262a4fd7b3ba8d1696864e23\\raw.jtl)",
+                "source":  "raw.jtl (%TEMP%\\verify-ls-collector-h-8c3a6466262a4fd7b3ba8d1696864e23\\raw.jtl)",
                 "submission_count":  4084,
                 "submission_elapsed_ms":  {
                                               "source":  "raw.jtl elapsed (nearest-rank)",
