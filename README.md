@@ -120,3 +120,123 @@ experiments).
 ## Quickstart
 
 For a full reproduction from a clean machine, follow [docs/reproduction.md](docs/reproduction.md). To run the local stack and the three services by hand, follow [Local infrastructure — Running the application on the local stack](docs/infrastructure.md#running-the-application-on-the-local-stack). In short: Compose up, apply the role script on an existing volume, migrate with each service's own account, create the certificate, warm up, then `dotnet run` each service. The own-account runtime is verified by `scripts/verify-runtime-accounts.ps1`. The AWS EC2 deployment required by the brief (one backend host, JMeter on a separate host) is in `infra/terraform/` with `infra/docker-compose.ec2.yml`; its runbook is [docs/deployment.md](docs/deployment.md).
+
+## How to run the project
+
+### Prerequisites
+
+- Windows 10/11 with Windows PowerShell 5.1 (built in)
+- .NET SDK 10.0.300, or a later 10.0.3xx patch
+- For the experiment and the website: Docker Desktop 4.x (Linux containers),
+  Node.js 18 or later, and Apache JMeter 5.6.3 with Java 17 or later, unpacked
+  to `D:\tools\apache-jmeter-5.6.3` (the location the load-test scripts use)
+
+Open Windows PowerShell in the repository folder. If scripts are blocked, allow
+them for this window only:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+```
+
+### Build and unit tests (no Docker needed)
+
+```powershell
+dotnet build src\FlashSale.OrderService.slnx -c Release
+dotnet test tests\FlashSale.OrderService.Tests -c Release
+dotnet test tests\FlashSale.InventoryService.Tests -c Release
+dotnet test tests\FlashSale.ProcessWorker.Tests -c Release
+```
+
+The build ends with "0 Error(s)". Expected: 108 tests pass and 11 are skipped;
+the skipped tests need a real PostgreSQL or Redis.
+
+### A validated experiment on a local copy of the EC2 stack
+
+```powershell
+powershell -ExecutionPolicy Bypass -Command "& .\scripts\verify-ec2-stack.ps1 -Cases A,G"
+```
+
+It builds the images, starts the stack, runs two short load runs with the
+correctness validator, removes the stack again and ends with "All checks
+passed". The runs are saved in `%TEMP%\ec2v-matrix\`, one folder per run with
+`manifest.json`, `raw.jtl`, `samples.csv` and `validator.log`.
+
+### The demonstration page
+
+```powershell
+node demo-results\ui\serve.mjs
+```
+
+The window shows "Demo shop on http://localhost:5180". Open that address in a
+browser. Without the running services the page uses an in-browser simulation;
+to use it with the real services, follow the next section. Press Ctrl+C in the
+window to stop the server.
+
+![The demonstration shop](demo-results/ui/screenshots/01-desktop-hero.png)
+
+### Run the website with the real services
+
+The shop page then sends real orders through Nginx, the three services,
+PostgreSQL, Redis and RabbitMQ, all on this computer. Docker Desktop must be
+started. Every command is run in a PowerShell window opened in the repository
+folder.
+
+1. Start the containers (PostgreSQL, Redis, RabbitMQ, Nginx, Prometheus,
+   Grafana). The first start downloads the images and takes a few minutes.
+
+   ```powershell
+   docker compose -f infra/docker-compose.yml up -d
+   ```
+
+2. Only the first time on a computer: create the development certificate and
+   the database tables. Each migrate command ends by itself.
+
+   ```powershell
+   dotnet dev-certs https
+   dotnet run --project src\FlashSale.OrderService -- --migrate-database
+   dotnet run --project src\FlashSale.InventoryService -- --migrate-database
+   ```
+
+3. Load the stock. It must end with "Warm-up complete and confirmed."
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\warm-up.ps1 -Force
+   ```
+
+4. Start the three services, each in its own PowerShell window, and leave the
+   windows open. Each service is ready when its window shows "Now listening on".
+
+   ```powershell
+   dotnet run --project src\FlashSale.OrderService
+   dotnet run --project src\FlashSale.InventoryService
+   dotnet run --project src\FlashSale.ProcessWorker
+   ```
+
+5. Start the page in one more window and open http://localhost:5180:
+
+   ```powershell
+   node demo-results\ui\serve.mjs
+   ```
+
+   Click "Flash sale". The panel "Behind the Buy button" shows "Live API".
+   Press "Buy now": the order is accepted and goes from PendingStock to
+   Completed within a few seconds. The page opens on the product with 1,000
+   units; http://localhost:5180/?product=c0-demo-product has only one unit, so
+   its second order is Rejected (sold out).
+
+   ![A real order through the Live API](demo-results/ui/screenshots/02-desktop-flash-sale-live.png)
+
+   ![A second order on the one-unit product is Rejected](demo-results/ui/screenshots/11-desktop-rejected-live.png)
+
+6. To sell again from full stock, run the command of step 3 again.
+
+7. To stop: press Ctrl+C in the four windows, then
+
+   ```powershell
+   docker compose -f infra/docker-compose.yml down
+   ```
+
+   The data stays in Docker volumes for the next start, so step 2 is not
+   needed again.
+
+![The results section of the page](demo-results/ui/screenshots/05-desktop-results.png)
