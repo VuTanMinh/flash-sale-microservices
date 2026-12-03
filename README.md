@@ -220,7 +220,7 @@ folder.
 
    ![A real order through the Live API](demo-results/ui/screenshots/02-desktop-flash-sale-live.png)
 
-   ![A second order on the one-unit product is Rejected](demo-results/ui/screenshots/11-desktop-rejected-live.png)
+   ![A second order on the one-unit product is Rejected](demo-results/ui/screenshots/11-desktop-rejected-live-readme.png)
 
 6. To sell again from full stock, run the command of step 3 again.
 
