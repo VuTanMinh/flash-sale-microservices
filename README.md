@@ -1,12 +1,6 @@
 # Flash-Sale Microservices Capstone
 
-Thiết kế và đánh giá hệ thống microservices xử lý giao dịch song song trong kịch bản flash-sale — TDTU.
-
-**Students:** Vũ Đình Kiệt (523V0011) and Vũ Tấn Minh (523V0012) — Class 23K50201 — TDTU  
-**Roadmap:** 08/08–21/11 (15 weeks)  
-**Repository:** https://github.com/VuTanMinh/flash-sale-microservices — the main working branch is
-**`main-test-bug-fix`** (`git clone -b main-test-bug-fix https://github.com/VuTanMinh/flash-sale-microservices.git`);
-the submitted code is the tag `code-lock-2026-11-27` on that branch.
+Design and evaluation of a microservices system for parallel transaction processing in a flash-sale scenario.
 
 ## Project scope and design
 
@@ -119,7 +113,7 @@ experiments).
 
 ## Quickstart
 
-For a full reproduction from a clean machine, follow [docs/reproduction.md](docs/reproduction.md). To run the local stack and the three services by hand, follow [Local infrastructure — Running the application on the local stack](docs/infrastructure.md#running-the-application-on-the-local-stack). In short: Compose up, apply the role script on an existing volume, migrate with each service's own account, create the certificate, warm up, then `dotnet run` each service. The own-account runtime is verified by `scripts/verify-runtime-accounts.ps1`. The AWS EC2 deployment required by the brief (one backend host, JMeter on a separate host) is in `infra/terraform/` with `infra/docker-compose.ec2.yml`; its runbook is [docs/deployment.md](docs/deployment.md).
+For a full reproduction from a clean machine, follow [docs/reproduction.md](docs/reproduction.md). To run the local stack and the three services by hand, follow [Local infrastructure, Running the application on the local stack](docs/infrastructure.md#running-the-application-on-the-local-stack). In short: Compose up, apply the role script on an existing volume, migrate with each service's own account, create the certificate, warm up, then `dotnet run` each service. The own-account runtime is verified by `scripts/verify-runtime-accounts.ps1`. The AWS EC2 deployment required by the brief (one backend host, JMeter on a separate host) is in `infra/terraform/` with `infra/docker-compose.ec2.yml`; its runbook is [docs/deployment.md](docs/deployment.md).
 
 ## How to run the project
 
